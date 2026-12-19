@@ -1,0 +1,37 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+keys/
+
+# Data, model artifacts, logs, and local results
+data/
+datasets/
+checkpoints/
+logs/
+*.log
+*.ckpt
+*.pt
+*.pth
+*.onnx
+experiments/raw/*
+!experiments/raw/.gitkeep
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
