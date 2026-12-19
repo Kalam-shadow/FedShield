@@ -1,0 +1,10 @@
+# Python 3.11 baseline; install and smoke-test in the selected Linux/WSL2 runtime.
+torch==2.16.0
+flwr==1.47.0
+opacus==1.6.0
+tenseal==0.3.18
+fastapi==0.138.0
+uvicorn==0.49.0
+numpy==1.26.4
+PyYAML==6.0.5
+pytest==9.2.0
