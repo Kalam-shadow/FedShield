@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FedShield | Approved Project Control Plan</title>
+<style>
+:root{--bg:#0a1020;--surface:#111a2d;--surface2:#192640;--surface3:#202f4b;--text:#eef3ff;--muted:#a8b5ce;--line:#30415f;--blue:#8ab4ff;--mint:#6ee7bf;--gold:#f6cc75;--red:#ff9d9d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.58 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1440px;margin:auto;padding:22px}.hero{padding:28px 30px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 90% 0,#294574 0,transparent 45%),var(--surface);margin-bottom:18px}.eyebrow{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:800}.hero h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.05;margin:9px 0}.hero p{color:var(--muted);max-width:900px;margin:10px 0}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chip{border:1px solid var(--line);background:#0d1729aa;color:#c9d8f4;border-radius:99px;padding:5px 10px;font-size:.8rem}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}.btn{border:1px solid #40577e;background:#233858;color:var(--text);border-radius:9px;padding:8px 12px}.btn:hover{background:#2d4771}.btn.primary{background:#315b91;border-color:#5686c7}.btn.danger{border-color:#784a50;background:#3a202b}.topstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.stat{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px}.stat strong{display:block;font-size:1.5rem}.stat span{color:var(--muted);font-size:.83rem}.progress{height:9px;background:#2a3851;border-radius:99px;overflow:hidden;margin-top:8px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--mint));transition:width .2s}
+.navwrap{position:sticky;top:0;z-index:10;background:#0a1020ee;backdrop-filter:blur(12px);padding:8px 0 12px;border-bottom:1px solid var(--line);margin-bottom:18px}.tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 2px 8px}.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:10px 13px;font-weight:700}.tab[aria-selected=true]{background:#20385b;border-color:#6d9fe5;color:#fff}.tabpane{display:none;animation:appear .16s ease}.tabpane.active{display:block}@keyframes appear{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;min-width:0}.panel h2{font-size:1.42rem;margin:0 0 12px}.panel h3{font-size:1.05rem;margin:19px 0 7px}.panel h4{margin:12px 0 5px}.muted{color:var(--muted)}.small{font-size:.84rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:15px}.callout{border-left:3px solid var(--gold);background:#2a251b;color:#fbe7b3;padding:12px 15px;border-radius:0 9px 9px 0;margin:12px 0}.callout.good{border-left-color:var(--mint);background:#142a29;color:#c9f9e9}.callout.red{border-left-color:var(--red);background:#321e29;color:#ffd6dc}.badge{display:inline-block;border-radius:6px;background:#263d60;color:#d9e8ff;padding:2px 7px;font-size:.74rem;font-weight:800}.badge.gold{background:#4c3b1d;color:#ffe1a0}.badge.green{background:#144337;color:#b5f5dc}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;vertical-align:top;padding:11px 12px;border-bottom:1px solid var(--line)}th{font-size:.83rem;color:#c8d9ff;background:#18243a}tr:last-child td{border-bottom:0}td{color:#e0e8f8}
+details.week{border:1px solid var(--line);border-radius:12px;margin:11px 0;overflow:hidden;background:#0e1728}details.week>summary{list-style:none;cursor:pointer;padding:15px 17px;background:var(--surface2);display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800}details.week>summary::-webkit-details-marker{display:none}details.week>summary:before{content:"＋";color:var(--blue);font-weight:900}details.week[open]>summary:before{content:"−"}details.week .weekbody{padding:13px 16px 16px}.weekgoal{color:var(--muted);margin:0 0 10px}.taskgroup{border-top:1px dashed var(--line);padding:8px 0}.taskgroup h4{margin:8px 0;color:#cbdcff}.checktask{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:8px 5px;border-radius:8px}.checktask:hover{background:#162239}.checktask input{margin-top:5px;accent-color:#8ab4ff;width:15px;height:15px}.checktask label{cursor:pointer}.checktask label strong{display:block;font-weight:650}.checktask label small{display:block;color:var(--muted);margin-top:2px}.checktask input:checked+label strong{text-decoration:line-through;color:#8fa1bf}.checktask input:checked+label small{color:#7284a3}.taskmeta{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}.taskmeta span{font-size:.72rem;color:#b8c8e4;background:#1d2b43;border-radius:5px;padding:1px 6px}
+label.fieldlabel{display:block;font-size:.83rem;color:var(--muted);margin-bottom:4px}input[type=text],input[type=date],select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#0b1322;color:var(--text)}textarea{resize:vertical}.footer{text-align:center;color:var(--muted);font-size:.82rem;padding:25px}.empty{color:var(--muted);font-style:italic}.twoactions{display:flex;gap:10px;flex-wrap:wrap}.hide{display:none!important}
+@media(max-width:800px){.shell{padding:10px}.hero,.panel{padding:17px}.topstats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.tab{padding:9px 11px;font-size:.86rem}}
+@media print{body{background:#fff;color:#111}.shell{max-width:none;padding:0}.hero,.panel,.stat{background:#fff;color:#111;border:1px solid #aaa}.navwrap,.toolbar,.chips{display:none}.tabpane{display:block!important;break-before:page}.tabpane:first-of-type{break-before:auto}.muted,td,.weekgoal{color:#333}details.week{break-inside:avoid;background:#fff}details.week>summary{background:#eee;color:#111}details.week .weekbody{display:block}.checktask label small{color:#444}table{min-width:0}th{background:#eee;color:#111}th,td{border-color:#bbb}}
+</style>
+</head>
+<body><div class="shell">
+<header class="hero">
+<div class="eyebrow">Project control workspace · Baseline v1.1</div>
+<h1>FedShield</h1>
+<p><strong>Confidential Federated Learning for Software-based Systems</strong><br>A zero-trust AI pipeline combining Federated Learning, Differential Privacy, Homomorphic Encryption and secure aggregation for privacy-preserving edge intelligence.</p>
+<p class="muted">This is the working plan for a strict 16-week project. Use the tabs to work one area at a time. Detailed Activities is the execution source of truth: tasks are checkable, grouped by week, and include tangible completion evidence.</p>
+<div class="chips"><span class="chip">16 weeks / 4 months</span><span class="chip">PyTorch + Flower</span><span class="chip">Opacus DP</span><span class="chip">TenSEAL / CKKS</span><span class="chip">FastAPI + Docker</span><span class="chip">Prototype + evaluation + demo</span></div>
+</header>
+<div class="topstats">
+<div class="stat"><span>Overall activity completion</span><strong id="overallPct">0%</strong><div class="progress"><div id="overallBar"></div></div></div>
+<div class="stat"><span>Completed tasks</span><strong id="doneCount">0 / 0</strong><span>Tracked in this browser</span></div>
+<div class="stat"><span>Current milestone</span><strong id="currentGate" style="font-size:1.15rem">G1 · Requirements</strong><span id="gateSub">Weeks 1–2</span></div>
+<div class="stat"><span>Schedule status</span><strong id="statusText" style="font-size:1.15rem">Not started</strong><span>Based on checklist evidence</span></div>
+</div>
+<div class="navwrap"><div class="tabs" role="tablist" aria-label="Project plan sections">
+<button class="tab" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="activities">Detailed Activities</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="architecture">Architecture & Scope</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="stack">Technology & Setup</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="milestones">Milestones & Acceptance</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="evaluation">Experiments & Metrics</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="risks">Risk Register</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="team">Team & Governance</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="decisions">Decision Log</button>
+</div></div>
+<section class="tabpane active" id="tab-overview" role="tabpanel">
+<div class="panel"><h2>Project charter</h2><p>FedShield investigates how multiple software-based clients can collaboratively train a model without sending raw local data to a central server. It adds DP to reduce information leakage from training updates and CKKS homomorphic encryption to protect updates during transport and aggregation.</p>
+<div class="grid"><div class="card"><span class="muted small">Primary outcome</span><h3 style="margin-top:4px">A reproducible end-to-end prototype</h3><p class="muted">At least two simulated clients, one global model, a measured baseline and a privacy-protected aggregation path.</p></div><div class="card"><span class="muted small">Privacy mechanisms</span><h3 style="margin-top:4px">DP + encrypted aggregation</h3><p class="muted">Recorded DP accounting; encrypted weighted aggregation without the aggregator decrypting individual client updates.</p></div><div class="card"><span class="muted small">Project duration</span><h3 style="margin-top:4px">16 weeks</h3><p class="muted">Eight two-week sprint groups, each with evidence and a pass/fail gate.</p></div><div class="card"><span class="muted small">Delivery evidence</span><h3 style="margin-top:4px">Code, tests, data and demo</h3><p class="muted">Versioned source, environment instructions, metrics, charts, architecture, report and presentation.</p></div></div>
+<h3>Problem statement</h3><ul><li>Raw training examples should stay local to each client.</li><li>Model gradients/updates may still leak sensitive information, including through gradient inversion attacks.</li><li>An honest-but-curious aggregator or compromised network must not automatically expose individual plaintext updates.</li><li>DP trades utility for a quantifiable privacy guarantee; HE adds compute, memory and communication overhead.</li><li>The prototype must measure those costs instead of assuming the techniques are lightweight.</li></ul>
+<div class="callout good"><strong>Project-management rule:</strong> first build a working non-private FL baseline; next validate DP; then prove CKKS encrypted vector aggregation in isolation; only then integrate all layers. This sequence reduces the risk of discovering a core incompatibility near the deadline.</div>
+</div>
+<div class="panel"><h2>Four-phase roadmap</h2><div class="tablewrap"><table><thead><tr><th>Phase</th><th>Weeks</th><th>Focus</th><th>Exit result</th></tr></thead><tbody><tr><td>1 · Foundation</td><td>1–4</td><td>Requirements, threat model, environment, dataset/model, local training and Flower FedAvg.</td><td>Reproducible FL baseline with saved metrics.</td></tr><tr><td>2 · DP & edge</td><td>5–8</td><td>Opacus, clipping/noise, privacy accounting, privacy–accuracy experiments, adaptive noise and optional export.</td><td>DP-enabled run with documented ε/δ assumptions and comparison charts.</td></tr><tr><td>3 · HE & aggregator</td><td>9–12</td><td>CKKS vector proof, key custody, weighted encrypted aggregation, FastAPI and Docker.</td><td>Correctness-tested encrypted aggregation integrated into the prototype.</td></tr><tr><td>4 · Integration & delivery</td><td>13–16</td><td>End-to-end tests, benchmarking, reliability, report, slides and demo rehearsal.</td><td>Reproducible final demonstration and handover package.</td></tr></tbody></table></div></div>
+<div class="panel"><h2>Immediate kickoff checklist</h2><p class="muted">These are the first activities to complete. The full activity breakdown is in the Detailed Activities tab.</p><div id="kickoffTasks"></div><div class="toolbar"><button class="btn primary" onclick="switchTab('activities')">Open Detailed Activities →</button></div></div>
+</section>
+<section class="tabpane" id="tab-activities" role="tabpanel">
+<div class="panel"><h2>Detailed Activities</h2><p>Work from top to bottom. Each activity has a concrete completion condition or artifact. A task is not complete merely because code was written: run it, save evidence, and update the repository. Open each week to see its tasks.</p>
+<div class="toolbar"><input id="taskSearch" type="text" placeholder="Filter activities by keyword…" style="max-width:320px" oninput="filterTasks()"><select id="phaseFilter" onchange="filterTasks()" style="max-width:250px"><option value="all">All phases</option><option value="1">Phase 1 · Foundation</option><option value="2">Phase 2 · DP & edge</option><option value="3">Phase 3 · HE & aggregator</option><option value="4">Phase 4 · Integration & delivery</option></select><button class="btn" onclick="expandAll(true)">Expand all weeks</button><button class="btn" onclick="expandAll(false)">Collapse all weeks</button><button class="btn" onclick="exportChecklist()">Export checklist CSV</button><button class="btn" onclick="resetChecklist()">Reset checklist</button></div>
+<div class="callout"><strong>Evidence rule:</strong> check an item only when its listed output exists in the repository or evidence folder. Keep raw experiment results; do not manually type chart values.</div>
+<div id="activityList"></div></div>
+</section>
+<section class="tabpane" id="tab-architecture" role="tabpanel">
+<div class="panel"><h2>Architecture & data flow</h2><div class="tablewrap"><table><thead><tr><th>Stage</th><th>Activity</th><th>Privacy / trust rule</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>1. Client setup</td><td>Each simulated client receives a local dataset partition and current global model.</td><td>Raw examples stay local; client partitions are documented.</td><td>Partition manifest and client config.</td></tr>
+<tr><td>2. Local training</td><td>Client trains PyTorch model and creates update/delta.</td><td>No raw data is uploaded.</td><td>Loss, accuracy, runtime, update shape.</td></tr>
+<tr><td>3. Differential privacy</td><td>Clip per-sample gradients and add calibrated Gaussian noise using Opacus.</td><td>Report accountant, sampling assumptions, clipping norm, noise multiplier, steps, ε and δ.</td><td>DP config and accountant output.</td></tr>
+<tr><td>4. HE encoding</td><td>Pack compatible update values into CKKS vectors and encrypt using TenSEAL.</td><td>Aggregator has evaluation/encryption material, not the secret decryption key.</td><td>Key custody diagram and payload/latency measurements.</td></tr>
+<tr><td>5. Zero-trust aggregation</td><td>Perform supported weighted arithmetic on encrypted updates.</td><td>Server does not decrypt individual updates; authorized key holder decrypts aggregate only.</td><td>Comparison with plaintext reference; test proving aggregator has no secret key.</td></tr>
+<tr><td>6. Global model</td><td>Authorized party applies aggregate and redistributes next global model.</td><td>Document who decrypts, what they learn and what trust assumptions remain.</td><td>Round logs and model evaluation.</td></tr>
+<tr><td>7. Evaluation</td><td>Compare FL, DP-FL, HE aggregation and integrated run.</td><td>Do not claim security properties that were not implemented or measured.</td><td>Raw CSV/JSON, configs, plots and commit hash.</td></tr></tbody></table></div>
+<h3>Trust model questions that must be answered</h3><ul><li>Who owns the CKKS secret key and runs aggregate decryption?</li><li>Can the aggregator collude with a client or key holder? If this is out of scope, state it explicitly.</li><li>What is encrypted exactly: model weights, deltas, selected tensors or a compact vector representation?</li><li>How are client weights represented under CKKS, and what precision/approximation tolerance is acceptable?</li><li>What metadata remains visible (client identity, update size, timing, round participation)?</li></ul>
+<div class="callout red"><strong>Do not overclaim:</strong> CKKS is approximate arithmetic and does not make arbitrary PyTorch training practical by itself. Demonstrate encrypted aggregation on small vectors first, then scale only as far as measured performance permits.</div>
+</div>
+<div class="panel"><h2>Scope boundary</h2><div class="grid"><div class="card"><h3>In scope</h3><ul><li>Software-simulated clients and local dataset partitions.</li><li>One primary model and dataset.</li><li>Flower FedAvg, Opacus DP, TenSEAL CKKS proof and secure weighted aggregation.</li><li>FastAPI orchestration/status and Docker reproducibility.</li><li>Metrics, repeatable tests, report and demo.</li></ul></div><div class="card"><h3>Optional / not promised</h3><ul><li>Mobile/edge export after core pipeline works.</li><li>Production deployment or physical device fleet.</li><li>Production-grade key management or universal formal security proof.</li><li>Blockchain integration or broad multi-model support.</li><li>Encrypting every tensor of a large model if performance proves infeasible.</li></ul></div></div></div>
+</section>
+<section class="tabpane" id="tab-stack" role="tabpanel">
+<div class="panel"><h2>Technology baseline</h2><div class="tablewrap"><table><thead><tr><th>Area</th><th>Default</th><th>Implementation notes</th></tr></thead><tbody>
+<tr><td>Language / ML</td><td>Python, PyTorch</td><td>Pin versions; record OS, Python version, CPU/GPU and dependency lock.</td></tr><tr><td>Federated learning</td><td>Flower</td><td>Default FL framework. PySyft appears in the original proposal as an alternative; avoid maintaining two frameworks unless needed.</td></tr><tr><td>Model</td><td>ResNet-18 or MobileNetV2</td><td>Choose one primary model in Week 1 based on dataset, runtime and Opacus compatibility.</td></tr><tr><td>DP</td><td>Opacus</td><td>Validate model/layer compatibility, per-sample gradients and accountant output.</td></tr><tr><td>HE</td><td>TenSEAL / CKKS</td><td>Prototype encrypted vector operations; measure approximation error and ciphertext size.</td></tr><tr><td>Key utilities</td><td>TenSEAL context/key functions</td><td>Use PyCryptodome only if a separate, justified key utility is required; don't create competing key systems.</td></tr><tr><td>Backend</td><td>FastAPI</td><td>Minimal health/status/run endpoints first; do not let API development block core experiments.</td></tr><tr><td>Packaging</td><td>Docker / Compose</td><td>One-machine reproducible demo is the target.</td></tr><tr><td>Edge inference</td><td>TFLite or supported export runtime</td><td>Stretch item; verify current compatibility before promising delivery.</td></tr><tr><td>Version control</td><td>Git / GitHub</td><td>Protected main, pull requests, issues, tags, no secrets committed.</td></tr></tbody></table></div></div>
+<div class="panel"><h2>Repository structure proposal</h2><pre style="white-space:pre-wrap;color:#cfe0ff;background:#0a1323;padding:15px;border-radius:10px">fedshield/
+├── README.md
+├── pyproject.toml / requirements-lock.txt
+├── configs/
+│   ├── baseline.yaml
+│   ├── dp.yaml
+│   ├── he.yaml
+│   └── integrated.yaml
+├── docs/
+│   ├── architecture.md
+│   ├── threat-model.md
+│   ├── decisions.md
+│   └── demo-runbook.md
+├── src/fedshield/
+│   ├── data/          # dataset loading and client partitioning
+│   ├── models/        # model factory and checkpoints
+│   ├── client/        # local training and Flower client
+│   ├── privacy/       # Opacus setup and accounting
+│   ├── he/            # CKKS encode/encrypt/aggregate/decrypt tests
+│   ├── aggregator/    # weighted aggregation orchestration
+│   ├── api/           # FastAPI endpoints
+│   └── evaluation/    # metrics and experiment runner
+├── tests/
+├── experiments/
+│   ├── configs/
+│   ├── raw/
+│   └── figures/
+├── docker-compose.yml
+└── presentations/</pre><p class="muted">This is a proposed organization, not a requirement to create every directory on Day 1. Keep modules small and align them to the actual implementation.</p></div>
+</section>
+<section class="tabpane" id="tab-milestones" role="tabpanel">
+<div class="panel"><h2>Milestones and acceptance gates</h2><div class="tablewrap"><table><thead><tr><th>Gate</th><th>Due</th><th>Required evidence</th><th>Acceptance criteria</th></tr></thead><tbody>
+<tr><td><span class="badge">G1</span> Requirements baseline</td><td>End W2</td><td>README, threat model, model/data decision, architecture sketch, lock file.</td><td>Team can set up environment and agrees on the bounded scope.</td></tr>
+<tr><td><span class="badge">G2</span> FL baseline</td><td>End W4</td><td>Multi-client FedAvg run, saved checkpoint, baseline metrics.</td><td>At least two clients complete a round and the global model is evaluated.</td></tr>
+<tr><td><span class="badge">G3</span> DP integrated</td><td>End W6</td><td>Opacus run, privacy config, accountant output, DP comparison.</td><td>DP run completes and ε/δ assumptions are documented.</td></tr>
+<tr><td><span class="badge">G4</span> Adaptive / edge</td><td>End W8</td><td>Policy specification, fixed-vs-adaptive results, export feasibility note.</td><td>Adaptive policy is reproducible; optional export status is explicit.</td></tr>
+<tr><td><span class="badge">G5</span> HE proof of concept</td><td>End W10</td><td>Encrypted weighted vector sum, correctness test, latency/payload data.</td><td>Decrypted aggregate matches plaintext reference within a declared tolerance; aggregator does not possess secret key.</td></tr>
+<tr><td><span class="badge">G6</span> API / containers</td><td>End W12</td><td>FastAPI, Docker Compose, health check, round flow and setup guide.</td><td>Fresh environment launches the documented prototype repeatably.</td></tr>
+<tr><td><span class="badge">G7</span> Integrated evaluation</td><td>End W14</td><td>End-to-end run, baseline comparisons, charts, known issues.</td><td>At least one complete run and comparable measurements are saved.</td></tr>
+<tr><td><span class="badge green">G8</span> Final handover</td><td>End W16</td><td>Source, README, setup guide, report, slides, demo script and results.</td><td>Another teammate can reproduce the main demo from instructions.</td></tr>
+</tbody></table></div>
+<h3>Gate review template</h3><ul><li>What was expected for this gate?</li><li>What evidence links, test logs and metrics prove completion?</li><li>What failed or remains incomplete?</li><li>Does the next phase depend on any unresolved blocker?</li><li>Decision: pass, pass with recorded exception, or hold. Record approver/date.</li></ul></div>
+</section>
+<section class="tabpane" id="tab-evaluation" role="tabpanel">
+<div class="panel"><h2>Experiment plan</h2><ol><li><strong>Baseline FL:</strong> FedAvg without DP/HE.</li><li><strong>DP-FL:</strong> controlled sweep of noise multipliers with recorded accountant output.</li><li><strong>HE aggregation:</strong> plaintext vs encrypted weighted vector aggregation using identical test vectors.</li><li><strong>Integrated:</strong> combined pipeline at the largest size that remains feasible and reproducible.</li><li><strong>Adaptive noise:</strong> compare a defined adaptive policy with a fixed-noise baseline.</li></ol>
+<h3>Required metrics and reporting rules</h3><div class="tablewrap"><table><thead><tr><th>Metric</th><th>How to measure / report</th></tr></thead><tbody><tr><td>Utility</td><td>Global validation accuracy and loss; keep dataset split and comparison conditions consistent.</td></tr><tr><td>DP accounting</td><td>ε, δ, accountant, sampling rate, steps, noise multiplier and clipping norm. HE protection is not a DP ε.</td></tr><tr><td>Training latency</td><td>Client local training time and end-to-end round wall-clock time.</td></tr><tr><td>HE latency</td><td>Key generation, encode, encrypt, aggregate and decrypt time measured separately; repeat runs and report median.</td></tr><tr><td>Communication</td><td>Bytes per client per round; compare encrypted payload to plaintext update payload.</td></tr><tr><td>Memory / resources</td><td>Peak process memory and CPU/GPU context; document hardware and runtime.</td></tr><tr><td>CKKS correctness</td><td>Maximum absolute/relative difference between plaintext reference and decrypted result; declare tolerance before accepting.</td></tr><tr><td>Reliability</td><td>Successful rounds/attempted rounds; record malformed input, client dropout and restart tests.</td></tr></tbody></table></div>
+<h3>Experiment record template</h3><pre style="white-space:pre-wrap;background:#0a1323;padding:14px;border-radius:10px;color:#cfe0ff">experiment_id:
+git_commit:
+timestamp:
+environment:
+dataset_and_split:
+model:
+client_count:
+rounds_and_local_epochs:
+seed:
+dp_config: {clip_norm, noise_multiplier, delta, epsilon, accountant, steps}
+he_config: {scheme, polynomial_degree, scale, vector_size}
+metrics_file:
+notes_and_limitations:</pre>
+<div class="callout good">Every chart must be generated from saved raw CSV/JSON results. Keep config + commit hash + environment with the run so another teammate can reproduce it.</div></div>
+</section>
+<section class="tabpane" id="tab-risks" role="tabpanel">
+<div class="panel"><h2>Risk register</h2><div class="tablewrap"><table><thead><tr><th>Risk</th><th>Severity</th><th>Early warning / mitigation</th><th>Fallback</th></tr></thead><tbody>
+<tr><td>CKKS cannot efficiently support intended model updates</td><td><span class="badge gold">Critical</span></td><td>Week 9 standalone vector proof; test multiple vector sizes and payloads before integration.</td><td>Use compact update representation/selected tensors; define prototype boundary explicitly.</td></tr>
+<tr><td>DP reduces utility or is misconfigured</td><td><span class="badge gold">High</span></td><td>Verify Opacus compatibility and accountant; run controlled noise sweep.</td><td>Report measured trade-off and select a documented feasible setting, not an unsupported guarantee.</td></tr>
+<tr><td>Combined pipeline exceeds time/resources</td><td><span class="badge gold">High</span></td><td>Start with small model/data/client count; profile each stage.</td><td>Reduce scale while retaining a complete end-to-end path and valid comparisons.</td></tr>
+<tr><td>Version conflicts</td><td><span class="badge">Medium</span></td><td>Pin versions and build a clean environment by Week 2.</td><td>Freeze known-good environment and document it.</td></tr>
+<tr><td>Adaptive noise policy is undefined</td><td><span class="badge">Medium</span></td><td>Define signals, formula, bounds and rationale before implementation.</td><td>Describe it as a heuristic unless formally justified.</td></tr>
+<tr><td>Integration delayed to the final month</td><td><span class="badge">High</span></td><td>Merge small increments weekly; demonstrate every gate.</td><td>Cut stretch features before core correctness tests.</td></tr>
+<tr><td>Security claims exceed evidence</td><td><span class="badge gold">High</span></td><td>Document adversary, key custody, collusion assumptions and exposed metadata.</td><td>Claim only what implementation and evaluation actually demonstrate.</td></tr>
+</tbody></table></div>
+<h3>Escalation rule</h3><p>Any critical risk without a tested mitigation for more than one weekly review must be raised with the whole team and mentor. Record the decision, schedule impact, owner and fallback in Decision Log.</p></div>
+</section>
+<section class="tabpane" id="tab-team" role="tabpanel">
+<div class="panel"><h2>Team and governance</h2><p class="muted">The member names and mentor below are from the supplied project presentation. Technical ownership is a suggested starting allocation and must be confirmed by the team; it is not represented as an already-approved assignment.</p><div class="tablewrap"><table><thead><tr><th>Member</th><th>Suggested technical ownership</th><th>Expected weekly evidence</th></tr></thead><tbody>
+<tr><td>Abdul Kalam AHN</td><td>Project coordination, integration tracking, experiment reporting and final technical documentation.</td><td>Updated tracker, integration notes, reproducible metric reports.</td></tr><tr><td>Melkin S</td><td>Federated learning setup, dataset partitioning, local training and Flower FedAvg baseline.</td><td>Working FL run, tests and baseline logs.</td></tr><tr><td>Dhanushree B</td><td>Opacus integration, DP configuration and privacy accounting experiments.</td><td>DP run, accountant output and privacy–utility results.</td></tr><tr><td>Jaisurya V</td><td>TenSEAL/CKKS proof, encrypted aggregation and performance/correctness tests.</td><td>Vector aggregation test, benchmark results and key-custody note.</td></tr><tr><td>Mrs. Geetha V</td><td>Guide / mentor: review scope, milestone evidence and academic deliverables.</td><td>Gate feedback and approval/exception record.</td></tr></tbody></table></div>
+<h3>Operating cadence</h3><ul><li><strong>Weekly planning:</strong> pick tasks with a named owner, acceptance condition and due date.</li><li><strong>Weekly review:</strong> demonstrate running code or measured evidence; disclose blockers early.</li><li><strong>Repository discipline:</strong> issues, short-lived branches, pull requests, review before merge, protected main.</li><li><strong>Integration discipline:</strong> merge a working increment every week; do not wait for all modules to finish independently.</li><li><strong>Decision discipline:</strong> log changes to framework, dataset/model, threat model, milestone criteria or scope.</li><li><strong>Milestone discipline:</strong> pass, hold or record an explicit exception before moving to the next major phase.</li></ul>
+<h3>Weekly meeting agenda</h3><ol><li>Review last week's committed deliverables and checklist evidence.</li><li>Run the current prototype or tests together.</li><li>Review failures, risks, dependencies and schedule variance.</li><li>Assign next tasks with one accountable owner each.</li><li>Update milestone status and decision log.</li></ol></div>
+<div class="panel"><h2>Definition of done</h2><ul><li>Code committed and reviewed; no credentials or secret keys in Git.</li><li>Configuration and environment are documented/pinned where practical.</li><li>Tests cover normal behaviour and at least one failure/invalid-input case.</li><li>Metrics/logs are saved at predictable paths.</li><li>Results can be reproduced with documented commands/config.</li><li>Privacy/security assumptions and limitations are documented.</li><li>At least one other team member has observed a successful demonstration.</li></ul></div>
+</section>
+<section class="tabpane" id="tab-decisions" role="tabpanel">
+<div class="panel"><h2>Decision log</h2><p>Use this to record scope or architecture decisions, blockers and approved changes. Entries are saved in this browser only; export them to keep the repository as the permanent record.</p>
+<div class="grid"><div><label class="fieldlabel" for="decDate">Date</label><input id="decDate" type="date"></div><div><label class="fieldlabel" for="decOwner">Owner / approver</label><input id="decOwner" type="text" placeholder="Name / team"></div><div><label class="fieldlabel" for="decType">Type</label><select id="decType"><option>Decision</option><option>Risk / blocker</option><option>Scope change</option><option>Milestone exception</option></select></div><div><label class="fieldlabel" for="decStatus">Status</label><select id="decStatus"><option>Proposed</option><option>Approved</option><option>Rejected</option><option>Resolved</option></select></div></div>
+<p><label class="fieldlabel" for="decText">Details, rationale and impact</label><textarea id="decText" rows="4" placeholder="What was decided? Why? What milestones, experiments or scope are affected?"></textarea></p><div class="toolbar"><button class="btn primary" onclick="addDecision()">Add entry</button><button class="btn" onclick="exportDecisions()">Export decision log JSON</button></div><div id="decisionEntries" class="empty">No decision entries recorded yet.</div>
+<h3>Change approval rule</h3><p>Changes to the privacy mechanism, model/data choice, threat model, milestone acceptance criteria or final scope require team review and mentor consultation. Record schedule impact, evaluation validity and fallback plan before accepting a change.</p></div>
+</section>
+<div class="footer">FedShield · Project control workspace · Baseline v1.1 · Browser-local checklist and decision log · Review weekly</div>
+</div>
+<script>
+const weeks = [
+{w:1,phase:1,title:"Week 1 · Kickoff, requirements and threat model",goal:"Create a shared understanding of the problem, boundaries, adversary and definition of success.",groups:[
+["Project framing",[
+["Confirm the project title, problem statement, objectives and four-phase timeline with every team member.","Output: approved README charter; all members can explain the purpose and scope.","Team"],
+["Translate each objective into a measurable acceptance criterion (FL works, DP accounted, CKKS aggregation correct, integrated demo repeatable).","Output: acceptance-criteria table linked to milestone gates.","Project lead"],
+["List in-scope and explicitly out-of-scope features; mark mobile export as stretch and production deployment as excluded.","Output: scope page; no unbounded feature commitments.","Team"],
+["Create a glossary for FL, FedAvg, client update, model delta, DP, epsilon/delta, CKKS, key holder and zero-trust aggregator.","Output: docs/glossary.md or equivalent.","All"]
+]],
+["Threat model and design",[
+["Identify assets: raw local data, model parameters, client updates, global model, keys, metrics and client metadata.","Output: asset inventory.","HE/DP owners"],
+["Define adversaries: network observer, honest-but-curious aggregator, compromised client and possible collusion assumptions.","Output: threat-model table stating what is and is not protected.","Team"],
+["Draw trust boundaries and decide who owns the CKKS secret key and who may decrypt the final aggregate.","Output: initial key-custody diagram; unresolved choices marked as blockers.","HE owner"],
+["Document privacy limits: DP protects against specified data leakage under its assumptions; HE protects supported computations on ciphertext, not all metadata.","Output: limitations paragraph for report and demo.","DP/HE owners"]
+]],
+["Project controls",[
+["Create GitHub repository, protect main branch, require pull requests and add issue labels/milestone labels.","Output: repository settings checked and recorded.","Project lead"],
+["Create project board with columns Backlog, Ready, In Progress, Review, Blocked and Done.","Output: board populated with first two weeks of tasks.","Project lead"],
+["Create folder skeleton for source, tests, configs, docs, experiments/raw and experiments/figures.","Output: initial structure committed.","FL owner"],
+["Set weekly meeting time, review cadence, decision-log owner and milestone approver.","Output: governance section completed with named owners.","Team"]
+]]]},
+{w:2,phase:1,title:"Week 2 · Environment, dataset and model decision",goal:"Freeze a reproducible development environment and a small enough experiment configuration to finish within 16 weeks.",groups:[
+["Environment setup",[
+["Record OS, Python version, CPU/GPU, RAM and disk availability on the primary development machine.","Output: docs/environment.md.","All"],
+["Create a virtual environment and install a compatible pinned set of PyTorch, Flower, Opacus, TenSEAL, FastAPI and test tooling.","Output: lock/requirements file; clean install succeeds.","All"],
+["Run import/version smoke tests for each core library and test TenSEAL CKKS context creation independently.","Output: scripts/smoke_test.py and saved console result.","FL + HE owners"],
+["Add .gitignore for virtual environments, caches, datasets, checkpoints, logs, keys, secrets and local env files.","Output: no generated/private artifacts staged in Git.","Project lead"],
+["Add config parsing and seed utilities; verify the same small test run can be repeated under a fixed seed.","Output: minimal reproducibility test.","FL owner"]
+]],
+["Dataset and model selection",[
+["Shortlist datasets that are legal, accessible, manageable and suitable for the project's software-system framing.","Output: short comparison with size, task, licence/access and suitability.","Team"],
+["Choose the primary dataset and define train/validation/test split before tuning.","Output: documented split and no test-set tuning rule.","FL owner"],
+["Define client partitioning: client count, sample counts, IID/non-IID choice and partition seed.","Output: partition plan and script outline.","FL owner"],
+["Benchmark candidate ResNet-18 vs MobileNetV2 on a small sample; check runtime, model size and Opacus compatibility.","Output: short benchmark note; choose one primary model.","FL + DP owners"],
+["Record baseline metrics to be collected, output-file naming and run-ID conventions.","Output: experiment schema/template committed.","Project lead"]
+]],
+["Architecture approval",[
+["Draw the initial module and sequence diagrams from client local training to aggregator and global-model return.","Output: docs/architecture.md diagram.","Project lead + owners"],
+["Approve the minimum viable end-to-end route and define which integration decisions must be resolved by Week 9.","Output: G1 review note and any action items.","Team/mentor"],
+["Pass G1 only when clean setup, threat model, dataset/model decision and acceptance criteria are available.","Output: gate decision recorded as pass/hold/exception.","Mentor/team"]
+]]]},
+{w:3,phase:1,title:"Week 3 · Local training and Flower client",goal:"A single client can load data, train locally, evaluate and save a valid update/checkpoint.",groups:[
+["Data and model modules",[
+["Implement dataset loader with train/validation/test separation and input validation.","Output: loader tests and sample batch inspection.","FL owner"],
+["Implement deterministic client partitioner and save client sample-count manifest.","Output: partition manifest; sum of partitions matches intended training set.","FL owner"],
+["Implement model factory for the selected architecture and verify parameter/state-dict shapes.","Output: model construction test and parameter count.","FL owner"],
+["Implement training/evaluation functions with configurable epochs, batch size, learning rate and device.","Output: local training command with config, loss and accuracy logs.","FL owner"]
+]],
+["Client update contract",[
+["Define exactly what the client sends: model weights or delta, tensor names/order, dtype, shapes and round/client metadata.","Output: documented update schema.","FL owner"],
+["Implement serialization/checkpoint save and load; test a model round-trip.","Output: checkpoint round-trip test.","FL owner"],
+["Add validation for missing keys, wrong tensor shape, non-finite values and unsupported dtypes.","Output: negative tests for malformed model updates.","FL owner"],
+["Log duration, examples processed, local loss/accuracy and update vector size without logging raw examples.","Output: structured local training log.","FL owner"]
+]],
+["Baseline sanity",[
+["Run one local training experiment from a clean config and inspect loss/accuracy for obvious pipeline errors.","Output: baseline run log and checkpoint.","FL owner"],
+["Commit code and a short run guide; open a review for the next integration step.","Output: reviewed PR and runnable command.","All"]
+]]]},
+{w:4,phase:1,title:"Week 4 · Flower simulation and FedAvg baseline",goal:"At least two clients complete a federated round and the resulting global model is evaluated.",groups:[
+["Federated orchestration",[
+["Configure Flower client/server simulation using the chosen API compatible with pinned Flower version.","Output: launch command and version-specific configuration.","FL owner"],
+["Implement client model parameter exchange and local fit/evaluate handlers.","Output: client fit/evaluate integration test.","FL owner"],
+["Configure FedAvg weighting and explicitly define whether aggregation weights use client sample counts.","Output: aggregation config and explanation.","FL owner"],
+["Run two-client, one-round smoke test; verify each client receives the same initial global parameters.","Output: successful round log.","FL owner"]
+]],
+["Baseline experiment",[
+["Run multiple FL rounds on the chosen client partition; save the final global checkpoint.","Output: baseline checkpoint and full config.","FL owner"],
+["Evaluate the global model on the fixed validation/test protocol; record loss and accuracy.","Output: metrics CSV/JSON and evaluation command.","FL owner"],
+["Compare centralized/local reference only if time permits; document partition and non-IID effects.","Output: baseline analysis note.","FL owner"],
+["Add tests for aggregation dimensions, client dropout or failed client response, and checkpoint reload.","Output: automated tests pass.","FL owner"],
+["Pass G2 when multi-client training is repeatable and baseline metrics can be reproduced.","Output: G2 review note and tagged baseline commit.","Team/mentor"]
+]]]},
+{w:5,phase:2,title:"Week 5 · Differential privacy integration",goal:"Introduce Opacus without breaking the local training path; make DP configuration explicit.",groups:[
+["DP implementation",[
+["Read Opacus API/version documentation for the pinned environment and check model/optimizer/dataloader compatibility.","Output: compatibility notes tied to pinned version.","DP owner"],
+["Integrate PrivacyEngine into local client training with a feature flag so non-DP baseline remains available.","Output: DP-on and DP-off modes selectable by config.","DP owner"],
+["Add configurable maximum gradient norm, noise multiplier, delta, batch size and number of optimizer steps.","Output: validated DP config with defaults clearly labelled experimental.","DP owner"],
+["Handle Opacus wrapping/optimizer state correctly when saving and restoring model checkpoints.","Output: checkpoint test for DP-enabled model.","DP owner"],
+["Test a short DP-enabled local run; check for finite loss/parameters and expected accountant availability.","Output: smoke-test log and automated sanity test.","DP owner"]
+]],
+["Privacy accounting",[
+["Record accountant type, sampling assumptions, number of steps, noise multiplier and clipping norm for each run.","Output: machine-readable DP metadata file.","DP owner"],
+["Implement one function that collects epsilon for the configured delta from the supported accountant.","Output: ε/δ record emitted with every DP experiment.","DP owner"],
+["Document that epsilon is conditional on the accountant's assumptions and the actual sampling/training process.","Output: privacy accounting caveat in report draft.","DP owner"]
+]]]},
+{w:6,phase:2,title:"Week 6 · DP validation and privacy–utility experiments",goal:"Demonstrate and measure the accuracy/privacy trade-off rather than merely claiming DP support.",groups:[
+["Experiment design",[
+["Choose a small, predeclared set of noise multiplier settings and a clipping norm based on feasible runs.","Output: DP sweep config committed before experiment results.","DP owner"],
+["Keep dataset split, model, client partition, rounds and seeds comparable to baseline wherever possible.","Output: comparison matrix of controlled variables.","Project lead"],
+["Run DP-FL for each selected setting; save raw metrics, epsilon/delta and runtime.","Output: raw result files with run IDs.","DP owner"],
+["Run or repeat baseline with matching configuration if needed to make comparisons fair.","Output: baseline comparison dataset.","FL + DP owners"]
+]],
+["Analysis and gate",[
+["Plot validation accuracy/loss against noise setting and accountant-reported epsilon.","Output: reproducible chart script and source data.","DP owner"],
+["Inspect clipping/noise behaviour and document any convergence degradation or implementation constraints.","Output: findings and interpretation, not just charts.","DP owner"],
+["Add tests for missing DP parameters, invalid delta/noise values and accounting metadata.","Output: validation tests pass.","DP owner"],
+["Pass G3 only when the DP training path runs and privacy assumptions/results are recorded.","Output: gate decision and selected configuration.","Team/mentor"]
+]]]},
+{w:7,phase:2,title:"Week 7 · Adaptive noise policy design and implementation",goal:"Define an explicit, bounded policy and compare it to fixed-noise DP; do not label an undefined heuristic as formal privacy optimization.",groups:[
+["Policy definition",[
+["Choose the client confidence signal and define how it is computed (for example, validation confidence or a clearly specified proxy).","Output: signal definition, formula and measurement limits.","DP owner"],
+["Choose the resource signal available in the simulation (for example, normalized memory/runtime budget); define units and bounds.","Output: resource-signal schema.","Project lead"],
+["Specify how signals influence the noise setting, including min/max bounds, update timing and fallback behaviour.","Output: adaptive policy pseudocode and configuration.","DP owner"],
+["Review whether varying noise per client/round changes privacy accounting; define how cumulative privacy will be reported.","Output: accountant plan and explicit caveat.","DP owner + mentor"]
+]],
+["Implementation and tests",[
+["Implement adaptive policy behind a feature flag; preserve the fixed-noise path unchanged.","Output: configurable policy module.","DP owner"],
+["Add tests for extreme confidence/resource values, missing telemetry and bounded output.","Output: policy unit tests pass.","DP owner"],
+["Run a small adaptive-vs-fixed experiment using controlled settings.","Output: comparable raw metrics and configs.","DP owner"],
+["Write a short note describing the policy as a heuristic unless there is a formal, supported guarantee.","Output: accurate report wording.","Project lead"]
+]]]},
+{w:8,phase:2,title:"Week 8 · Edge/export feasibility and Phase 2 freeze",goal:"Finish a scoped resource-constrained experiment; protect the schedule by treating export as optional.",groups:[
+["Edge experiment",[
+["Check current export/runtime compatibility for the selected model; do not assume PyTorch Mobile/TFLite support.","Output: documented feasibility decision and supported path.","FL owner"],
+["If feasible without destabilizing core code, export the trained model and verify output parity on sample inputs.","Output: export artifact and numerical parity test.","FL owner"],
+["Measure exported model size and inference latency on available hardware/runtime.","Output: resource measurement table.","FL owner"],
+["If blocked, record the blocker and defer export instead of spending unbounded time on it.","Output: scope exception in decision log if deferred.","Project lead"]
+]],
+["Phase freeze",[
+["Run the baseline and selected DP configuration from a clean command sequence.","Output: clean-run evidence and saved metrics.","FL + DP owners"],
+["Freeze the client update interface and document where DP occurs relative to update creation and encryption.","Output: interface contract and sequence diagram update.","Team"],
+["Review G4: adaptive policy results, DP accounting and edge/export status.","Output: G4 pass/hold/exception note.","Team/mentor"],
+["Create a short HE integration handoff listing tensor/vector shape, weights, update range and expected correctness criteria.","Output: handoff note for Week 9.","FL + HE owners"]
+]]]},
+{w:9,phase:3,title:"Week 9 · CKKS keys, encoding and encrypted vector operations",goal:"Prove small-vector CKKS arithmetic independently before touching neural-network integration.",groups:[
+["Cryptographic setup",[
+["Pin TenSEAL version and record supported CKKS context parameters for the environment.","Output: HE configuration and version note.","HE owner"],
+["Define key ownership: generate context/key material in a controlled setup; keep secret key out of aggregator process/config.","Output: key-custody diagram and secret-handling procedure.","HE owner"],
+["Create a small numeric vector fixture with positive/negative and fractional values; define expected plaintext output.","Output: test vectors and expected values.","HE owner"],
+["Implement encode/encrypt/decrypt round-trip and measure approximation error.","Output: round-trip test with predeclared tolerance.","HE owner"]
+]],
+["Encrypted operations",[
+["Encrypt at least two client vectors using the agreed public/evaluation context.","Output: encrypted vector fixtures.","HE owner"],
+["Perform homomorphic addition and compare decrypted sum with plaintext sum.","Output: correctness test and error metrics.","HE owner"],
+["Prototype weighted averaging; document how weights are represented and how normalization is handled under supported operations.","Output: weighted aggregation proof and design note.","HE owner"],
+["Benchmark key/context setup, encoding, encryption, aggregation and decryption separately.","Output: benchmark CSV and script.","HE owner"]
+]]]},
+{w:10,phase:3,title:"Week 10 · HE correctness, payload and integration boundary",goal:"Set a realistic maximum update representation and pass G5 before building the API around it.",groups:[
+["Performance and correctness",[
+["Sweep a small set of vector sizes and record ciphertext bytes, memory and operation latency.","Output: vector-size benchmark table.","HE owner"],
+["Measure CKKS approximation error at the chosen scale/precision and test multiple repeated inputs.","Output: numerical tolerance report.","HE owner"],
+["Test invalid vector length, non-finite input and incompatible context/config handling.","Output: negative tests and safe error behaviour.","HE owner"],
+["Verify that aggregator code path can aggregate without loading secret key material; inspect configs, mounts and process boundaries.","Output: key-access test/review checklist.","HE owner + project lead"]
+]],
+["Integration decision",[
+["Choose the update representation: full update if feasible, selected tensors or compact vector if full update is too expensive.","Output: explicit signed-off integration boundary and rationale.","Team"],
+["Define the authorized aggregate-decryption step and how the resulting aggregate becomes the next model update.","Output: sequence diagram with plaintext exposure points.","FL + HE owners"],
+["Compare decrypted encrypted weighted result with a plaintext reference under the same weights.","Output: passing correctness test at agreed tolerance.","HE owner"],
+["Pass G5 only if correctness, key custody and benchmark evidence exist; otherwise raise scope decision immediately.","Output: G5 gate result and fallback decision.","Team/mentor"]
+]]]},
+{w:11,phase:3,title:"Week 11 · FastAPI aggregator and end-to-end interfaces",goal:"Build the smallest API layer around already-proven core operations.",groups:[
+["API contracts",[
+["Define health and status endpoints and a clear response schema for readiness, configuration and current round.","Output: API contract / OpenAPI generated by FastAPI.","API owner"],
+["Define update-submission contract: round ID, client ID, declared vector/update schema, payload and metadata allowed.","Output: request schema and validation rules.","API + HE owners"],
+["Implement health endpoint and structured logging without logging raw data, secrets or sensitive update contents.","Output: endpoint tests and safe logs.","API owner"],
+["Implement update validation and clear rejection of wrong round, wrong shape, missing fields and malformed payloads.","Output: API validation tests.","API owner"]
+]],
+["Aggregator service",[
+["Implement aggregator orchestration calling the tested HE weighted-aggregation module; avoid duplicating crypto logic in routes.","Output: service-layer unit tests.","API + HE owners"],
+["Implement round-state handling: waiting, accepting updates, aggregating, completed and failed.","Output: round-state tests.","API owner"],
+["Define how the authorized decryptor receives the aggregate; ensure secret key is not part of the aggregator service.","Output: explicit boundary and configuration checks.","HE owner"],
+["Add timeout/error responses and logs for incomplete rounds or unavailable clients.","Output: failure-path tests.","API owner"]
+]]]},
+{w:12,phase:3,title:"Week 12 · Docker, service integration and clean-start test",goal:"A new environment can launch the documented prototype using a repeatable procedure.",groups:[
+["Containerization",[
+["Write Dockerfile(s) and Compose configuration for the minimum required services.","Output: docker compose config validates.","API owner"],
+["Separate environment configuration from source; document required variables and provide safe example values.","Output: .env.example without secrets.","Project lead"],
+["Add health checks and service startup ordering/retry behaviour where required.","Output: healthy service startup evidence.","API owner"],
+["Mount only necessary files; verify secret keys are not baked into images or exposed to aggregator container.","Output: container security review checklist.","HE owner"]
+]],
+["Integration tests",[
+["Run client update submission through API to encrypted aggregation and authorized aggregate handling.","Output: end-to-end integration test log.","Team"],
+["Test service restart, duplicate submission, incomplete round, malformed payload and aggregator error.","Output: failure matrix and test results.","API owner"],
+["Clone into a clean folder/environment and follow the README without relying on untracked local files.","Output: clean-start test record.","All"],
+["Pass G6 when the API/container path is repeatable and key custody is documented.","Output: gate decision and tagged integration checkpoint.","Team/mentor"]
+]]]},
+{w:13,phase:4,title:"Week 13 · Full pipeline integration and correctness",goal:"Run the whole privacy pipeline at a manageable scale and validate every stage boundary.",groups:[
+["Pipeline integration",[
+["Connect local training, DP protection, update serialization, CKKS encoding/encryption, encrypted aggregation and global-model update.","Output: orchestrated end-to-end round command.","Integration owner"],
+["Add stage-by-stage logs/timers using run ID and round ID; avoid exposing sensitive payloads.","Output: timing record for each stage.","Project lead"],
+["Verify client data remains local and the aggregator cannot decrypt individual updates.","Output: data-flow review and key-access evidence.","Team"],
+["Compare aggregate/global update against an appropriate plaintext reference for the same controlled input.","Output: numerical correctness report and declared tolerance.","FL + HE owners"]
+]],
+["System reliability",[
+["Test at least two clients and one complete round; then repeat with the planned demo configuration.","Output: saved successful run log and config.","Team"],
+["Simulate a client failing to submit and define expected timeout/failure behaviour.","Output: failure test result and recovery instructions.","API owner"],
+["Test invalid update, wrong round, missing config and process restart paths.","Output: test matrix and passing/known-failure status.","API owner"],
+["Freeze feature scope at end of week; no new features without impact review.","Output: scope-freeze entry in decision log.","Project lead"]
+]]]},
+{w:14,phase:4,title:"Week 14 · Benchmarking, charts and evaluation review",goal:"Produce trustworthy, reproducible evidence for utility, privacy accounting and HE overhead.",groups:[
+["Benchmark execution",[
+["Run baseline FL, DP-FL and HE aggregation experiments with comparable settings and saved configurations.","Output: experiment index and raw CSV/JSON.","Evaluation owner"],
+["Measure accuracy/loss, epsilon/delta, training latency, HE stage latency, payload size and memory where available.","Output: complete metric table with units.","Evaluation owner"],
+["Repeat performance tests and report median/variability; state hardware and warm-up conditions.","Output: repeat-run summary.","Evaluation owner"],
+["Generate charts from raw data using scripts committed to repository.","Output: versioned figure files and plotting scripts.","Evaluation owner"]
+]],
+["Interpretation and gate",[
+["Describe accuracy/privacy trade-offs and identify settings that are feasible within observed resources.","Output: results interpretation section.","DP owner"],
+["Explain CKKS approximation error, latency and payload overhead; state limitations of tested update representation.","Output: HE evaluation section.","HE owner"],
+["Record failures, missing experiments and any deviations from planned methodology.","Output: limitations and deviations list.","Project lead"],
+["Pass G7 only if at least one end-to-end run and comparable evidence are saved; list unresolved issues honestly.","Output: gate review note.","Team/mentor"]
+]]]},
+{w:15,phase:4,title:"Week 15 · Report, diagrams, slides and demo script",goal:"Turn implementation and evidence into a clear, defensible academic deliverable.",groups:[
+["Documentation",[
+["Write final system overview, objectives, architecture, module descriptions and data-flow explanation.","Output: final report draft and architecture diagrams.","Project lead"],
+["Document experimental setup: dataset, partition, model, clients, rounds, environment, seeds and configs.","Output: reproducibility/methodology section.","Evaluation owner"],
+["Document DP mechanism and accountant assumptions; distinguish DP guarantees from HE protection.","Output: privacy methodology and limitations section.","DP owner"],
+["Document CKKS key custody, encrypted operations, precision tolerance and plaintext exposure boundary.","Output: HE/zero-trust section.","HE owner"],
+["Write results, discussion, limitations, future work and conclusion tied to measured evidence.","Output: full report draft with charts sourced from raw data.","Team"]
+]],
+["Presentation and demo",[
+["Prepare slides: problem, gap, objectives, architecture, implementation, experiment design, results, limitations and conclusion.","Output: reviewable slide deck.","Team"],
+["Write a timed demo runbook with commands, expected outputs and stage-by-stage explanation.","Output: docs/demo-runbook.md.","Project lead"],
+["Prepare fallback evidence (recorded logs/plots) in case the live environment fails; do not misrepresent it as a live run.","Output: demo backup folder.","Team"],
+["Assign speaker/demo roles and likely reviewer questions; rehearse technical answers.","Output: Q&A notes and role list.","Team"]
+]]]},
+{w:16,phase:4,title:"Week 16 · Final validation, rehearsal and handover",goal:"A teammate can reproduce the main demonstration from a clean setup and the project is ready for review.",groups:[
+["Release readiness",[
+["Run all automated tests and the documented clean-start flow; capture the final commit hash.","Output: test report and release commit.","All"],
+["Check repository for secrets, private keys, credentials, large accidental files and unlicensed data.","Output: final repository hygiene checklist.","Project lead"],
+["Verify every chart/table traces back to raw data and a configuration; remove unsupported claims.","Output: final evidence audit.","Evaluation owner"],
+["Tag final release and ensure README setup/run/troubleshooting instructions are complete.","Output: version tag and release notes.","Project lead"]
+]],
+["Final rehearsal",[
+["Run the entire demo in the intended presentation environment with a timer.","Output: rehearsal checklist and timings.","Team"],
+["Rehearse failure recovery for service startup, client timeout and missing output; use fallback only transparently.","Output: tested recovery steps.","Team"],
+["Ask a teammate unfamiliar with the code to reproduce the demo using only documentation.","Output: independent reproduction feedback and fixes.","All"],
+["Review final report/slides with mentor; record required corrections and approval status.","Output: final review note.","Team/mentor"]
+]],
+["Handover and closure",[
+["Archive configs, raw metrics, charts, environment details, diagrams and final demo artefacts in documented locations.","Output: handover inventory.","Project lead"],
+["List incomplete/stretch items and explain why they were deferred; do not hide scope reductions.","Output: known limitations and future-work section.","Project lead"],
+["Confirm each member's contribution and ensure repository/artefacts are accessible to the team.","Output: contribution and access checklist.","Team"],
+["Conduct final retrospective: what worked, what failed, lessons and next steps.","Output: retrospective notes and project closure entry.","Team"]
+]]]}
+];
+const STORE='fedshield_v11_tasks';
+const decisionStore='fedshield_v11_decisions';
+function allTasks(){let out=[];weeks.forEach(w=>w.groups.forEach((g,gi)=>g[1].forEach((t,ti)=>out.push({id:`w${w.w}-g${gi}-t${ti}`,week:w.w,phase:w.phase,group:g[0],title:t[0],evidence:t[1],owner:t[2]}))));return out}
+function readChecks(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return {}}}
+function writeChecks(o){try{localStorage.setItem(STORE,JSON.stringify(o))}catch(e){}}
+function renderActivities(){const root=document.getElementById('activityList');root.innerHTML='';weeks.forEach(w=>{const det=document.createElement('details');det.className='week';det.dataset.phase=w.phase;det.dataset.week=w.w;const sum=document.createElement('summary');const left=document.createElement('span');left.textContent=w.title;const count=document.createElement('span');count.className='badge';count.id=`weekcount-${w.w}`;count.textContent='0 / 0';sum.append(left,count);det.append(sum);const body=document.createElement('div');body.className='weekbody';const goal=document.createElement('p');goal.className='weekgoal';goal.textContent='Weekly objective: '+w.goal;body.append(goal);w.groups.forEach((g,gi)=>{const group=document.createElement('div');group.className='taskgroup';const h=document.createElement('h4');h.textContent=g[0];group.append(h);g[1].forEach((t,ti)=>{const id=`w${w.w}-g${gi}-t${ti}`;const row=document.createElement('div');row.className='checktask';row.dataset.search=(t.join(' ')+' '+g[0]+' '+w.title).toLowerCase();const cb=document.createElement('input');cb.type='checkbox';cb.id=id;cb.dataset.id=id;cb.addEventListener('change',()=>{const c=readChecks();c[id]=cb.checked;writeChecks(c);updateProgress()});const lab=document.createElement('label');lab.htmlFor=id;const strong=document.createElement('strong');strong.textContent=t[0];const small=document.createElement('small');small.textContent='Evidence / completion: '+t[1];const meta=document.createElement('div');meta.className='taskmeta';const owner=document.createElement('span');owner.textContent='Owner: '+t[2];const wk=document.createElement('span');wk.textContent=`Week ${w.w}`;meta.append(owner,wk);lab.append(strong,small,meta);row.append(cb,lab);group.append(row)});body.append(group)});det.append(body);root.append(det)});const checks=readChecks();document.querySelectorAll('#activityList input[type=checkbox]').forEach(c=>c.checked=!!checks[c.dataset.id]);renderKickoff();updateProgress()}
+function renderKickoff(){const root=document.getElementById('kickoffTasks');root.innerHTML='';const checks=readChecks();allTasks().filter(t=>t.week<=2).slice(0,8).forEach(t=>{const row=document.createElement('div');row.className='checktask';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!checks[t.id];cb.addEventListener('change',()=>{const c=readChecks();c[t.id]=cb.checked;writeChecks(c);const main=document.getElementById(t.id);if(main)main.checked=cb.checked;updateProgress()});const lab=document.createElement('label');const strong=document.createElement('strong');strong.textContent=t.title;const small=document.createElement('small');small.textContent=t.evidence;lab.append(strong,small);row.append(cb,lab);root.append(row)})}
+function updateProgress(){const ts=allTasks(),c=readChecks(),done=ts.filter(t=>!!c[t.id]).length,p=ts.length?Math.round(done/ts.length*100):0;document.getElementById('overallPct').textContent=p+'%';document.getElementById('overallBar').style.width=p+'%';document.getElementById('doneCount').textContent=`${done} / ${ts.length}`;weeks.forEach(w=>{const sub=ts.filter(t=>t.week===w.w),n=sub.filter(t=>c[t.id]).length,el=document.getElementById(`weekcount-${w.w}`);if(el)el.textContent=`${n} / ${sub.length}`});let gate=1;for(let i=0;i<8;i++){const end=(i+1)*2,phaseTasks=ts.filter(t=>t.week<=end),n=phaseTasks.filter(t=>c[t.id]).length;if(n===phaseTasks.length)gate=Math.min(8,i+2);else break}const labels=['G1 · Requirements','G2 · FL baseline','G3 · DP integrated','G4 · Adaptive / edge','G5 · HE proof','G6 · API / containers','G7 · Integrated evaluation','G8 · Final handover'];document.getElementById('currentGate').textContent=labels[Math.min(gate-1,7)];document.getElementById('gateSub').textContent=gate===1?'Weeks 1–2':`Target: end of Week ${gate*2}`;document.getElementById('statusText').textContent=p===0?'Not started':p===100?'Checklist complete':p>=75?'Final stretch':p>=35?'In progress':'Early stage'}
+function filterTasks(){const q=document.getElementById('taskSearch').value.toLowerCase(),ph=document.getElementById('phaseFilter').value;document.querySelectorAll('details.week').forEach(d=>{const phase=d.dataset.phase;let visible=ph==='all'||phase===ph;const rows=[...d.querySelectorAll('.checktask')];let hits=0;rows.forEach(r=>{const ok=!q||r.dataset.search.includes(q);r.classList.toggle('hide',!ok);if(ok)hits++});if(q&&hits===0)visible=false;d.classList.toggle('hide',!visible);if(q&&visible)d.open=true})}
+function expandAll(open){document.querySelectorAll('details.week:not(.hide)').forEach(d=>d.open=open)}
+function switchTab(name){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name?'true':'false'));document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function resetChecklist(){if(!confirm('Reset every activity checkbox? This cannot be undone.'))return;writeChecks({});document.querySelectorAll('#activityList input[type=checkbox]').forEach(c=>c.checked=false);renderKickoff();updateProgress()}
+function exportChecklist(){const rows=[['week','phase','group','activity','evidence','owner','complete']];const c=readChecks();allTasks().forEach(t=>rows.push([t.week,t.phase,t.group,t.title,t.evidence,t.owner,c[t.id]?'yes':'no']));const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');downloadFile(csv,'fedshield-activity-checklist.csv','text/csv')}
+function downloadFile(content,name,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+let decisions=[];try{decisions=JSON.parse(localStorage.getItem(decisionStore)||'[]')}catch(e){}
+function addDecision(){const body=document.getElementById('decText').value.trim();if(!body){alert('Please enter decision details.');return}decisions.push({date:document.getElementById('decDate').value,owner:document.getElementById('decOwner').value.trim(),type:document.getElementById('decType').value,status:document.getElementById('decStatus').value,details:body});try{localStorage.setItem(decisionStore,JSON.stringify(decisions))}catch(e){}document.getElementById('decText').value='';renderDecisions()}
+function renderDecisions(){const root=document.getElementById('decisionEntries');root.innerHTML='';if(!decisions.length){root.className='empty';root.textContent='No decision entries recorded yet.';return}root.className='';decisions.forEach((d,i)=>{const box=document.createElement('div');box.className='card';box.style.margin='10px 0';const h=document.createElement('strong');h.textContent=`${i+1}. ${d.type} · ${d.status}`;const meta=document.createElement('p');meta.className='muted small';meta.textContent=`${d.date||'Date not set'} · ${d.owner||'Owner not set'}`;const p=document.createElement('p');p.textContent=d.details;box.append(h,meta,p);root.append(box)})}
+function exportDecisions(){downloadFile(JSON.stringify(decisions,null,2),'fedshield-decision-log.json','application/json')}
+renderActivities();renderDecisions();
+</script></body></html>
