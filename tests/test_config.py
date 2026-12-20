@@ -32,9 +32,9 @@ def test_baseline_config_records_selected_dataset() -> None:
     config = load_config(Path("configs/baseline.yaml"))
 
     assert config.dataset == "CIFAR-10"
-    assert config.model is None
-    with pytest.raises(ValueError, match="model, partition"):
-        config.require_ready_for_training()
+    assert config.model == "MobileNetV2"
+    assert config.partition == "iid"
+    config.require_ready_for_training()
 
 
 def test_training_requires_dataset_model_and_partition(tmp_path: Path) -> None:

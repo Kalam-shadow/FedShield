@@ -2,6 +2,8 @@
 
 ## Confirmed working rule
 
+Project lead/owner and gate approver for this solo-work phase: **Abdul Kalam**.
+
 The repository stays private. GitHub reported that server-side branch protection requires GitHub Pro or a public repository, so the project will use a documented manual process rather than changing repository visibility or billing. The user confirmed that only the user and assistant will actively work on the repository.
 
 - Use a short-lived feature branch for each coherent change; do not work directly on `master`.

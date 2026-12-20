@@ -1,6 +1,6 @@
 # Initial threat model
 
-**Status: working baseline confirmed by the user on 2026-12-19; team/mentor sign-off remains pending.** The user selected an honest-but-curious aggregator and passive network observer as in scope, with malicious clients and collusion out of scope for the first prototype.
+**Status: working baseline confirmed and signed off by Abdul Kalam on 2026-12-20.** Abdul Kalam selected an honest-but-curious aggregator and passive network observer as in scope, with malicious clients and collusion out of scope for the first prototype.
 
 ## System and assets
 
@@ -23,14 +23,14 @@
 
 The boundary is diagrammed in [architecture.md](architecture.md).
 
-## Approved working adversary scope (team/mentor sign-off pending)
+## Approved working adversary scope
 
 | Adversary | Proposed status | What the prototype should address / not claim |
 |---|---|---|
-| Honest-but-curious aggregator | In scope (user-confirmed) | Must not read individual plaintext updates or hold the CKKS secret key. It may still observe identities, timing, sample counts, round state, and ciphertext sizes. |
-| Passive network observer | In scope (user-confirmed) | CKKS protects encrypted update values in the aggregation path. Metadata and protocol traffic may remain visible. TLS/authentication are separate open requirements. Active network attackers are not included by this selection. |
-| Compromised or malicious client | Out of scope (user-confirmed) | No claim of poisoning, Sybil, malicious-update, or compromised-endpoint resistance. Add explicit validation and failure tests, but these are not a defense against a strategic attacker. |
-| Aggregator/decryptor/client collusion | Out of scope (user-confirmed) | A decryptor can see the aggregate, and collusion can defeat intended separation. Do not claim protection against this collusion. |
+| Honest-but-curious aggregator | In scope (approved by Abdul Kalam) | Must not read individual plaintext updates or hold the CKKS secret key. It may still observe identities, timing, sample counts, round state, and ciphertext sizes. |
+| Passive network observer | In scope (approved by Abdul Kalam) | CKKS protects encrypted update values in the aggregation path. Metadata and protocol traffic may remain visible. TLS/authentication are separate open requirements. Active network attackers are not included by this selection. |
+| Compromised or malicious client | Out of scope (approved by Abdul Kalam) | No claim of poisoning, Sybil, malicious-update, or compromised-endpoint resistance. Add explicit validation and failure tests, but these are not a defense against a strategic attacker. |
+| Aggregator/decryptor/client collusion | Out of scope (approved by Abdul Kalam) | A decryptor can see the aggregate, and collusion can defeat intended separation. Do not claim protection against this collusion. |
 | Public internet attacker | Out of scope | The LAN demo is not production-ready and must not be exposed publicly. |
 
 ## Protection claims and limitations
@@ -42,7 +42,7 @@ The boundary is diagrammed in [architecture.md](architecture.md).
 5. **Transport:** do not assume Docker/LAN networking is secure. Authentication, TLS, firewall policy, and client identity must be decided and verified before multi-laptop testing.
 6. **Resource adaptation:** any confidence/resource-based noise scaling is a proposed heuristic until defined, justified, tested, and accounted for. It must not be presented as a stronger formal DP guarantee without analysis.
 
-## Remaining review before G1
+## Sign-off and remaining implementation controls
 
 - Obtain team/mentor sign-off on the user-confirmed adversary scope and its limitations.
 - Identify the privacy unit and accounting assumptions for the DP pilot.

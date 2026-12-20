@@ -11,6 +11,6 @@
 | Homomorphic encryption (HE) | Encryption that permits supported computations on ciphertexts without first decrypting them. |
 | Secret key | The CKKS key used to decrypt. It is held by the separate authorized decryptor, not the aggregator. |
 | Secure aggregation | In this prototype, ciphertext-only weighted aggregation that prevents the aggregator from reading an individual plaintext update. It does not imply protection from all metadata, collusion, or malicious inputs. |
-| Honest-but-curious aggregator | A server that follows the protocol but may inspect information it receives. User-confirmed as in scope; team/mentor sign-off remains pending. |
+| Honest-but-curious aggregator | A server that follows the protocol but may inspect information it receives. Approved as in scope by Abdul Kalam on 2026-12-20. |
 | IID / non-IID | Independent and identically distributed / statistically heterogeneous client data partitions. The primary condition is to be chosen after the pilot. |
 | Run ID | Unique label joining a configuration, outputs, logs, metrics, and source commit for one experiment. |

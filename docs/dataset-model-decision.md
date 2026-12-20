@@ -1,6 +1,22 @@
 # Dataset and model decision
 
-**Status: primary dataset selected; model and partition still open.** On 2026-12-19, the user selected CIFAR-10 as the primary dataset after comparing image and software/network telemetry directions. The user approved benchmarking ResNet-18 and MobileNetV2 on CIFAR-10. The official page requests citation of the dataset report, but no explicit license/redistribution terms were found on the reviewed page. Confirm intended academic use with the project owner/mentor before downloading; do not redistribute the dataset. Do not claim G1 approval until the model pilot, partition plan, and required reviews are complete.
+**Status: primary dataset selected and source acquisition/partition controls approved; model pilot/selection in progress.** On 2026-12-19, Abdul Kalam selected CIFAR-10 as the primary dataset after comparing image and software/network telemetry directions. On 2026-12-20, Abdul Kalam approved: use the official University of Toronto CIFAR-10 Python distribution; cite Krizhevsky (2009); keep original dataset files out of GitHub; do not redistribute the archive; and record the download version, date and checksum.
+
+## Acquisition record
+
+| Item | Recorded value |
+|---|---|
+| Source | University of Toronto, official CIFAR-10 Python archive |
+| URL | `https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz` |
+| Download date | 2026-12-20 |
+| Expected page size | 163 MB |
+| Verified archive size | 170,498,071 bytes |
+| MD5 | `c58f30108f718f92721af3b95e74349a` |
+| Git handling | Archive and extracted directory are under `data/`, ignored by Git |
+| Redistribution | Not permitted as part of FedShield |
+| Citation | Krizhevsky, A. (2009). *Learning Multiple Layers of Features from Tiny Images*. |
+
+The page-reported archive size and MD5 were checked after download. The verified MD5 matched the official value; the original archive and extracted files remain local and must not be committed or redistributed.
 
 ## Dataset candidates for discussion
 
@@ -29,11 +45,22 @@ The approved plan names ResNet-18 and MobileNetV2 as candidates. On the chosen d
 
 Do not assume the candidate architectures fit a tabular telemetry dataset; if a telemetry dataset is chosen, approve an appropriate compact architecture as a documented scope refinement.
 
+## Completed G1 pilot
+
+On 2026-12-20, a CPU batch-forward pilot used official CIFAR-10 `data_batch_1` images and deterministic seed 42:
+
+| Candidate | Parameters | Parameter storage | Mean batch-8 forward time | Opacus result |
+|---|---:|---:|---:|---|
+| ResNet-18 | 11,181,642 | 42.65 MiB | 0.0292 s | Passed after Opacus `GroupNorm`/BatchNorm replacement |
+| MobileNetV2 | 2,236,682 | 8.53 MiB | 0.0282 s | Passed after Opacus `GroupNorm`/BatchNorm replacement |
+
+**Primary model: MobileNetV2.** It is materially smaller and faster in this CPU pilot, and Opacus validation passed after the standard BatchNorm-to-privacy-safe replacement. This is a forward-pass/pilot decision, not a claim of trained accuracy.
+
 ## Client partition and split
 
 - Initial integrated client count: **2** (user-confirmed).
 - Train/validation/test protocol: freeze before tuning; keep test data out of model selection.
-- IID vs non-IID partition and per-client sample counts: **TBD after pilot**.
+- IID vs non-IID partition and per-client sample counts: **IID baseline selected for G1**. The 45,000-example training portion is split deterministically between two clients as 22,500 / 22,500 examples; seed 42. The 5,000-example validation portion is fixed and the official 10,000-example test set remains held out. Non-IID is a later controlled comparison, not a silent default.
 - Record partition seed and a manifest of counts without including private examples.
 
 ## Required decision record
