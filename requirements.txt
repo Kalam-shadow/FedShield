@@ -2,6 +2,7 @@
 # Pin the official CPU build so a CPU-only Docker/WSL setup does not pull CUDA.
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.16.0+cpu
+torchvision==0.29.2+cpu
 flwr==1.47.0
 opacus==1.6.0
 tenseal==0.3.18

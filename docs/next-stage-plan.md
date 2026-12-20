@@ -19,12 +19,12 @@ The attempted default PyPI install selected a CUDA-enabled PyTorch stack and beg
 
 | Step | Action | Owner | Exit evidence |
 |---|---|---|---|
-| B1 | Verify CIFAR-10 source terms and citation requirements before downloading. | Project owner | Official source's citation request is recorded. No explicit license/redistribution grant was found on the reviewed page; project owner/mentor confirmation of intended academic use is pending. Keep data uncommitted. |
-| B2 | Sign off the initial threat model: honest-but-curious aggregator and passive network observer in scope; malicious clients and collusion excluded. | Team/mentor | User decision recorded; named team/mentor reviewer and date pending in `docs/g1-review.md`. |
-| B3 | Confirm governance/board status and that manual review is the accepted solo-work control. | Repository admin/project owner | Manual branch/review process agreed. Project-board existence/status and labels still unverified due token scope. |
-| B4 | Agree model pilot controls and the client partition/split protocol. | Project owner/mentor | Pending. Model comparison and IID/non-IID split protocol need approval before training. |
-| B5 | Complete model pilot and select model/partition. | Implementation | Repeatable evidence, model choice, and updated baseline config. |
-| B6 | Record G1 pass/hold/exception. | Mentor/team | Named approver/date; no automatic pass from code completion. |
+| B1 | Verify CIFAR-10 source terms and citation requirements before downloading. | Project owner | Approved by Abdul Kalam on 2026-12-20: official University of Toronto distribution, citation, no Git/no redistribution, and checksum record. |
+| B2 | Sign off the initial threat model: honest-but-curious aggregator and passive network observer in scope; malicious clients and collusion excluded. | Abdul Kalam | Signed off on 2026-12-20 in `docs/threat-model.md` and `docs/g1-review.md`. |
+| B3 | Confirm governance/board status and that manual review is the accepted solo-work control. | Repository admin/project owner | Manual review approved by Abdul Kalam. Project-board visibility remains a recorded exception because the CLI token lacks `read:project`. |
+| B4 | Agree model pilot controls and the client partition/split protocol. | Abdul Kalam | Approved: seed 42, 45k/5k/10k split, 2-client IID 22,500/22,500 training partition. |
+| B5 | Complete model pilot and select model/partition. | Implementation | MobileNetV2 selected; official CIFAR-10 pilot and baseline config recorded. |
+| B6 | Record G1 pass/hold/exception. | Abdul Kalam | G1 PASS WITH RECORDED EXCEPTION recorded on 2026-12-20. |
 
 Do not silently treat proposed owners, model choices, threat assumptions, or legal terms as approved.
 

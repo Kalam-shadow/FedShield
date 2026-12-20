@@ -13,13 +13,14 @@ This file is the repository record of project choices. Items attributed to the u
 | D-005 | Use a repeatable two-client FL round, DP accounting, CKKS/plaintext correctness comparison, and clean-start demo as the minimum success outcome. | User confirmed. See acceptance criteria. |
 | D-006 | Target Windows development with a Linux/WSL2 runtime. | User confirmed. Current host has no installed WSL distribution or Docker CLI; environment setup is a blocker. |
 | D-007 | Initially defer dataset selection; choose the model and partition after a pilot. | Later refined by D-010, D-011, and D-014: CIFAR-10 is selected; benchmark both planned models and decide the partition after the pilot. |
-| D-008 | Include an honest-but-curious aggregator and passive network observer in the initial threat model. | User confirmed on 2026-12-19; team/mentor sign-off remains pending. |
-| D-009 | Exclude compromised/malicious clients and aggregator/decryptor/client collusion from the first prototype's threat claims. | User confirmed on 2026-12-19. Explicitly document these exclusions; do not imply poisoning or collusion resistance. |
+| D-008 | Include an honest-but-curious aggregator and passive network observer in the initial threat model. | Approved by Abdul Kalam on 2026-12-20. |
+| D-009 | Exclude compromised/malicious clients and aggregator/decryptor/client collusion from the first prototype's threat claims. | Approved by Abdul Kalam on 2026-12-20. Explicitly document these exclusions; do not imply poisoning or collusion resistance. |
 | D-010 | Compare a small image pilot with a software/network telemetry candidate before selecting the dataset. | User confirmed on 2026-12-19; comparison is documented in `docs/dataset-model-decision.md`. |
 | D-011 | Benchmark ResNet-18 and MobileNetV2 on the selected dataset, then choose based on runtime, model size, and Opacus compatibility. | User confirmed on 2026-12-19. No primary model is selected yet. |
 | D-012 | Keep the repository private and use manual pull-request and mentor review. | User confirmed on 2026-12-19 after GitHub reported server-side branch protection unavailable on the current plan/visibility. |
 | D-013 | Install Ubuntu 24.04 in WSL2 and Docker Desktop before continuing environment validation. | User confirmed they will install these on 2026-12-19; setup is not yet verified. |
-| D-014 | Use CIFAR-10 as the primary project dataset. | User selected it on 2026-12-19 after the image/telemetry comparison. Verify source usage terms before downloading or redistributing. |
+| D-014 | Use CIFAR-10 as the primary project dataset. | Abdul Kalam selected it on 2026-12-19; approved official University of Toronto Python distribution, citation, no-Git/no-redistribution rules on 2026-12-20. |
+| D-015 | Use a deterministic IID two-client partition for the G1/G2 baseline. | Abdul Kalam approval recorded on 2026-12-20: 45,000 train examples split 22,500/22,500 with seed 42; 5,000 validation and 10,000 test held out. |
 
 ## Repository governance constraint
 
@@ -29,9 +30,9 @@ The GitHub repository's default branch is `master`. A read-only branch-protectio
 
 | ID | Open choice | What must be decided |
 |---|---|---|
-| O-001 | Complete CIFAR-10 source/terms review. | Check usage terms and citation requirements before downloading or redistributing data. |
-| O-002 | Select the primary model after the pilot. | Benchmark ResNet-18 and MobileNetV2 for runtime, model size, and Opacus compatibility. |
-| O-003 | Select the split and client partition protocol. | Document train/validation/test separation, client counts, IID/non-IID choice, and partition seed. |
+| O-001 | Complete CIFAR-10 source/terms review. | Closed by Abdul Kalam on 2026-12-20 under the stated academic-use conditions. |
+| O-002 | Select the primary model after the pilot. | Closed: MobileNetV2 selected after the CPU pilot. |
+| O-003 | Select the split and client partition protocol. | Closed: 45k/5k/10k split; two IID clients with seed 42. |
 | O-004 | Define the DP privacy unit and accountant assumptions. | Approve adjacency, sampling, clipping/noise settings, and delta policy before reporting epsilon. |
 | O-005 | Define LAN transport/authentication controls. | Specify TLS/authentication and firewall configuration before laptop-to-laptop testing. |
 

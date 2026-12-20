@@ -22,6 +22,7 @@ def main() -> None:
         "uvicorn",
         "numpy",
         "PyYAML",
+        "torchvision",
     )
     module_names = {"PyYAML": "yaml"}
     for package in packages:

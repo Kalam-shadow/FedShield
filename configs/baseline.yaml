@@ -3,5 +3,5 @@ seed: 42
 client_count: 2
 rounds: 1
 dataset: CIFAR-10
-model: null
-partition: null
+model: MobileNetV2
+partition: iid

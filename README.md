@@ -20,7 +20,7 @@ The prototype includes software-based clients, the FL/DP/HE pipeline, encrypted 
 
 ## Current status
 
-Module 1 (Weeks 1-2, Foundation) documentation, scaffolding, and Python 3.11 CPU runtime validation are in place. The user-confirmed threat-model baseline, CIFAR-10 selection, and manual review rule are recorded; G1 is **on hold** pending team/mentor sign-off, dataset terms review, model/partition pilot, and board review.
+Module 1 (Weeks 1-2, Foundation) is complete with G1 **PASS WITH RECORDED EXCEPTION** under Abdul Kalam's review. The threat-model baseline, official CIFAR-10 handling, MobileNetV2 pilot, two-client IID partition, and Docker environment evidence are recorded. The sole exception is project-board visibility because the current CLI token lacks `read:project`; the manual solo-work review rule remains accepted.
 
 ## Repository map
 
