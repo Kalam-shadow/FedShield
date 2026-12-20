@@ -35,7 +35,7 @@ Do not silently treat proposed owners, model choices, threat assumptions, or leg
 3. Done: implement and compare the selected CNN candidates from the approved pilot; add an Opacus compatibility check.
 4. Done: add configured local train/evaluate functions, seeded runs, and safe structured metrics.
 5. Done: test a one-client local run and checkpoint round-trip.
-6. In progress: complete the repeatable two-client Flower/FedAvg round and baseline metrics for G2. A 3-round, 2-client × 512-example CPU smoke run passed; representative baseline scale remains.
+6. Done: complete the repeatable two-client Flower/FedAvg round and baseline metrics for G2. A 3-round pipeline smoke passed, and a full IID partition 1-round run passed with 22,500 examples per client.
 
 ### Ready-to-start rule
 

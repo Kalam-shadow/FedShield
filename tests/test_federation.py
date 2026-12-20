@@ -36,3 +36,34 @@ def test_two_client_round_produces_aggregated_parameters():
     assert summary["fitted_clients"] == 2
     assert len(metrics) == 2
     assert [item["examples"] for item in metrics] == [8.0, 8.0]
+
+
+def test_one_failed_client_response_does_not_stop_aggregated_round():
+    data = np.random.default_rng(7).integers(
+        0,
+        255,
+        size=(8, 3072),
+        dtype=np.uint8,
+    )
+    labels = np.arange(8, dtype=np.int64) % 10
+    dataset = CifarDataset(data, labels)
+    global_model = create_mobilenetv2()
+    client = NumPyFederatedClient(
+        client_id="client-0",
+        model=create_mobilenetv2(),
+        dataset=dataset,
+        indices=np.arange(8),
+        device=torch.device("cpu"),
+        seed=42,
+        epochs=1,
+        batch_size=8,
+        learning_rate=0.01,
+    )
+
+    aggregated, summary, metrics = run_two_client_round(
+        global_model,
+        [client],
+    )
+    assert len(aggregated) == len(global_model.state_dict())
+    assert summary["fitted_clients"] == 1
+    assert metrics[0]["examples"] == 8

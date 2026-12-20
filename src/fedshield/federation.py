@@ -115,7 +115,21 @@ def run_two_client_round(
             )
         )
 
-    aggregated, _ = FedAvg().aggregate_fit(
+    def aggregate_fit_metrics(
+        metrics: list[tuple[int, dict[str, bool | bytes | float | int | str]]],
+    ) -> dict[str, bool | bytes | float | int | str]:
+        weighted_loss = sum(
+            num_examples * float(values["loss"])
+            for num_examples, values in metrics
+        )
+        total_examples = sum(num_examples for num_examples, _ in metrics)
+        return {
+            "loss": weighted_loss / total_examples if total_examples else 0.0,
+        }
+
+    aggregated, _ = FedAvg(
+        fit_metrics_aggregation_fn=aggregate_fit_metrics,
+    ).aggregate_fit(
         server_round=1,
         results=fit_results,
         failures=[],

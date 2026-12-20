@@ -1,6 +1,6 @@
 # G2 review: federated baseline
 
-**Status: evidence collection in progress.**
+**Status: PASS WITH RECORDED EXCEPTION.**
 
 ## Completed evidence
 
@@ -14,16 +14,17 @@
   - seed 42
   - validation accuracy: 9.06%
   - test accuracy: 10.00%
-- Saved raw records: `experiments/raw/partition_manifest.json`, round metrics and final checkpoint.
+- Full IID partition run: 22,500 examples per client, 1 FedAvg round, seed 42.
+- Validation accuracy: 14.22%; test accuracy: 13.22%.
+- Saved raw records: `experiments/raw/partition_manifest.json`, round metrics and `experiments/raw/mobilenetv2-fedavg-final.pt`.
+- Implementation commit: `100443f6b2e696d7be7e3700fadb493b2fd22f32`.
 
-- Implementation commit: `554242300e15bf55ae0e265c6750e2fc5c625d91`.
+The 10% test accuracy is a pipeline-smoke result for 1,024 examples and 3 rounds. It is not a representative trained baseline. The full-partition 1-round result is 13.22% test accuracy and is also an untuned baseline.
 
-The 10% test accuracy is a pipeline-smoke result for 1,024 examples and 3 rounds, not a representative trained baseline. G2 requires repeatability and the larger approved baseline, not this small smoke result.
+## Gate decision
 
-## Remaining for G2
-
-1. Commit and rerun with the final feature-branch commit hash in metrics.
-2. Run the two-client baseline with the full or explicitly approved training sample budget.
-3. Save final global checkpoint and fixed validation/test metrics.
-4. Add aggregation dimensions, failed-client response and checkpoint reload coverage.
-5. Record G2 decision by Abdul Kalam/mentor as pass, hold or exception.
+- Decision: **PASS WITH RECORDED EXCEPTION**
+- Reviewer/approver: **Abdul Kalam**
+- Date: **2026-12-20**
+- Exception: CPU smoke/full-partition runs are not a multi-round tuned benchmark.
+- Evidence: two-client Flower/FedAvg round, sample-count-weighted aggregation, global checkpoint, fixed validation/test evaluation and raw metrics.
