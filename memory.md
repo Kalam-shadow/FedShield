@@ -58,6 +58,8 @@ Module 1 is Weeks 1–2 (the Foundation/G1 baseline), not Week 3+ implementation
 
 - Module 1: docs/scaffolding, clean Python 3.11 CPU runtime validation, dataset/model/partition records and G1 closeout are complete.
 - G1: PASS WITH RECORDED EXCEPTION. Abdul Kalam approved the scope, threat model, official CIFAR-10 source/citation/no-redistribution conditions, MobileNetV2 pilot and two-client IID partition on 2026-12-20. The only exception is project-board visibility, blocked by the CLI token's missing `read:project` scope; manual solo-work controls are accepted. Validation suite: 12 passed.
+- Week 3 implementation added: official CIFAR-10 loader/split, MobileNetV2 construction, deterministic partitioning, local train/evaluate, checkpoint round-trip, parameter validation and Flower 1.47 FedAvg aggregation primitives. Focused tests: 7 passed; full suite: 17 passed plus CKKS smoke.
+- Week 4 pipeline smoke: 2-client × 512-sample, 3-round FedAvg completed from official CIFAR-10; validation accuracy 9.06%, test accuracy 10.00%. This is pipeline evidence only, not a representative G2 baseline.
 - Do not begin the Week 3 FL implementation until the required G1 choices and approvals are confirmed.
 - Observed workstation: Windows 11, 16 logical processors, 13.8 GB RAM, NVIDIA RTX 3050 Laptop GPU with 6 GB; Windows Python 3.14.2. Kali Linux Rolling 2026.4 in WSL2 has Python 3.14.10/pip 26.3; Docker integration reaches Docker Desktop Engine 29.10.2.
 - GitHub default branch is `master`; current plan/visibility does not permit server-side branch protection, so `docs/governance.md` records the user-approved manual PR/mentor-review rule. The current CLI token cannot inspect Projects (`read:project` scope missing).

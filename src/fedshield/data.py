@@ -5,8 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import pickle
-import tarfile
-
 import numpy as np
 
 
@@ -21,10 +19,14 @@ class Cifar10Split:
 def verify_split_indices(
     train_indices: np.ndarray,
     validation_indices: np.ndarray,
+    test_indices: np.ndarray | None = None,
 ) -> None:
-    combined = np.concatenate((train_indices, validation_indices))
+    groups = [train_indices, validation_indices]
+    if test_indices is not None:
+        groups.append(test_indices)
+    combined = np.concatenate(groups)
     if len(combined) != len(np.unique(combined)):
-        raise ValueError("train and validation indices must not overlap")
+        raise ValueError("train, validation, and test indices must not overlap")
 
 
 def make_cifar10_split(
@@ -43,8 +45,8 @@ def make_cifar10_split(
     rng.shuffle(indices)
     train_indices = indices[:train_size]
     validation_indices = indices[train_size : train_size + validation_size]
-    test_indices = np.arange(test_size)
-    verify_split_indices(train_indices, validation_indices)
+    test_indices = np.arange(50_000, 50_000 + test_size)
+    verify_split_indices(train_indices, validation_indices, test_indices)
     return Cifar10Split(
         train_indices=train_indices,
         validation_indices=validation_indices,
@@ -81,3 +83,34 @@ def load_cifar10_batch(path: str | Path) -> tuple[np.ndarray, np.ndarray]:
     data = batch[b"data"]
     labels = batch[b"labels"]
     return np.asarray(data, dtype=np.uint8), np.asarray(labels, dtype=np.int64)
+
+
+def load_cifar10(
+    root: str | Path,
+) -> tuple[
+    tuple[np.ndarray, np.ndarray],
+    tuple[np.ndarray, np.ndarray],
+    tuple[np.ndarray, np.ndarray],
+]:
+    root = Path(root)
+    train_data: list[np.ndarray] = []
+    train_labels: list[np.ndarray] = []
+    for number in range(1, 6):
+        data, labels = load_cifar10_batch(root / f"data_batch_{number}")
+        train_data.append(data)
+        train_labels.append(labels)
+    test_data, test_labels = load_cifar10_batch(root / "test_batch")
+
+    split = make_cifar10_split(seed=42)
+    all_train_data = np.concatenate(train_data)
+    all_train_labels = np.concatenate(train_labels)
+    train_data_out = all_train_data[split.train_indices]
+    train_labels_out = all_train_labels[split.train_indices]
+    validation_data = all_train_data[split.validation_indices]
+    validation_labels = all_train_labels[split.validation_indices]
+
+    return (
+        (train_data_out, train_labels_out),
+        (validation_data, validation_labels),
+        (test_data, test_labels),
+    )

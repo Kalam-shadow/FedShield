@@ -15,6 +15,8 @@ def test_cifar10_split_is_fixed_and_complete():
     assert first.train_indices.tolist() == second.train_indices.tolist()
     assert first.validation_indices.tolist() == second.validation_indices.tolist()
     assert set(first.train_indices).isdisjoint(first.validation_indices)
+    assert set(first.train_indices).isdisjoint(first.test_indices)
+    assert set(first.validation_indices).isdisjoint(first.test_indices)
 
 
 def test_two_client_partition_is_complete_and_deterministic():
