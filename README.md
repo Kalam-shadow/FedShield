@@ -34,16 +34,16 @@ Module 1 (Weeks 1-2, Foundation) documentation, scaffolding, and Python 3.11 CPU
 
 ## Environment setup
 
-The runtime is Python 3.11 with dependencies pinned in `requirements.txt`. Docker Desktop/Compose is installed and responding from Windows. A clean Python 3.11 CPU container successfully installed the dependencies, passed all 10 tests, and passed the CKKS arithmetic smoke test. Kali Linux is installed under WSL2, but Docker integration is not enabled there and Kali currently has Python 3.14 without pip. See [docs/environment.md](docs/environment.md) for details.
+The runtime is Python 3.11 with dependencies pinned in `requirements.txt`. Docker Desktop is integrated with Kali Linux under WSL2. The Dockerfile builds a CPU validation image that runs the test suite and CKKS smoke test; it installs dependencies at build time, not container startup. Kali's system Python is 3.14; use the container runtime for FedShield. See [docs/environment.md](docs/environment.md) for details.
 
-To validate dependencies in the Python 3.11 container from Windows PowerShell at the repository root:
+Build and run the Python 3.11 validation image from the Kali WSL shell at the repository root:
 
-```powershell
-docker run --rm -v "${PWD}:/workspace" -w /workspace python:3.11-slim `
-  sh -lc "python -m pip install --no-cache-dir -r requirements.txt && python -m pip install --no-deps -e . && python -m pytest -q && python scripts/smoke_test.py"
+```bash
+docker build -t fedshield:dev .
+docker run --rm -v "$PWD:/workspace" fedshield:dev
 ```
 
-Use an explicit `python:3.11-slim` image tag for repeatable runtime validation. For persistent development, enable Docker Desktop's WSL integration or use a local Python 3.11 virtual environment inside the chosen Linux distro.
+The first build downloads the pinned dependencies. Later builds reuse Docker's dependency layer when `requirements.txt` is unchanged; the BuildKit pip cache can also reuse downloads when that layer must be rebuilt. The bind mount lets the image test the current checkout without rebuilding after source changes. `docker run` only executes tests and the smoke check and performs no dependency installation. Do not use `docker build --no-cache` unless intentionally invalidating the cache. Docker Desktop's WSL integration is enabled; local development can also use a Python 3.11 virtual environment.
 
 The baseline configuration records CIFAR-10; model and client partition remain unset until the pilot decision. A configured run must not silently substitute defaults.
 

@@ -2,7 +2,7 @@
 
 ## Target
 
-- Python 3.11 on Linux in a container (Docker Desktop on the primary Windows workstation). WSL2 may host the repository later, but Docker WSL integration is not currently enabled.
+- Python 3.11 on Linux in a container (Docker Desktop integrated with the Kali WSL2 distro on the primary Windows workstation).
 - PyTorch, Flower, Opacus, TenSEAL/CKKS, FastAPI, and test tooling are pinned in `requirements.txt`.
 - Docker Compose is the planned packaging route for the later integration milestone. The first demonstration is one machine; the next is two laptops on a trusted LAN.
 
@@ -17,26 +17,26 @@ Python 3.11 is selected as the initial target because the pinned TenSEAL release
 | RAM | 13.8 GB |
 | GPU | NVIDIA GeForce RTX 3050 Laptop GPU, 6 GB; AMD Radeon integrated graphics also present |
 | Windows Python | 3.14.2 |
-| WSL distro | Kali Linux Rolling 2026.4, Python 3.14.10; pip is not installed |
-| WSL Docker CLI | Docker Desktop CLI is visible, but WSL integration is not enabled and it cannot reach the engine |
+| WSL distro | Kali Linux Rolling 2026.4, Python 3.14.10, pip 26.3 |
+| WSL Docker CLI | Docker Desktop CLI is integrated with Kali and reaches the Engine |
 | Docker Desktop | Client/Engine 29.10.2; Compose v5.8.1; Windows engine responds when Docker Desktop is running |
 | Python 3.11 | Available through the `python:3.11-slim` Docker image |
 
 The hardware inventory was collected on 2026-12-19. GPU usability in WSL/container and available disk space are not yet verified. These facts describe the inspected workstation, not every team member's machine.
 
-The user installed Docker Desktop and Kali Linux from the Microsoft Store. The Docker Engine was started and verified from Windows. Kali is installed but is not Ubuntu 24.04; Docker Desktop WSL integration is not enabled for Kali. The user had previously selected Ubuntu 24.04 plus Docker Desktop, so using Kali as the primary development distro would be a change. Do not modify the Kali system Python or install OS packages without direction.
+The user installed Docker Desktop and Kali Linux from the Microsoft Store and confirmed Docker Desktop WSL integration is fixed. Docker Engine 29.10.2 is reachable from both Windows and Kali. Kali's system Python is 3.14.10; use the tested Python 3.11 container for FedShield dependencies rather than changing the distro's Python.
 
 ## Validated path and remaining setup
 
-The selected current path is a Python 3.11 CPU container launched from Windows PowerShell and bind-mounting the checkout. The pinned dependencies and local package installed successfully; all focused tests and the CKKS smoke test passed. See the exact versions/results in `docs/g1-review.md` and the command in `README.md`.
+The selected current path is the reusable Python 3.11 CPU validation image in `Dockerfile`, built and run from Kali WSL. Its first build installed the pinned dependencies; a subsequent build showed the dependency-install layer as `CACHED`, and running the image executed tests and the CKKS smoke check without installing packages. See the exact versions/results in `docs/g1-review.md` and the commands in `README.md`.
 
-The Kali WSL distro itself is not the pinned Python runtime. Docker Desktop integration is disabled for Kali; this does not block the tested Windows-launched container path. If interactive development from WSL is desired, enable Docker Desktop integration for Kali or install the previously selected Ubuntu 24.04 distro and configure integration there. Do not modify the Kali system Python or install OS packages without direction.
+Kali's Python is not the pinned application runtime. Docker Desktop integration for Kali is enabled and verified. Do not modify the Kali system Python or install OS packages solely to match the application runtime.
 
 CUDA/GPU acceleration remains unverified. For the small CPU pilot, use the tested CPU environment; validate NVIDIA visibility separately before any GPU claim.
 
 The Linux install uses the official PyTorch CPU wheel (`torch==2.16.0+cpu`) via the PyTorch CPU package index. The default PyPI build pulls CUDA runtime packages even when no GPU is exposed to the container; keep CUDA out of this CPU validation environment. GPU/CUDA experiments can use a separate reviewed environment later. Install the local project with `python -m pip install --no-deps -e .` after installing the dependencies, so `fedshield` imports from a clean checkout.
 
-The WSL Kali distro remains a separate, unconfigured interactive environment (Python 3.14.10 and no pip; Docker Desktop integration disabled). The tested Docker path is invoked from Windows PowerShell and bind-mounts the checkout. CUDA/GPU acceleration was not tested; the CPU container correctly reported CUDA unavailable.
+The WSL Kali distro is the active shell (Python 3.14.10 with pip 26.3); its Docker Desktop integration is enabled. The tested application runtime remains Python 3.11 CPU in a container. The reusable image reported CUDA unavailable, as expected for this CPU setup; GPU acceleration remains untested.
 
 ## Reproducibility rules
 
