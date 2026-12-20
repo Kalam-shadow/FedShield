@@ -53,5 +53,5 @@ Never commit local datasets, checkpoints, logs, `.env` files, or secret keys. Do
 
 ## Module 1 checklist
 
-Use [docs/g1-review.md](docs/g1-review.md) to track evidence and gate status. A G1 pass requires team/mentor review; documentation alone is not a pass.
+Use [docs/g1-review.md](docs/g1-review.md) to track evidence and gate status. G1 has been recorded as PASS WITH RECORDED EXCEPTION with Abdul Kalam as approver.
 The ordered runtime-validation and next-stage actions are in [docs/next-stage-plan.md](docs/next-stage-plan.md).
