@@ -1,6 +1,6 @@
-# Next stage: runtime validation and G1 closeout
+# Next stage: G1 complete; begin Week 3
 
-This plan follows the approved Module 1 / G1 criteria. It separates tasks executable now from approvals or evidence that must come from the project owner/mentor.
+This plan follows the approved Module 1 / G1 criteria. G1 is complete with one recorded project-board token-scope exception; Abdul Kalam approved the scope on 2026-12-20.
 
 ## Stage A — Python 3.11 runtime validation
 

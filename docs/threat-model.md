@@ -44,7 +44,8 @@ The boundary is diagrammed in [architecture.md](architecture.md).
 
 ## Sign-off and remaining implementation controls
 
-- Obtain team/mentor sign-off on the user-confirmed adversary scope and its limitations.
+- User/approved project lead sign-off: Abdul Kalam, 2026-12-20.
+
 - Identify the privacy unit and accounting assumptions for the DP pilot.
 - Confirm what update representation is protected by CKKS.
 - Approve who operates the decryptor and what aggregate they may observe.

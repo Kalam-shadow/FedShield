@@ -56,12 +56,12 @@ Module 1 is Weeks 1–2 (the Foundation/G1 baseline), not Week 3+ implementation
 
 ## Execution status
 
-- Module 1: docs/scaffolding and clean Python 3.11 CPU runtime validation are complete; dataset/model/partition reviews and team/mentor gate approval still block G1.
+- Module 1: docs/scaffolding, clean Python 3.11 CPU runtime validation, dataset/model/partition records and G1 closeout are complete.
 - G1: PASS WITH RECORDED EXCEPTION. Abdul Kalam approved the scope, threat model, official CIFAR-10 source/citation/no-redistribution conditions, MobileNetV2 pilot and two-client IID partition on 2026-12-20. The only exception is project-board visibility, blocked by the CLI token's missing `read:project` scope; manual solo-work controls are accepted. Validation suite: 12 passed.
 - Do not begin the Week 3 FL implementation until the required G1 choices and approvals are confirmed.
 - Observed workstation: Windows 11, 16 logical processors, 13.8 GB RAM, NVIDIA RTX 3050 Laptop GPU with 6 GB; Windows Python 3.14.2. Kali Linux Rolling 2026.4 in WSL2 has Python 3.14.10/pip 26.3; Docker integration reaches Docker Desktop Engine 29.10.2.
 - GitHub default branch is `master`; current plan/visibility does not permit server-side branch protection, so `docs/governance.md` records the user-approved manual PR/mentor-review rule. The current CLI token cannot inspect Projects (`read:project` scope missing).
-- Current work branch: `feature/wsl-docker-integration`, created from merged `master` (`9f87c69`).
+- Current work branch: `feature/module1-final-handoff`, created from merged `master` (`dcf05e1`) after G1 PR #4 merged.
 - Target dependency set in `requirements.txt` uses Python 3.11 and explicitly pins official CPU wheel `torch==2.16.0+cpu` to avoid CUDA dependencies. The checked-in `Dockerfile` builds a reusable validation image and uses a BuildKit pip cache; a build and test/CKKS smoke run launched from Kali WSL passed (10 tests). A subsequent build showed the dependency-install layer as `CACHED`; running the image installs no packages. CUDA unavailable in CPU container as expected.
 - Module 1 G1 pilot: official CIFAR-10 MD5 verified; MobileNetV2 selected over ResNet-18. MobileNetV2 used 2,236,682 parameters, 8.53 MiB and 0.0282 s mean batch-8 CPU forward time on official data; both candidates passed Opacus validation after GroupNorm replacement. Baseline config uses MobileNetV2 and IID partition seed 42.
 - Python source compilation and Git ignore checks pass. The first smoke run caught missing local package installation; `pyproject.toml` now defines the installable package.
@@ -69,4 +69,4 @@ Module 1 is Weeks 1–2 (the Foundation/G1 baseline), not Week 3+ implementation
 
 ## Next actions
 
-Follow `docs/next-stage-plan.md`: runtime validation is complete. Next close CIFAR-10 terms, team/mentor threat-model sign-off, governance/board check, and model/partition pilot decisions. Start Week 3 local training only after G1 approval or documented exception.
+Follow `docs/next-stage-plan.md`: runtime validation and G1 closeout are complete. Abdul Kalam approved G1 with the project-board token-scope exception. Week 3 may start with local data/model training implementation.
