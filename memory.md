@@ -1,5 +1,12 @@
 # FedShield project memory
 
+## Current handoff
+
+- G1 and G2 passed with recorded exceptions. The two-client CPU FedAvg baseline reached 14.22% validation and 13.22% test accuracy after one round on CIFAR-10 (MobileNetV2, seed 42, 22,500 examples per client). See [G2 evidence](docs/g2-review.md).
+- Week 5 focus is fixed-noise Opacus DP training and privacy accounting. Adaptive noise, encrypted model aggregation and the two-laptop demo are planned. See the [next steps](docs/next-stage-plan.md).
+- Use [AGENTS.md](AGENTS.md) and [repository governance](docs/governance.md) for feature branches, pull requests and validation. Check Git for the current branch. The branch notes below are historical.
+- Use the [README](README.md) for the live demo and the [first-run guide](docs/first-run.md) for experiments that preserve the recorded evidence.
+
 ## Purpose and source of truth
 
 FedShield is a 16-week prototype investigating federated learning with differential privacy (DP), CKKS homomorphic encryption (HE), and encrypted aggregation for software-based clients. The approved execution plan is `References/FedShield_Approved_Project_Plan_v1_1.html`; its Detailed Activities and G1 criteria are authoritative.
@@ -9,10 +16,10 @@ The project review presentation and literature survey are reference material, no
 ## Historical repository state at G1
 
 - Git repository: `Kalam-shadow/FedShield`, remote `origin` points to `Kalam-shadow/FedShield`.
-- `master` is at merged Module 1 PR commit `3d5bc68`. Current working branch is `feature/module1-runtime-validation`, created from that merge.
+- `master` is at merged Module 1 PR commit `3d5bc68`. That work used `feature/module1-runtime-validation`, created from that merge.
 - Starting commit observed: `2437e7a Added: Reference docs`.
 - Existing untracked reference files observed before work: `References/FedShield Project Review I.pptx` and `References/project literature survey.pdf`. Do not overwrite or remove them.
-- Module 1 docs/scaffolding are on merged `master`; current branch updates environment records and the next-stage plan.
+- Module 1 docs/scaffolding are on merged `master`; that branch updated environment records and the next-stage plan.
 
 ## User-confirmed decisions
 
@@ -29,7 +36,7 @@ The project review presentation and literature survey are reference material, no
 - Official-source comparison added for CIFAR-10, Fashion-MNIST, and CICIDS2017. CIFAR-10 fits the approved CNN model candidates and workstation resources; CICIDS2017 flow CSV is more domain-relevant but requires sampling and a tabular-model scope adjustment.
 - User selected CIFAR-10 as the primary dataset on 2026-12-19. Verify source usage terms before downloading or redistributing.
 - User chose to keep GitHub private and use manual PR + mentor review because server-side branch protection is unavailable on the current plan/visibility.
-- User clarified that only the user and assistant will actively work on the repository; use short-lived feature branches, review diffs/tests, push branches, and use PRs when requested or mentor review is needed. Do not push work directly to `master`.
+- In the solo-work phase, the owner reviews and merges pull requests. Follow the current feature branch workflow in [repository governance](docs/governance.md).
 - User installed Docker Desktop and Kali Linux under WSL2 and reports WSL integration fixed. Verified Docker 29.10.2 client/server connectivity from Kali; Kali has Python 3.14.10 and pip 26.3. Use Python 3.11 container for project dependencies.
 - Abdul Kalam approved the CIFAR-10 academic-use conditions on 2026-12-20: official University of Toronto Python distribution, Krizhevsky (2009) citation, original files kept out of GitHub, no archive redistribution, and download version/date/checksum record.
 - Abdul Kalam signed off the initial threat-model scope on 2026-12-20 and selected the deterministic IID two-client baseline partition (22,500/22,500 training examples, seed 42).
@@ -64,12 +71,8 @@ Module 1 is Weeks 1–2 (the Foundation/G1 baseline), not Week 3+ implementation
 - Do not begin the Week 3 FL implementation until the required G1 choices and approvals are confirmed.
 - Observed workstation: Windows 11, 16 logical processors, 13.8 GB RAM, NVIDIA RTX 3050 Laptop GPU with 6 GB; Windows Python 3.14.2. Kali Linux Rolling 2026.4 in WSL2 has Python 3.14.10/pip 26.3; Docker integration reaches Docker Desktop Engine 29.10.2.
 - GitHub default branch is `master`; current plan/visibility does not permit server-side branch protection, so `docs/governance.md` records the user-approved manual PR/mentor-review rule. The current CLI token cannot inspect Projects (`read:project` scope missing).
-- Current work branch: `feature/module1-final-handoff`, created from merged `master` (`dcf05e1`) after G1 PR #4 merged.
+- Historical work branch: `feature/module1-final-handoff`, created from merged `master` (`dcf05e1`) after G1 PR #4 merged.
 - Target dependency set in `requirements.txt` uses Python 3.11 and explicitly pins official CPU wheel `torch==2.16.0+cpu` to avoid CUDA dependencies. The checked-in `Dockerfile` builds a reusable validation image and uses a BuildKit pip cache; a build and test/CKKS smoke run launched from Kali WSL passed (10 tests). A subsequent build showed the dependency-install layer as `CACHED`; running the image installs no packages. CUDA unavailable in CPU container as expected.
 - Module 1 G1 pilot: official CIFAR-10 MD5 verified; MobileNetV2 selected over ResNet-18. MobileNetV2 used 2,236,682 parameters, 8.53 MiB and 0.0282 s mean batch-8 CPU forward time on official data; both candidates passed Opacus validation after GroupNorm replacement. Baseline config uses MobileNetV2 and IID partition seed 42.
 - Python source compilation and Git ignore checks pass. The first smoke run caught missing local package installation; `pyproject.toml` now defines the installable package.
 - Remote GitHub inspection confirmed Module 1 PR #1 merged to `master` at `3d5bc68`. Branch protection is unavailable under the repository's current plan/visibility (403). Project-board inspection is blocked by the CLI token lacking `read:project`. No remote repository settings or visibility were changed.
-
-## G2 handoff
-
-PR #6 merged the two-client baseline. See [G2 evidence](docs/g2-review.md) and [next steps](docs/next-stage-plan.md). The earlier branch and setup notes describe G1. Use the [README](README.md) for current demo instructions.
