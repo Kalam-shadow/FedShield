@@ -39,7 +39,7 @@ def git_commit() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--rounds", type=int, default=3)
-    parser.add_argument("--samples-per-client", type=int, default=512)
+    parser.add_argument("--samples-per-client", type=int, default=22500)
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=64)
     args = parser.parse_args()

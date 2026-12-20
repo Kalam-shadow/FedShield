@@ -16,6 +16,8 @@
   - test accuracy: 10.00%
 - Saved raw records: `experiments/raw/partition_manifest.json`, round metrics and final checkpoint.
 
+- Implementation commit: `554242300e15bf55ae0e265c6750e2fc5c625d91`.
+
 The 10% test accuracy is a pipeline-smoke result for 1,024 examples and 3 rounds, not a representative trained baseline. G2 requires repeatability and the larger approved baseline, not this small smoke result.
 
 ## Remaining for G2
