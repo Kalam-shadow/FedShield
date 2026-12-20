@@ -1,6 +1,6 @@
 # Dataset and model decision
 
-**Status: primary dataset selected; model and partition still open.** On 2026-12-19, the user selected CIFAR-10 as the primary dataset after comparing image and software/network telemetry directions. The user approved benchmarking ResNet-18 and MobileNetV2 on CIFAR-10. Verify the source's usage terms before downloading or redistributing data; do not claim G1 approval until the model pilot, partition plan, and required reviews are complete.
+**Status: primary dataset selected; model and partition still open.** On 2026-12-19, the user selected CIFAR-10 as the primary dataset after comparing image and software/network telemetry directions. The user approved benchmarking ResNet-18 and MobileNetV2 on CIFAR-10. The official page requests citation of the dataset report, but no explicit license/redistribution terms were found on the reviewed page. Confirm intended academic use with the project owner/mentor before downloading; do not redistribute the dataset. Do not claim G1 approval until the model pilot, partition plan, and required reviews are complete.
 
 ## Dataset candidates for discussion
 
@@ -10,11 +10,11 @@
 | Fashion-MNIST (image) | Official repository reports 60,000 train and 10,000 test grayscale images at 28x28; its repository carries an MIT license. Very small and fast for plumbing checks. | Easier task and weak fit to software/network telemetry; verify that the dataset itself is covered by the intended terms. |
 | CICIDS2017 (network telemetry) | Official dataset page describes labeled benign/attack flow CSVs with 80+ features and five days of traffic, making it more relevant to software/network systems. | The same page lists daily raw PCAP sizes totaling over 51 GB. Use flow CSVs only and a documented subset for this workstation; confirm terms, class imbalance, feature leakage, preprocessing, and split strategy. Tabular data does not naturally fit ResNet-18/MobileNetV2. |
 
-Sources: [CIFAR-10 official dataset page](https://cave.cs.toronto.edu/kriz/cifar.html), [Fashion-MNIST official repository](https://github.com/zalandoresearch/fashion-mnist), and [CICIDS2017 official dataset page](https://www.unb.ca/cic/datasets/ids-2017.html). The source pages provide dataset descriptions, not a completed project-specific license/privacy review.
+Sources: [CIFAR-10 official dataset page](https://cave.cs.toronto.edu/kriz/cifar.html), [Fashion-MNIST official repository](https://github.com/zalandoresearch/fashion-mnist), and [CICIDS2017 official dataset page](https://www.unb.ca/cic/datasets/ids-2017.html). The CIFAR-10 page requests citation of *Learning Multiple Layers of Features from Tiny Images* (Alex Krizhevsky, 2009). The reviewed page provides no explicit license/redistribution grant; this is not a completed project-specific legal review.
 
 ## Selection rationale and remaining review
 
-The user selected **CIFAR-10 as the primary prototype dataset** because it fits the approved CNN model comparison and inspected workstation. CICIDS2017 flow CSV remains a domain-relevance alternative, but it would require a documented subset and tabular model. The selection does not imply that dataset usage terms or redistribution rights have been approved.
+The user selected **CIFAR-10 as the primary prototype dataset** because it fits the approved CNN model comparison and inspected workstation. CICIDS2017 flow CSV remains a domain-relevance alternative, but it would require a documented subset and tabular model. The source citation is recorded above; usage/redistribution terms remain for the project owner/mentor to confirm before acquisition.
 
 If the team later changes the primary dataset to CICIDS2017, revise the model comparison to a compact MLP (or another suitable tabular model) instead of forcing image CNNs onto tabular features. Record the scope adjustment and mentor approval. Do not mix image and telemetry data into a single experiment or claim apples-to-apples model comparisons.
 

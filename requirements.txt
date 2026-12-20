@@ -1,5 +1,7 @@
 # Python 3.11 baseline; install and smoke-test in the selected Linux/WSL2 runtime.
-torch==2.16.0
+# Pin the official CPU build so a CPU-only Docker/WSL setup does not pull CUDA.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
 flwr==1.47.0
 opacus==1.6.0
 tenseal==0.3.18
