@@ -8,10 +8,11 @@ The project review presentation and literature survey are reference material, no
 
 ## Current repository state
 
-- Git repository: `Kalam-shadow/FedShield`, branch `master`.
+- Git repository: `Kalam-shadow/FedShield`, remote `origin` points to `Kalam-shadow/FedShield`.
+- `master` is at merged Module 1 PR commit `3d5bc68`. Current working branch is `feature/module1-runtime-validation`, created from that merge.
 - Starting commit observed: `2437e7a Added: Reference docs`.
 - Existing untracked reference files observed before work: `References/FedShield Project Review I.pptx` and `References/project literature survey.pdf`. Do not overwrite or remove them.
-- Module 1 artifacts have since been added locally: project charter, acceptance criteria, architecture, decisions, dataset/model candidates, environment, glossary, threat model, G1 review, baseline config, Python config/seed utility, tests, smoke test, and dependency pins.
+- Module 1 docs/scaffolding are on merged `master`; current branch updates environment records and the next-stage plan.
 
 ## User-confirmed decisions
 
@@ -22,14 +23,14 @@ The project review presentation and literature survey are reference material, no
 - Start with two clients.
 - Run a pilot before approving numeric epsilon/delta targets.
 - Development target is Windows with WSL2/Linux containers.
-- CIFAR-10 is selected as the primary dataset; source terms must still be checked. Model and partitioning are to be selected after the agreed pilot.
+- CIFAR-10 is selected as the primary dataset. Its official source page requests a citation to *Learning Multiple Layers of Features from Tiny Images* (Alex Krizhevsky, 2009), but no explicit license/redistribution terms were found on the reviewed page; project owner/mentor must confirm intended academic use before acquisition. Model and partitioning are to be selected after the agreed pilot.
 - User subsequently confirmed the first threat model: honest-but-curious aggregator and passive network observer in scope; malicious clients and collusion out of scope. Team/mentor sign-off remains to be recorded.
 - User approved comparing one small image dataset with one software/network telemetry dataset, then benchmarking ResNet-18 and MobileNetV2 before selecting the model.
 - Official-source comparison added for CIFAR-10, Fashion-MNIST, and CICIDS2017. CIFAR-10 fits the approved CNN model candidates and workstation resources; CICIDS2017 flow CSV is more domain-relevant but requires sampling and a tabular-model scope adjustment.
 - User selected CIFAR-10 as the primary dataset on 2026-12-19. Verify source usage terms before downloading or redistributing.
 - User chose to keep GitHub private and use manual PR + mentor review because server-side branch protection is unavailable on the current plan/visibility.
 - User clarified that only the user and assistant will actively work on the repository; use short-lived feature branches, review diffs/tests, push branches, and use PRs when requested or mentor review is needed. Do not push work directly to `master`.
-- User will install Ubuntu 24.04 in WSL2 and Docker Desktop; this installation has not yet been completed.
+- User installed Docker Desktop and Kali Linux under WSL2. Kali is 2026.4 with Python 3.14.10 and no pip; Docker WSL integration is not enabled. The previously selected Ubuntu 24.04 setup has not been completed.
 
 ## Module 1 definition
 
@@ -53,21 +54,16 @@ Module 1 is Weeks 1–2 (the Foundation/G1 baseline), not Week 3+ implementation
 
 ## Execution status
 
-- Module 1: artifacts implemented; dataset terms review, model/partition pilot, environment installation, and team/mentor sign-off still block G1.
-- G1: not passed. CIFAR-10 is selected, but source terms, primary model, and client partition remain unresolved; team/mentor threat-model sign-off, clean dependency installation/CKKS smoke-test evidence, project-board confirmation, and gate review remain required.
-- Do not begin the Week 3 FL implementation until the required G1 choices and environment are confirmed.
-- Observed workstation: Windows 11, 16 logical processors, 13.8 GB RAM, NVIDIA RTX 3050 Laptop GPU with 6 GB; Python 3.14.2 is the only installed interpreter. WSL2 has no installed Linux distribution, and Docker CLI is unavailable. The user will install Ubuntu 24.04 and Docker Desktop.
+- Module 1: docs/scaffolding and clean Python 3.11 CPU runtime validation are complete; dataset/model/partition reviews and team/mentor gate approval still block G1.
+- G1: not passed. CIFAR-10 is selected, but academic-use confirmation, primary model, and client partition remain unresolved; team/mentor threat-model sign-off, project-board confirmation, and gate review remain required. Python 3.11 CPU container validation passed.
+- Do not begin the Week 3 FL implementation until the required G1 choices and approvals are confirmed.
+- Observed workstation: Windows 11, 16 logical processors, 13.8 GB RAM, NVIDIA RTX 3050 Laptop GPU with 6 GB; Windows Python 3.14.2. Kali Linux Rolling 2026.4 in WSL2 has Python 3.14.10 and no pip. Docker CLI is present in Kali but engine integration is disabled; Docker Desktop Engine 29.10.2 and Compose 5.8.1 respond from Windows.
 - GitHub default branch is `master`; current plan/visibility does not permit server-side branch protection, so `docs/governance.md` records the user-approved manual PR/mentor-review rule. The current CLI token cannot inspect Projects (`read:project` scope missing).
-- Current work branch: `feature/module-1-foundation`; do not merge to `master` unless explicitly requested.
-- Target dependency set in `requirements.txt` uses Python 3.11; PyPI metadata confirmed CPython 3.11 wheels for the pinned TenSEAL and PyTorch releases. A clean install was not possible in the current WSL/Docker target.
-- Focused config tests passed: 10 tests in an isolated Python 3.14 test environment with pytest and PyYAML only. Python sources compile, `git diff --check` passes, and Git ignore checks cover data, `.env`, and raw experiment output. The CKKS smoke test and full pinned dependency install have not run.
-- Remote GitHub inspection confirmed the default branch is `master`; branch protection is unavailable under the repository's current plan/visibility (403). Project-board inspection is blocked by the CLI token lacking `read:project`. No remote repository settings or visibility were changed.
+- Current work branch: `feature/module1-runtime-validation`, created from merged `master` (`3d5bc68`).
+- Target dependency set in `requirements.txt` uses Python 3.11 and explicitly pins official CPU wheel `torch==2.16.0+cpu` to avoid CUDA dependencies. A clean `python:3.11-slim` container installed requirements and the editable package; all 10 tests passed; CKKS context and encrypted addition/decryption smoke test passed. CUDA unavailable in CPU container as expected.
+- Python source compilation and Git ignore checks pass. The first smoke run caught missing local package installation; `pyproject.toml` now defines the installable package.
+- Remote GitHub inspection confirmed Module 1 PR #1 merged to `master` at `3d5bc68`. Branch protection is unavailable under the repository's current plan/visibility (403). Project-board inspection is blocked by the CLI token lacking `read:project`. No remote repository settings or visibility were changed.
 
-## Next actions after this module
+## Next actions
 
-1. Team/mentor signs off the threat model recorded in `docs/threat-model.md`.
-2. Verify CIFAR-10 source terms and citation requirements before downloading or redistribution.
-3. After the user's Ubuntu/WSL and Docker setup is ready, install pinned dependencies and run the CKKS smoke test.
-4. Repository admin confirms project-board status and labels; follow the manual review rule in `docs/governance.md`.
-5. Pilot ResNet-18 vs MobileNetV2 and select the primary model and client partition.
-6. Complete and record G1 pass/hold/exception; then begin Week 3 local training.
+Follow `docs/next-stage-plan.md`: runtime validation is complete. Next close CIFAR-10 terms, team/mentor threat-model sign-off, governance/board check, and model/partition pilot decisions. Start Week 3 local training only after G1 approval or documented exception.

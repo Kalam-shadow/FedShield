@@ -20,7 +20,7 @@ The prototype includes software-based clients, the FL/DP/HE pipeline, encrypted 
 
 ## Current status
 
-Module 1 (Weeks 1-2, Foundation) documentation and scaffolding are in place. The user-confirmed threat-model baseline, CIFAR-10 selection, and manual review rule are recorded; G1 is **on hold** pending team/mentor sign-off, dataset terms review, model/partition pilot, target environment clean-install/CKKS smoke evidence, and board review.
+Module 1 (Weeks 1-2, Foundation) documentation, scaffolding, and Python 3.11 CPU runtime validation are in place. The user-confirmed threat-model baseline, CIFAR-10 selection, and manual review rule are recorded; G1 is **on hold** pending team/mentor sign-off, dataset terms review, model/partition pilot, and board review.
 
 ## Repository map
 
@@ -34,19 +34,16 @@ Module 1 (Weeks 1-2, Foundation) documentation and scaffolding are in place. The
 
 ## Environment setup
 
-The proposed runtime is Python 3.11 on Linux/WSL2, with dependencies pinned in `requirements.txt`. The current workstation does not yet have a WSL distribution or Docker CLI, so the clean environment setup has not been validated. Follow [docs/environment.md](docs/environment.md) before installing.
+The runtime is Python 3.11 with dependencies pinned in `requirements.txt`. Docker Desktop/Compose is installed and responding from Windows. A clean Python 3.11 CPU container successfully installed the dependencies, passed all 10 tests, and passed the CKKS arithmetic smoke test. Kali Linux is installed under WSL2, but Docker integration is not enabled there and Kali currently has Python 3.14 without pip. See [docs/environment.md](docs/environment.md) for details.
 
-From a WSL2 Linux shell at the repository root, once Python 3.11 is installed:
+To validate dependencies in the Python 3.11 container from Windows PowerShell at the repository root:
 
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python scripts/smoke_test.py
+```powershell
+docker run --rm -v "${PWD}:/workspace" -w /workspace python:3.11-slim `
+  sh -lc "python -m pip install --no-cache-dir -r requirements.txt && python -m pip install --no-deps -e . && python -m pytest -q && python scripts/smoke_test.py"
 ```
 
-On Windows PowerShell with Python 3.11 installed, create the environment with `py -3.11 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`.
+Use an explicit `python:3.11-slim` image tag for repeatable runtime validation. For persistent development, enable Docker Desktop's WSL integration or use a local Python 3.11 virtual environment inside the chosen Linux distro.
 
 The baseline configuration records CIFAR-10; model and client partition remain unset until the pilot decision. A configured run must not silently substitute defaults.
 
@@ -57,3 +54,4 @@ Never commit local datasets, checkpoints, logs, `.env` files, or secret keys. Do
 ## Module 1 checklist
 
 Use [docs/g1-review.md](docs/g1-review.md) to track evidence and gate status. A G1 pass requires team/mentor review; documentation alone is not a pass.
+The ordered runtime-validation and next-stage actions are in [docs/next-stage-plan.md](docs/next-stage-plan.md).
