@@ -33,6 +33,8 @@ The model classified 1,322 test images correctly. Uniform guessing across ten cl
 
 ## Working agreements
 
+Use a feature branch and pull request for changes. Start with [AGENTS.md](AGENTS.md), [project memory](memory.md) and the [branch workflow](docs/governance.md).
+
 Keep the prototype off the public internet. Use a trusted LAN for the future two-laptop demo. Keep datasets, checkpoints, logs, raw examples, plaintext updates and secret keys out of Git. See [decisions](docs/decisions.md) and [environment](docs/environment.md).
 
 ## Repository map
