@@ -30,12 +30,12 @@ Do not silently treat proposed owners, model choices, threat assumptions, or leg
 
 ## Stage C — Week 3 after G1
 
-1. Implement the CIFAR-10 loader with explicit train/validation/test separation and input checks.
-2. Implement the deterministic two-client partitioner and a count-only partition manifest.
-3. Implement and compare the selected CNN candidates from the approved pilot; add an Opacus compatibility check.
-4. Add configured local train/evaluate functions, seeded runs, and safe structured metrics.
-5. Test a one-client local run and checkpoint round-trip before starting Flower multi-client orchestration.
-6. Preserve the Week 4 G2 target: repeatable two-client Flower/FedAvg round and baseline metrics.
+1. Done: implement the CIFAR-10 loader with explicit train/validation/test separation and input checks.
+2. Done: implement the deterministic two-client partitioner and a count-only partition manifest.
+3. Done: implement and compare the selected CNN candidates from the approved pilot; add an Opacus compatibility check.
+4. Done: add configured local train/evaluate functions, seeded runs, and safe structured metrics.
+5. Done: test a one-client local run and checkpoint round-trip.
+6. Done: complete the repeatable two-client Flower/FedAvg round and baseline metrics for G2. A 3-round pipeline smoke passed, and a full IID partition 1-round run passed with 22,500 examples per client.
 
 ### Ready-to-start rule
 
