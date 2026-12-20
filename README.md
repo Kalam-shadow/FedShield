@@ -1,26 +1,39 @@
 # FedShield
 
-FedShield is a 16-week research prototype for federated learning with differential privacy (DP), CKKS homomorphic encryption (HE), and encrypted aggregation across software-based clients. Raw training examples stay on each client; the aggregator combines encrypted, privacy-protected updates.
+FedShield asks how much accuracy, time and bandwidth it costs to protect model updates during collaborative training. This 16-week research prototype currently runs **two simulated clients on one computer**. Both use the same Python process and access different portions of CIFAR-10.
 
-The approved execution source is [References/FedShield_Approved_Project_Plan_v1_1.html](References/FedShield_Approved_Project_Plan_v1_1.html). See [memory.md](memory.md) for handoff context and current progress.
+**Review I status** — [G1](docs/g1-review.md) and [G2](docs/g2-review.md) passed with recorded exceptions. The baseline uses plain Flower FedAvg. A separate CKKS test adds encrypted numbers. Differential privacy (DP), adaptive noise, encrypted model aggregation and the two-laptop demo are planned.
 
-## Project goals
+## Start here
 
-- Build a repeatable Flower/FedAvg baseline with at least two clients.
-- Add Opacus DP and report the privacy accountant and its assumptions.
-- Demonstrate TenSEAL/CKKS weighted aggregation and compare it to a plaintext reference.
-- Keep the CKKS secret key outside the aggregator; only an authorized decryptor receives the aggregate.
-- Evaluate a reproducible adaptive-noise heuristic against fixed noise, without overstating its formal privacy guarantee.
-- Measure privacy, utility, computation, communication, and resource overhead.
-- Demonstrate a clean-start prototype, first on one machine and then with two laptops on a trusted LAN.
+- **Presenting soon?** Follow the [five-minute rehearsal and viva guide](docs/review-1-rehearsal.md).
+- **Learning the code?** Follow [one image through training](docs/first-run.md) and try a small experiment.
+- **Planning the next phase?** Read the [next steps](docs/next-stage-plan.md), [threat model](docs/threat-model.md) and [approved plan](References/FedShield_Approved_Project_Plan_v1_1.html).
 
-## Scope boundary
+## Run the live demo
 
-The prototype includes software-based clients, the FL/DP/HE pipeline, encrypted aggregation, and a staged LAN-client demonstration. It is not a production deployment and must not be exposed directly to the public internet. Physical mobile/embedded export remains a stretch item, not a committed deliverable. See [docs/decisions.md](docs/decisions.md) for confirmed and pending choices.
+Open Docker Desktop and PowerShell in the repository root. With the image and CIFAR-10 already installed, run
 
-## Current status
+```powershell
+.\scripts\review-demo.ps1
+```
 
-Module 1 (Weeks 1-2, Foundation) is complete with G1 **PASS WITH RECORDED EXCEPTION** under Abdul Kalam's review. The threat-model baseline, official CIFAR-10 handling, MobileNetV2 pilot, two-client IID partition, and Docker environment evidence are recorded. The sole exception is project-board visibility because the current CLI token lacks `read:project`; the manual solo-work review rule remains accepted.
+The script uses 128 images per client, evaluates the combined model and runs a separate encrypted addition check. It keeps the repository read-only and discards temporary results. On a fresh checkout, complete [setup](docs/first-run.md) first.
+
+## What did we measure?
+
+The [recorded G2 run](docs/g2-review.md) used MobileNetV2, seed 42 and one CPU round. Each client trained on 22,500 images.
+
+| Evaluation set | Images | Accuracy |
+| --- | ---: | ---: |
+| Validation | 5,000 | 14.22% |
+| Test | 10,000 | 13.22% |
+
+The model classified 1,322 test images correctly. Uniform guessing across ten classes averages 10%. Accuracy is still low. This run shows the clients can train and combine models. We need more rounds and repeated runs to judge performance. We have yet to measure the effect of privacy protections.
+
+## Working agreements
+
+Keep the prototype off the public internet. Use a trusted LAN for the future two-laptop demo. Keep datasets, checkpoints, logs, raw examples, plaintext updates and secret keys out of Git. See [decisions](docs/decisions.md) and [environment](docs/environment.md).
 
 ## Repository map
 
@@ -31,27 +44,3 @@ Module 1 (Weeks 1-2, Foundation) is complete with G1 **PASS WITH RECORDED EXCEPT
 - `experiments/raw/`: local experiment outputs; ignored by Git
 - `experiments/figures/`: versioned generated figures
 - `scripts/`: setup and smoke-test utilities
-
-## Environment setup
-
-The runtime is Python 3.11 with dependencies pinned in `requirements.txt`. Docker Desktop is integrated with Kali Linux under WSL2. The Dockerfile builds a CPU validation image that runs the test suite and CKKS smoke test; it installs dependencies at build time, not container startup. Kali's system Python is 3.14; use the container runtime for FedShield. See [docs/environment.md](docs/environment.md) for details.
-
-Build and run the Python 3.11 validation image from the Kali WSL shell at the repository root:
-
-```bash
-docker build -t fedshield:dev .
-docker run --rm -v "$PWD:/workspace" fedshield:dev
-```
-
-The first build downloads the pinned dependencies. Later builds reuse Docker's dependency layer when `requirements.txt` is unchanged; the BuildKit pip cache can also reuse downloads when that layer must be rebuilt. The bind mount lets the image test the current checkout without rebuilding after source changes. `docker run` only executes tests and the smoke check and performs no dependency installation. Do not use `docker build --no-cache` unless intentionally invalidating the cache. Docker Desktop's WSL integration is enabled; local development can also use a Python 3.11 virtual environment.
-
-The baseline configuration records CIFAR-10; model and client partition remain unset until the pilot decision. A configured run must not silently substitute defaults.
-
-## Security and data handling
-
-Never commit local datasets, checkpoints, logs, `.env` files, or secret keys. Do not log raw examples, plaintext client updates, or key material. The threat model and its current open decisions are recorded in [docs/threat-model.md](docs/threat-model.md).
-
-## Module 1 checklist
-
-Use [docs/g1-review.md](docs/g1-review.md) to track evidence and gate status. G1 has been recorded as PASS WITH RECORDED EXCEPTION with Abdul Kalam as approver.
-The ordered runtime-validation and next-stage actions are in [docs/next-stage-plan.md](docs/next-stage-plan.md).

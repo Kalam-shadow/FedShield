@@ -1,0 +1,84 @@
+# FedShield | Review I rehearsal
+
+## A five-minute talk
+
+**First minute — why this project?**
+
+“Imagine two hospitals want to train one image classifier. Each wants to keep its images on site. They can train copies of the same model locally and share the numbers the model learned. That is federated learning. Those numbers can still reveal information. My project asks how much accuracy, time and communication it costs to add privacy protections.”
+
+The hospitals are an analogy. Your experiment uses ordinary object pictures from CIFAR-10. No patient data or hospital deployment is involved.
+
+**Second minute — draw this from memory**
+
+    Shared starting model
+       |             |
+    Client 0      Client 1
+    22,500        22,500 images
+       |             |
+       learned model weights
+               |
+       Flower FedAvg
+               |
+       One updated model
+               |
+       Evaluate on unseen images
+
+A model is a collection of adjustable numbers called weights. Training changes them to reduce prediction errors. If one weight ends up at 2 on one client and 4 on the other, equal data sizes give (2 + 4) / 2 = 3. If the second client had three times the examples, the answer would be 3.5. This happens across the model. Point out that the simulation uses one Python process and different image indices for each client.
+
+**Third minute — run the demo after slide 12**
+
+Start Docker Desktop before the review. Open PowerShell in the repository and run
+
+    .\scripts\review-demo.ps1
+
+While waiting, explain that 128 images per client keeps the demonstration short. Point to client IDs 0 and 1, examples, loss and duration. Then show the global test result. A loss is a training error score, not a percentage. The model makes one of ten predictions per picture. A test accuracy of 0.0996 means 9.96%. The small run is a check that the steps execute.
+
+The last line confirms a separate encryption exercise. The script encrypts [1.25, -2.5], adds the encrypted vector to itself, decrypts and checks for approximately [2.5, -5]. CUDA False means it ran on CPU. The Git field may be unavailable inside Docker. The temporary demo results disappear when Docker exits.
+
+**Fourth minute — show your saved work**
+
+Open docs/g2-review.md and experiments/raw/round-1-metrics.json. Use these directly if Docker fails. Say these are previously recorded results. Avoid mixing in the other round files from a different experiment.
+
+| Saved one-round run | Result |
+|---|---:|
+| Training images | 45,000 |
+| Validation images | 5,000 |
+| Validation accuracy | 14.22% |
+| Test images | 10,000 |
+| Test accuracy | 13.22% |
+
+“That's 1,322 correct predictions out of 10,000. Uniform guessing averages 10%. This is weak performance. We established a working training and evaluation path. We still need a stronger multi-round baseline before judging the cost of privacy.”
+
+**Fifth minute — explain the next experiment**
+
+“We plan to train for more rounds, then compare plain training, differential privacy, encryption and the combination. We will keep the data split and model consistent. We will report accuracy, privacy accounting, round time and bytes sent.”
+
+## Prepare the slides
+
+- Slide 12 in the updated deck shows the saved G2 results. Explain why the live run uses fewer images. Only claim tests you can demonstrate. The current single-client test does not simulate a client crashing mid-round.
+- Slides 13–14 — label DP, adaptive noise and encrypted model aggregation as planned. Show the CKKS check separately.
+- Slide 15 — label the MNIST chart as published results. Your own dataset is CIFAR-10.
+- Slide 16 — describe the FedShield column as proposed capabilities. Limit novelty claims to what you found in the papers you reviewed.
+- Keep source code in reserve. If asked, open scripts/baseline_run.py for the experiment and src/fedshield/federation.py for run_two_client_round. Point to client.fit(initial) and FedAvg().aggregate_fit. Avoid scrolling through dependencies or showing private files.
+
+## Practice questions
+
+**What is a baseline?** A starting measurement so we can see what changes when protection is added.
+
+**Why MobileNetV2?** It is a compact image classifier. The project pilot recorded about 2.24 million parameters. It suits our CPU experiments.
+
+**What does IID mean here?** We shuffled the training set and divided it randomly, so the clients should have broadly similar class mixes. Real clients could have very different mixes.
+
+**Why seed 42?** It fixes the random choices for repeatable experiments. The number itself has no special meaning.
+
+**Epoch versus round?** One local epoch is one pass over a client's examples. One federated round includes sharing the starting model, local training and combining the results.
+
+**Validation versus test?** Use validation to choose settings. Reserve the test set for reporting. The current script prints both each round, so avoid choosing the best round by test accuracy.
+
+**Why two protections?** Differential privacy aims to limit how much one example influences the result by clipping gradients and adding calibrated noise. A gradient tells training how to adjust weights. CKKS lets a server add encrypted numbers approximately. The planned design keeps the decryption key separate from the aggregator. We have no measured privacy guarantee yet.
+
+**What did you personally do?** Describe your own actual contribution and any help you used. Be ready to draw the workflow, explain the numbers and identify what remains untested.
+
+## Final rehearsal
+
+Run the demo once, take a screenshot of the successful output, then practice with the terminal closed. Explain the project in one minute without reading. If you get stuck, return to three questions. What stays local? What gets averaged? What have we measured?

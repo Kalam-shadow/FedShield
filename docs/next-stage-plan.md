@@ -1,4 +1,15 @@
-# Next stage: G1 complete; begin Week 3
+# Next steps after G2
+
+Both clients completed a plain FedAvg round. See [recorded results and exceptions](g2-review.md).
+
+1. Repeat the same split for more rounds. Choose training settings using validation accuracy and record the run settings.
+2. Add fixed-noise DP training with Opacus. Record clipping, sampling, noise, privacy accountant assumptions and the reported privacy budget.
+3. Compare adaptive and fixed noise under matching conditions. Document what the accountant supports before claiming a guarantee.
+4. Test CKKS aggregation against plaintext results before integrating it with training. Keep the secret key outside the aggregator.
+
+See the [approved plan](../References/FedShield_Approved_Project_Plan_v1_1.html) for milestones and acceptance criteria.
+
+## Earlier setup and baseline work
 
 This plan follows the approved Module 1 / G1 criteria. G1 is complete with one recorded project-board token-scope exception; Abdul Kalam approved the scope on 2026-12-20.
 
@@ -36,7 +47,3 @@ Do not silently treat proposed owners, model choices, threat assumptions, or leg
 4. Done: add configured local train/evaluate functions, seeded runs, and safe structured metrics.
 5. Done: test a one-client local run and checkpoint round-trip.
 6. Done: complete the repeatable two-client Flower/FedAvg round and baseline metrics for G2. A 3-round pipeline smoke passed, and a full IID partition 1-round run passed with 22,500 examples per client.
-
-### Ready-to-start rule
-
-Stage A can proceed while owner/mentor decisions are pending. Begin Stage C only after required G1 choices are recorded or a mentor-approved exception is documented.

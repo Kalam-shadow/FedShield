@@ -6,7 +6,7 @@ FedShield is a 16-week prototype investigating federated learning with different
 
 The project review presentation and literature survey are reference material, not approvals for changes to the execution plan. Preserve them as read-only inputs.
 
-## Current repository state
+## Historical repository state at G1
 
 - Git repository: `Kalam-shadow/FedShield`, remote `origin` points to `Kalam-shadow/FedShield`.
 - `master` is at merged Module 1 PR commit `3d5bc68`. Current working branch is `feature/module1-runtime-validation`, created from that merge.
@@ -70,6 +70,6 @@ Module 1 is Weeks 1–2 (the Foundation/G1 baseline), not Week 3+ implementation
 - Python source compilation and Git ignore checks pass. The first smoke run caught missing local package installation; `pyproject.toml` now defines the installable package.
 - Remote GitHub inspection confirmed Module 1 PR #1 merged to `master` at `3d5bc68`. Branch protection is unavailable under the repository's current plan/visibility (403). Project-board inspection is blocked by the CLI token lacking `read:project`. No remote repository settings or visibility were changed.
 
-## Next actions
+## G2 handoff
 
-Follow `docs/next-stage-plan.md`: runtime validation and G1 closeout are complete. Abdul Kalam approved G1 with the project-board token-scope exception. Week 3 may start with local data/model training implementation.
+PR #6 merged the two-client baseline. See [G2 evidence](docs/g2-review.md) and [next steps](docs/next-stage-plan.md). The earlier branch and setup notes describe G1. Use the [README](README.md) for current demo instructions.
