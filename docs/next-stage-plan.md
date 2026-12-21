@@ -9,6 +9,24 @@ Both clients completed a plain FedAvg round. See [recorded results and exception
 
 See the [approved plan](../References/FedShield_Approved_Project_Plan_v1_1.html) for milestones and acceptance criteria.
 
+## Week 5 and G3 evidence
+
+Use the [G2 run](g2-review.md) as a reference and save new runs separately. Compare plain training and fixed-noise Opacus training on the same split, model, seed and round schedule. Record any model changes needed for Opacus and run the plain comparison with those changes too.
+
+For the end-of-Week-6 G3 review, capture the training configuration, clipping norm, sampling method and rate, noise multiplier, steps, accountant, delta and resulting epsilon for each client across rounds. State which records the guarantee covers. Tracking record-level DP separately for each client does not establish client-level DP for a whole update.
+
+After G3, compare fixed and adaptive noise under matched privacy assumptions. For encrypted aggregation, first check numerical agreement with the plaintext weighted sum. Record validation accuracy, runtime, peak memory, encryption time and transmitted bytes where applicable. Keep the [threat model](threat-model.md) explicit when reporting results.
+
+## Confidential disclosure review
+
+Proposed alongside Week 5 work on 2026-12-21. No novelty finding, scope expansion or gate approval has been recorded. Keep the disclosure, drawings, contributor history and detailed comparisons in a confidential workspace outside Git.
+
+1. Ask the institutional IP office about review and filing timing before public presentations or publication. Record any previous disclosures and dates privately.
+2. Search patent databases and research literature. Log queries, search dates, publication identifiers, relevant claims or passages and links. Build a private matrix with one row per proposed feature and its combination with others. Mark each as disclosed, partially covered or unresolved, with supporting references.
+3. Trace one training round. Identify who can observe each input, when it becomes available and whether verification requires access to an individual update. Check the proposed privacy unit and accounting against the actual training mechanism.
+4. Document which encryption settings must be compatible for aggregation. Start with a shared configuration and keep the secret key outside the aggregator. Treat alternative configurations and physical IoT tests as proposals requiring scope review.
+5. Revise the private draft and diagrams to distinguish demonstrated behavior, planned experiments and hypotheses. Link numerical claims to reproducible evidence. Flag unsupported claims about privacy, performance, novelty or legal compliance for review.
+
 ## Earlier setup and baseline work
 
 This plan follows the approved Module 1 / G1 criteria. G1 is complete with one recorded project-board token-scope exception; Abdul Kalam approved the scope on 2026-12-20.
