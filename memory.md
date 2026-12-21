@@ -4,6 +4,7 @@
 
 - G1 and G2 passed with recorded exceptions. The two-client CPU FedAvg baseline reached 14.22% validation and 13.22% test accuracy after one round on CIFAR-10 (MobileNetV2, seed 42, 22,500 examples per client). See [G2 evidence](docs/g2-review.md).
 - Week 5 focus is fixed-noise Opacus DP training and privacy accounting. Adaptive noise, encrypted model aggregation and the two-laptop demo are planned. See the [next steps](docs/next-stage-plan.md).
+- 2026-12-21 — [Local dashboard](README.md#local-experiment-dashboard) runs via `python scripts/dashboard.py` at http://127.0.0.1:8765/. The quick demo, three-round CPU trial, CKKS addition and 21 tests passed. Dashboard results live separately under ignored `experiments/raw/dashboard/`. These workflow checks do not change G2 evidence or G3 status. Add future presets only with their matching metrics and privacy assumptions.
 - Use [AGENTS.md](AGENTS.md) and [repository governance](docs/governance.md) for feature branches, pull requests and validation. Check Git for the current branch. The branch notes below are historical.
 - Use the [README](README.md) for the live demo and the [first-run guide](docs/first-run.md) for experiments that preserve the recorded evidence.
 
