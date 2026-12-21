@@ -2,6 +2,8 @@
 
 ## Current handoff
 
+- 2026-12-21 — The owner shared a confidential patent disclosure draft. The proposed parallel task is a prior-art search and feature comparison. Novelty and feasibility remain open. Keep the draft and working papers outside Git. See the [review checklist](docs/next-stage-plan.md#confidential-disclosure-review). No change to approved scope or gates.
+
 - G1 and G2 passed with recorded exceptions. The two-client CPU FedAvg baseline reached 14.22% validation and 13.22% test accuracy after one round on CIFAR-10 (MobileNetV2, seed 42, 22,500 examples per client). See [G2 evidence](docs/g2-review.md).
 - Week 5 focus is fixed-noise Opacus DP training and privacy accounting. Adaptive noise, encrypted model aggregation and the two-laptop demo are planned. See the [next steps](docs/next-stage-plan.md).
 - Use [AGENTS.md](AGENTS.md) and [repository governance](docs/governance.md) for feature branches, pull requests and validation. Check Git for the current branch. The branch notes below are historical.
