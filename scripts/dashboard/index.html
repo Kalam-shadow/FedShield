@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FedShield · Experiment lab</title>
 <link rel="stylesheet" href="/style.css">
-<script defer src="/app.js"></script>
+<script type="module" src="/app.js"></script>
 <header><nav>
 <strong><svg width="32" height="36" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1L30 6V17Q30 28 16 35Q2 28 2 17V6Z" fill="#60e1c1"/><path d="M9 10H24L21 14H13V17H20L17 21H13V27L9 23Z" fill="#10263c"/></svg>FedShield</strong>
 <a href="#lab">Lab</a><a href="#history">Run history</a><a href="#guide">Guide</a>
@@ -24,7 +24,7 @@
 <p id="settings"></p><button id="start" class="primary">▶　Start training</button>
 <hr><h3>Independent checks</h3>
 <div class="row"><button id="tests">Run tests</button><button id="ckks">Check CKKS</button></div>
-<p id="status" role="status"></p>
+<output id="status"></output>
 </section>
 </div>
 <section id="history"><div class="row"><h2>Run history</h2><button id="reference">View G2 reference</button></div>

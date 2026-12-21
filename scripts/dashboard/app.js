@@ -36,8 +36,9 @@ function chart(metrics) {
 function show(run) {
   selected = run;
   $("title").textContent = run.name;
+  const source = run === reference ? "Recorded G2 evidence" : new Date(run.started).toLocaleString();
   $("description").textContent = run.samples
-    ? `2 clients · ${run.samples.toLocaleString()} images each · Plain FedAvg · ${run === reference ? "Recorded G2 evidence" : new Date(run.started).toLocaleString()}`
+    ? `2 clients · ${run.samples.toLocaleString()} images each · Plain FedAvg · ${source}`
     : run.status + " · " + new Date(run.started).toLocaleString();
   document.querySelectorAll("tbody tr[data-id]").forEach(tr =>
     tr.classList.toggle("selected", tr.dataset.id === run.id));
@@ -120,7 +121,7 @@ async function start(kind) {
   disable(true);
   try {
     const response = await fetch("/api/run/" + kind, {method:"POST",headers:{"X-FedShield":"run"}});
-    if (!response.ok && response.status !== 409) throw Error();
+    if (!response.ok && response.status !== 409) throw new Error(`Run request failed with HTTP ${response.status}`);
     await refresh();
   } catch { $("status").textContent = "Could not start the run. Check the server."; }
 }
@@ -135,5 +136,5 @@ $("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href),1000);
 };
 disable(true);
-refresh();
+await refresh();
 setInterval(refresh, 2000);

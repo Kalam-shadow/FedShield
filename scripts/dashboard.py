@@ -10,7 +10,8 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "experiments/raw/dashboard"
-ADDRESS = "127.0.0.1:8765"
+ORIGIN = "http://127.0.0.1:8765"
+ADDRESS = ORIGIN.split("//", 1)[1]
 IMAGE = "fedshield:dev"
 PRESETS = {
     "demo": ("Quick demo", 128, 1),
@@ -84,8 +85,11 @@ def launch(kind):
     with lock:
         if active:
             return None
-        job = dict(id=uuid4().hex, kind=kind, name=name, samples=samples, rounds=rounds,
-                   started=datetime.now(timezone.utc).isoformat(), status="Running")
+        job = {
+            "id": uuid4().hex, "kind": kind, "name": name, "samples": samples,
+            "rounds": rounds, "started": datetime.now(timezone.utc).isoformat(),
+            "status": "Running",
+        }
         active = job
         threading.Thread(target=execute, args=(job,)).start()
         return job
@@ -119,14 +123,14 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/state":
             with lock:
                 job = active
-            return self.reply(dict(active=job, runs=history(), presets=PRESETS))
+            return self.reply({"active": job, "runs": history(), "presets": PRESETS})
         if self.path in ASSETS:
             file, mime = ASSETS[self.path]
             return self.reply((ROOT / "scripts/dashboard" / file).read_bytes(), mime=mime)
         self.reply({}, 404)
 
     def do_POST(self):
-        if (self.headers.get("Host") != ADDRESS or self.headers.get("Origin") != "http://" + ADDRESS
+        if (self.headers.get("Host") != ADDRESS or self.headers.get("Origin") != ORIGIN
                 or self.headers.get("X-FedShield") != "run"):
             return self.reply({}, 403)
         kind = self.path.removeprefix("/api/run/")
