@@ -14,6 +14,8 @@ FedShield asks how much accuracy, time and bandwidth it costs to protect model u
 
 From the repository root, run `python scripts/dashboard.py` with Python 3.11+ on the host. Open [FedShield Lab](http://127.0.0.1:8765/) on the same computer. Stop the foreground server with Ctrl+C. Closing the tab leaves the worker running. Use a trusted checkout and keep the server on loopback.
 
+Open http://localhost:8765/#predictions locally. For a private SSH forward, start the dashboard with `python scripts/dashboard.py --forward-origin http://localhost:9000`. On your computer run `ssh -N -L localhost:9000:127.0.0.1:8765 user@dashboard-host` with your SSH login, then open http://localhost:9000/#predictions. For a private HTTPS tunnel that preserves Host, pass its exact browser origin instead. Keep forwarding private because users can launch jobs and read run history.
+
 The recorded G2 reference works without Docker. For live runs, start Docker Desktop and prepare the `fedshield:dev` image and CIFAR-10 using the [first-run guide](docs/first-run.md). Run one job at a time.
 
 | Action | What runs |

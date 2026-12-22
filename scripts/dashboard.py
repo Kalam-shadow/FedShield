@@ -1,20 +1,21 @@
 """Local dashboard. Run from the host with python scripts/dashboard.py."""
+import argparse
 import base64
 import hashlib
 import json
 import re
+import socket
 import subprocess
 import threading
 import time
 from datetime import datetime, timezone
+from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "experiments/raw/dashboard"
-ORIGIN = "http://127.0.0.1:8765"
-ADDRESS = ORIGIN.split("//", 1)[1]
 IMAGE = "fedshield:dev"
 PRESETS = {
     "demo": ("Quick demo", 128, 1),
@@ -139,7 +140,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.headers.get("Host") != ADDRESS:
+        if self.headers.get("Host") not in self.server.origins:
             return self.reply({}, 403)
         if self.path == "/api/state":
             with lock:
@@ -155,7 +156,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply({}, 404)
 
     def do_POST(self):
-        if (self.headers.get("Host") != ADDRESS or self.headers.get("Origin") != ORIGIN
+        origin = self.headers.get("Origin")
+        if (not origin or origin != self.server.origins.get(self.headers.get("Host"))
                 or self.headers.get("X-FedShield") != "run"):
             return self.reply({}, 403)
         kind = self.path.removeprefix("/api/run/")
@@ -165,7 +167,40 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(job, 202 if job else 409)
 
 
-if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
-        print("FedShield ready at http://" + ADDRESS, flush=True)
+class IPv6Server(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--forward-origin", help="Exact browser origin of a private port forward")
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("--port must be between 1 and 65535")
+    suffix = "" if args.port == 80 else f":{args.port}"
+    origins = {host + suffix: "http://" + host + suffix
+               for host in ("localhost", "127.0.0.1", "[::1]")}
+    if args.forward_origin:
+        match = re.fullmatch(r"(https?://)([a-zA-Z0-9.-]+|\[::1\])(:[0-9]+)?", args.forward_origin)
+        if not match:
+            parser.error("--forward-origin requires an HTTP or HTTPS origin without a path")
+        origins[args.forward_origin.split("//", 1)[1]] = args.forward_origin
+
+    with ExitStack() as stack:
+        server = stack.enter_context(ThreadingHTTPServer(("127.0.0.1", args.port), Handler))
+        server.origins = origins
+        try:
+            ipv6 = stack.enter_context(IPv6Server(("::1", args.port), Handler))
+        except OSError as error:
+            print(f"IPv6 loopback unavailable: {error}", flush=True)
+        else:
+            ipv6.origins = origins
+            threading.Thread(target=ipv6.serve_forever, daemon=True).start()
+            stack.callback(ipv6.shutdown)
+        print("FedShield ready at " + origins["localhost" + suffix], flush=True)
         server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

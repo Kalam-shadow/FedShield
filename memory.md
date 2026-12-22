@@ -2,6 +2,8 @@
 
 ## Current handoff
 
+- Dashboard forwarding supports localhost and an exact private tunnel origin. See the local dashboard instructions in README.md.
+
 - The dashboard now records one validation picture per CIFAR-10 class and final predictions from both local models and FedAvg. A 10-round rehearsal with 512 images/client measured 11.64% and 13.08% client validation accuracy and 14.26% combined accuracy on the same 5,000 images. The gallery is available in local presentation run history.
 
 - 2026-12-22 - Presentation demo adds 1-50 terminal rounds and 10/50-round dashboard presets. The 10-round CPU rehearsal (128 images/client) moved from 9.48% to 12.10% validation and finished at 11.51% test accuracy. The dashboard rehearsal completed 50 rounds in 264.2 s (512 images/client), with 24.60% final validation and 25.17% test accuracy. Open Extended demo in local run history for the chart. The saved G2 baseline remains the review reference.
