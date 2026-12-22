@@ -43,8 +43,64 @@ function chart(metrics) {
   return svg + "</svg>";
 }
 
+function inspectExample(example, last) {
+  const detail = $("sample-result");
+  const photo = document.createElement("img");
+  photo.src = example.image;
+  photo.alt = "Validation image labeled " + example.label;
+  const figure = document.createElement("figure");
+  const caption = document.createElement("figcaption");
+  caption.textContent = "Dataset label: " + example.label;
+  figure.append(photo, caption);
+  const table = document.createElement("table");
+  table.innerHTML = "<caption>Final models on the same image</caption><thead><tr><th>Model</th><th>Prediction</th><th>Model score</th><th>Matches label?</th><th>Validation accuracy</th></tr></thead>";
+  const body = table.createTBody();
+  const models = last.client_metrics.map(c => ["client-" + c.client_id, "Client " + c.client_id, c.validation_accuracy]);
+  models.push(["combined", "Combined model", last.validation.accuracy]);
+  for (const [key, name, accuracy] of models) {
+    const prediction = example.predictions[key];
+    const row = body.insertRow();
+    for (const value of [name, prediction.label, percent(prediction.score),
+                         prediction.label === example.label ? "Yes" : "No", percent(accuracy)]) {
+      row.insertCell().textContent = value;
+    }
+  }
+  const scroll = document.createElement("div");
+  scroll.className = "scroll";
+  scroll.append(table);
+  detail.replaceChildren(figure, scroll);
+}
+
+function showGallery(run) {
+  const last = run.metrics?.at(-1);
+  const picker = $("sample-picker");
+  picker.replaceChildren();
+  $("sample-result").replaceChildren();
+  $("comparison-heading").textContent = run.name;
+  if (!last?.examples?.length) {
+    $("comparison-note").textContent = "This entry has no saved image predictions. Start a training run or select a recent training run from history to compare its final models.";
+    return;
+  }
+  $("comparison-note").textContent = "Select a picture. Each is the first validation image in its class. The two local models and their weight-averaged model each predict a label. Model score is the share of the model’s softmax output assigned to its choice. Validation accuracy covers all 5,000 validation images.";
+  for (const example of last.examples) {
+    const button = document.createElement("button");
+    const img = document.createElement("img");
+    img.src = example.image;
+    img.alt = "";
+    button.append(img, example.label);
+    button.setAttribute("aria-pressed", "false");
+    button.onclick = () => {
+      for (const item of picker.children) item.setAttribute("aria-pressed", String(item === button));
+      inspectExample(example, last);
+    };
+    picker.append(button);
+  }
+  picker.firstElementChild.click();
+}
+
 function show(run) {
   selected = run;
+  showGallery(run);
   $("title").textContent = run.name;
   const source = run === reference ? "Recorded G2 evidence" : new Date(run.started).toLocaleString();
   $("description").textContent = run.samples
