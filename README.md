@@ -20,6 +20,7 @@ The recorded G2 reference works without Docker. For live runs, start Docker Desk
 | --- | --- |
 | Quick demo | One round with 128 images per client |
 | Three-round trial | Three rounds with 512 images per client |
+| Presentation demo / Extended demo | 10 or 50 rounds with the same 512 images per client each round |
 | Full baseline | One round with 22,500 images per client |
 | Run tests | CPU pytest suite without the pytest cache |
 | Check CKKS | Separate encrypted addition smoke check |
@@ -36,7 +37,7 @@ Open Docker Desktop and PowerShell in the repository root. With the image and CI
 .\scripts\review-demo.ps1
 ```
 
-The script uses 128 images per client, evaluates the combined model and runs a separate encrypted addition check. It keeps the repository read-only and discards temporary results. On a fresh checkout, complete [setup](docs/first-run.md) first.
+The script uses 128 images per client, evaluates the combined model and runs a separate encrypted addition check. It keeps the repository read-only and discards temporary results. For a longer presentation, run `.\scripts\review-demo.ps1 -Rounds 10`. Choose any count from 1 to 50. Each round prints validation accuracy after evaluating the combined model. On a fresh checkout, complete [setup](docs/first-run.md) first.
 
 ## What did we measure?
 
@@ -64,3 +65,13 @@ Keep the prototype off the public internet. Use a trusted LAN for the future two
 - `experiments/raw/`: local experiment outputs; ignored by Git
 - `experiments/figures/`: versioned generated figures
 - `scripts/`: setup and smoke-test utilities
+
+## Functionality map
+
+| What happens | What to point out during the demo | Where it happens |
+| --- | --- | --- |
+| Divide the images | Two simulated clients each get their own training indices. Each round revisits the same local images. | [Data and partitioning](src/fedshield/data.py) |
+| Train locally | Both clients start with the same MobileNetV2 weights. Each trains for one epoch and reports its example count, loss and duration. | [Model](src/fedshield/model.py) and [local training](src/fedshield/training.py) |
+| Combine the models | Flower weights each model by its client's example count. The result starts the next round. | [Federated round](src/fedshield/federation.py) |
+| Evaluate the result | The terminal prints validation accuracy after each round. The dashboard charts the completed run. | [Experiment loop](scripts/baseline_run.py) and [dashboard](scripts/dashboard.py) |
+| Check encrypted arithmetic separately | After training, the terminal checks an encrypted vector sum against its expected answer. Training uses plain FedAvg. | [CKKS check](scripts/smoke_test.py) |

@@ -21,6 +21,16 @@ function chart(metrics) {
     svg += `<path d="M45 ${y(tick)}H615" stroke="#dde6ef"/>
       <text x="36" y="${y(tick)+4}" text-anchor="end">${+(100*tick).toFixed(1)}%</text>`;
   }
+  if (metrics.length > 3) {
+    for (const [key, color] of [["validation", "#3166d6"], ["test", "#0c9a85"]]) {
+      const points = metrics.map((m,i) => x(i) + "," + y(m[key].accuracy)).join(" ");
+      svg += `<polyline points="${points}" fill="none" stroke="${color}" stroke-width="2"/>`;
+    }
+    for (const i of [0, Math.floor(metrics.length / 2), metrics.length - 1]) {
+      svg += `<text x="${x(i)}" y="202" text-anchor="middle">${i+1}</text>`;
+    }
+    return svg + "</svg>";
+  }
   metrics.forEach((m,i) => {
     svg += `<text x="${x(i)}" y="202" text-anchor="middle">Round ${i+1}</text>`;
     ["validation","test"].forEach((key,j) => {

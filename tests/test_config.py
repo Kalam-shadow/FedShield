@@ -79,18 +79,16 @@ def test_rejects_invalid_values(
     }
     content[key] = value
 
+    path = write_config(tmp_path, content)
     with pytest.raises(ValueError, match=message):
-        load_config(write_config(tmp_path, content))
+        load_config(path)
 
 
 def test_rejects_unknown_keys(tmp_path: Path) -> None:
+    path = write_config(tmp_path, {"seed": 42, "client_count": 2, "rounds": 1, "clinet_count": 2})
     with pytest.raises(ValueError, match="Unknown configuration keys"):
-        load_config(
-            write_config(
-                tmp_path,
-                {"seed": 42, "client_count": 2, "rounds": 1, "clinet_count": 2},
-            )
-        )
+        load_config(path)
+
 
 
 def test_seed_rejects_negative_values_without_initializing_runtime() -> None:
