@@ -16,6 +16,8 @@ IMAGE = "fedshield:dev"
 PRESETS = {
     "demo": ("Quick demo", 128, 1),
     "short": ("Three-round trial", 512, 3),
+    "presentation": ("Presentation demo (10 rounds)", 512, 10),
+    "extended": ("Extended demo (50 rounds)", 512, 50),
     "full": ("Full baseline", 22500, 1),
     "tests": ("Test suite", 0, 0),
     "ckks": ("CKKS addition", 0, 0),

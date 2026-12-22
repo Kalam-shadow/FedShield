@@ -34,7 +34,7 @@ def evaluate(
     batch_size: int,
     device: torch.device,
 ) -> dict[str, float]:
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=False)
+    loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=0)
     criterion = torch.nn.CrossEntropyLoss()
     model.eval()
     total_loss = 0.0
@@ -74,7 +74,7 @@ def train_local(
     torch.manual_seed(seed)
     generator = torch.Generator().manual_seed(seed)
     subset = Subset(dataset, np.asarray(indices, dtype=np.int64).tolist())
-    loader = DataLoader(subset, batch_size=batch_size, shuffle=True, generator=generator)
+    loader = DataLoader(subset, batch_size=batch_size, shuffle=True, generator=generator, num_workers=0)
     criterion = torch.nn.CrossEntropyLoss()
     optimizer = torch.optim.SGD(
         model.parameters(),

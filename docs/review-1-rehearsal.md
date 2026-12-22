@@ -53,6 +53,15 @@ Open docs/g2-review.md and experiments/raw/round-1-metrics.json. Use these direc
 
 “We plan to train for more rounds, then compare plain training, differential privacy, encryption and the combination. We will keep the data split and model consistent. We will report accuracy, privacy accounting, round time and bytes sent.”
 
+## Present a longer run
+
+Start `.\scripts\review-demo.ps1 -Rounds 10` as the audience settles. Choose up to 50 rounds for a longer session. Every round evaluates 15,000 images. On the project workstation the 50-round dashboard rehearsal took 4 min 24 s. Rehearse on the presentation CPU to set the pace.
+
+- **Before round one**, ask "If two teams learn from different pictures, what should the next classifier inherit from each?" Trace one image to a client and one model update back to Flower using the [functionality map](../README.md#functionality-map).
+- **When round one prints**, read the validation accuracy aloud. Ask the audience to predict whether the next value will rise. Every round uses the same 5,000 held-out validation images. A dip is worth discussing too.
+- **At the final round**, compare the first and last validation values and point to each client's loss and time. For a chart, run the dashboard's 10- or 50-round preset ahead of the talk and open it from history. Its 512 images per client differ from the terminal demo's 128.
+- **Close with the research question.** "We've seen two clients train one classifier. What will it cost in accuracy and time to protect their updates?" Show the separate encrypted addition check as the first arithmetic building block.
+
 ## Prepare the slides
 
 - Slide 12 in the updated deck shows the saved G2 results. Explain why the live run uses fewer images. Only claim tests you can demonstrate. The current single-client test does not simulate a client crashing mid-round.

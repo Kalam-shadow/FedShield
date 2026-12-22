@@ -2,6 +2,8 @@
 
 ## Current handoff
 
+- 2026-12-22 - Presentation demo adds 1-50 terminal rounds and 10/50-round dashboard presets. The 10-round CPU rehearsal (128 images/client) moved from 9.48% to 12.10% validation and finished at 11.51% test accuracy. The dashboard rehearsal completed 50 rounds in 264.2 s (512 images/client), with 24.60% final validation and 25.17% test accuracy. Open Extended demo in local run history for the chart. The saved G2 baseline remains the review reference.
+
 - 2026-12-21 — The owner shared a confidential patent disclosure draft. The proposed parallel task is a prior-art search and feature comparison. Novelty and feasibility remain open. Keep the draft and working papers outside Git. See the [review checklist](docs/next-stage-plan.md#confidential-disclosure-review). No change to approved scope or gates.
 
 - G1 and G2 passed with recorded exceptions. The two-client CPU FedAvg baseline reached 14.22% validation and 13.22% test accuracy after one round on CIFAR-10 (MobileNetV2, seed 42, 22,500 examples per client). See [G2 evidence](docs/g2-review.md).

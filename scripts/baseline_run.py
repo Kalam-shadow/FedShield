@@ -42,6 +42,7 @@ def main() -> None:
     parser.add_argument("--samples-per-client", type=int, default=22500)
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--progress", action="store_true", help="Print validation accuracy after each round")
     args = parser.parse_args()
     if args.rounds < 1 or args.samples_per_client < 2 or args.epochs < 1:
         raise ValueError("rounds and epochs must be positive; samples-per-client must be at least 2")
@@ -127,6 +128,9 @@ def main() -> None:
                 "test": test_metrics,
             },
         )
+        if args.progress:
+            accuracy = validation_metrics["accuracy"]
+            print(f"Round {round_number}/{args.rounds} | validation {accuracy:.2%}", flush=True)
 
     save_checkpoint(
         "experiments/raw/mobilenetv2-fedavg-final.pt",
