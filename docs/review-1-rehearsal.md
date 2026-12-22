@@ -55,7 +55,7 @@ Open docs/g2-review.md and experiments/raw/round-1-metrics.json. Use these direc
 
 ## Present a longer run
 
-Start `.\scripts\review-demo.ps1 -Rounds 10` as the audience settles. Choose up to 50 rounds for a longer session. Every round evaluates 15,000 images, so rehearse on the presentation CPU to set the pace.
+Start `.\scripts\review-demo.ps1 -Rounds 10` as the audience settles. Choose up to 50 rounds for a longer session. Every round evaluates 15,000 images. On the project workstation the 50-round dashboard rehearsal took 4 min 24 s. Rehearse on the presentation CPU to set the pace.
 
 - **Before round one**, ask "If two teams learn from different pictures, what should the next classifier inherit from each?" Trace one image to a client and one model update back to Flower using the [functionality map](../README.md#functionality-map).
 - **When round one prints**, read the validation accuracy aloud. Ask the audience to predict whether the next value will rise. Every round uses the same 5,000 held-out validation images. A dip is worth discussing too.
