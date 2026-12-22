@@ -1,5 +1,8 @@
 """Local dashboard. Run from the host with python scripts/dashboard.py."""
+import base64
+import hashlib
 import json
+import re
 import subprocess
 import threading
 import time
@@ -38,16 +41,30 @@ def command(kind, commit):
         return args + ["-m", "pytest", "-q", "-p", "no:cacheprovider"]
     if kind == "ckks":
         return args + ["scripts/smoke_test.py"]
-    # Only metrics cross the container boundary. Checkpoints stay on tmpfs.
+    # Export final predictions and validation thumbnails alongside the metrics.
     return args + ["-c", """
 import json, subprocess, sys
 from pathlib import Path
 samples, rounds = sys.argv[1:]
 subprocess.run(['python','scripts/baseline_run.py','--samples-per-client',samples,
-                '--rounds',rounds,'--epochs','1'], check=True, stdout=subprocess.DEVNULL)
+                '--rounds',rounds,'--epochs','1','--show-predictions'], check=True, stdout=subprocess.DEVNULL)
 print(json.dumps([json.loads(Path(f'experiments/raw/round-{i}-metrics.json').read_text())
                   for i in range(1,int(rounds)+1)], allow_nan=False))
 """, str(samples), str(rounds)]
+
+
+def store_thumbnails(metrics):
+    for example in metrics[-1].get("examples", []):
+        pixels = base64.b64decode(example.pop("thumbnail"), validate=True)
+        digest = hashlib.sha256(pixels).hexdigest()
+        directory = STORE / "thumbnails"
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / (digest + ".png")
+        if not path.exists():
+            tmp = path.with_suffix(".tmp")
+            tmp.write_bytes(pixels)
+            tmp.replace(path)
+        example["image"] = "/thumbnails/" + path.name
 
 
 def execute(job):
@@ -63,7 +80,9 @@ def execute(job):
         if proc.returncode:
             result.update(status="Failed", output=(proc.stdout + proc.stderr)[-4000:])
         elif job["samples"]:
-            result.update(status="Complete", metrics=json.loads(proc.stdout))
+            metrics = json.loads(proc.stdout)
+            store_thumbnails(metrics)
+            result.update(status="Complete", metrics=metrics)
         else:
             result.update(status="Passed", output=proc.stdout[-4000:])
     except (OSError, ValueError, subprocess.SubprocessError) as error:
@@ -126,6 +145,10 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 job = active
             return self.reply({"active": job, "runs": history(), "presets": PRESETS})
+        if re.fullmatch(r"/thumbnails/[0-9a-f]{64}\.png", self.path):
+            path = STORE / "thumbnails" / self.path.rsplit("/", 1)[1]
+            if path.is_file():
+                return self.reply(path.read_bytes(), mime="image/png")
         if self.path in ASSETS:
             file, mime = ASSETS[self.path]
             return self.reply((ROOT / "scripts/dashboard" / file).read_bytes(), mime=mime)

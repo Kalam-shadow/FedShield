@@ -27,6 +27,8 @@ The recorded G2 reference works without Docker. For live runs, start Docker Desk
 
 Training uses two simulated clients, one epoch per round and plain FedAvg. Select a history entry for the accuracy chart, client losses and times, or diagnostic output. Export JSON downloads the selected result. The G2 reference is a fixed summary from the [review](docs/g2-review.md). Compare like settings and use validation for tuning.
 
+Open **Predictions** on a completed training run. Pick one of ten real validation images to compare the final label and model score from each client and the combined model. The validation accuracy column summarizes all 5,000 validation images. Older runs retain their original metrics. Thumbnails stay in local dashboard storage and JSON exports contain only local image paths.
+
 The host uses the Python standard library. Jobs use network-disabled Python 3.11 CPU containers with a read-only checkout and temporary outputs. Dashboard summaries and check output persist in ignored `experiments/raw/dashboard/`. Keep exports private. The recorded Git revision identifies HEAD and excludes uncommitted edits. Wait for jobs to finish before switching branches.
 
 ## Run the live demo

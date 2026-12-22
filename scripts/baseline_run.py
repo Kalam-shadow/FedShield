@@ -18,6 +18,7 @@ from fedshield.data import (
 )
 from fedshield.federation import NumPyFederatedClient, run_two_client_round
 from fedshield.model import create_mobilenetv2, save_checkpoint
+from fedshield.predictions import prediction_gallery
 from fedshield.training import CifarDataset, evaluate, write_metrics
 
 
@@ -43,6 +44,7 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--progress", action="store_true", help="Print validation accuracy after each round")
+    parser.add_argument("--show-predictions", action="store_true")
     args = parser.parse_args()
     if args.rounds < 1 or args.samples_per_client < 2 or args.epochs < 1:
         raise ValueError("rounds and epochs must be positive; samples-per-client must be at least 2")
@@ -111,6 +113,15 @@ def main() -> None:
             batch_size=128,
             device=device,
         )
+        details = {}
+        if args.show_predictions and round_number == args.rounds:
+            models = {client.client_id: client.model for client in clients}
+            for client, metrics in zip(clients, client_metrics, strict=True):
+                metrics["validation_accuracy"] = evaluate(
+                    client.model, validation_dataset, batch_size=128, device=device
+                )["accuracy"]
+            models["combined"] = global_model
+            details["examples"] = prediction_gallery(validation_dataset, models, device)
         write_metrics(
             f"experiments/raw/round-{round_number}-metrics.json",
             {
@@ -124,6 +135,7 @@ def main() -> None:
                 "dataset": "CIFAR-10",
                 "device": str(device),
                 "client_metrics": client_metrics,
+                **details,
                 "validation": validation_metrics,
                 "test": test_metrics,
             },
