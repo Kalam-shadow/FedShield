@@ -68,7 +68,7 @@ def main():
     rows = []
     for privacy in (None, config.privacy, replace(config.privacy, noise_multiplier=1.5)):
         name = "plain" if privacy is None else f"fixed-{privacy.noise_multiplier:g}"
-        trial: ExperimentConfig = replace(config, privacy=privacy)
+        trial = ExperimentConfig(**(vars(config) | {"privacy": privacy}))
         rows.append(run_trial(trial, commit, output.joinpath(name)))
     comparison = {"git_commit": commit, "delta": config.privacy.delta, "runs": rows}
     write_metrics(output / "comparison.json", comparison)
