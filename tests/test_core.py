@@ -59,14 +59,16 @@ def test_flower_receives_real_round_and_weights_by_example_count():
 ])
 def test_invalid_updates_abort_before_aggregation(updates):
     aggregator = Mock()
+    runtime = runtime_with(updates)
     with pytest.raises(ValueError):
-        run_round(request, runtime_with(updates), aggregator)
+        run_round(request, runtime, aggregator)
     aggregator.aggregate.assert_not_called()
 
 
 @pytest.mark.parametrize("ids", [(), ("a", "a"), ("a", " ")])
 def test_invalid_participants_abort_before_training(ids):
     runtime = Mock(client_ids=ids)
+    aggregator = Mock()
     with pytest.raises(ValueError, match="client IDs"):
-        run_round(request, runtime, Mock())
+        run_round(request, runtime, aggregator)
     runtime.collect.assert_not_called()

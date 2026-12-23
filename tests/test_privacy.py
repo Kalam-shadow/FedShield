@@ -41,16 +41,16 @@ def test_privacy_off_and_pilot_delta(tmp_path):
     path = tmp_path / "config.yaml"
     path.write_text("seed: 42\nclient_count: 2\nrounds: 1\nprivacy: {enabled: false}")
     assert load_config(path).privacy is None
-    config = load_config("configs/dp-pilot.yaml")
+    config = replace(load_config("configs/dp-pilot.yaml"), privacy=FixedNoise(1, 1, 1 / 128))
     with pytest.raises(ValueError, match="delta"):
-        replace(config, privacy=FixedNoise(1, 1, 1 / 128)).require_simulation()
+        config.require_simulation()
 
 
 def test_empty_draw_still_gets_noise_and_accounting():
     engine = PrivacyEngine(accountant="rdp")
     model = torch.nn.Linear(2, 2)
     before = model.weight.detach().clone()
-    loader = DataLoader(TensorDataset(torch.ones(4, 2), torch.zeros(4, dtype=torch.long)))
+    loader = DataLoader(TensorDataset(torch.ones(4, 2), torch.zeros(4, dtype=torch.long)), num_workers=0)
     model, optimizer, _ = engine.make_private(
         module=model, optimizer=torch.optim.SGD(model.parameters(), lr=0.1),
         data_loader=loader, noise_multiplier=1.0, max_grad_norm=1.0,

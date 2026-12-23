@@ -16,9 +16,11 @@ COPY configs/ configs/
 COPY src/ src/
 COPY tests/ tests/
 COPY scripts/ scripts/
-RUN python -m pip install --no-index --no-deps --no-build-isolation -e . && python -m pip check
-
-RUN useradd --create-home runner && mkdir -p experiments/raw && chown runner experiments/raw
+RUN python -m pip install --no-index --no-deps --no-build-isolation -e . \
+    && python -m pip check \
+    && useradd --create-home runner \
+    && mkdir -p experiments/raw \
+    && chown runner experiments/raw
 USER runner
 
 CMD ["sh", "-c", "python -m pytest -q -p no:cacheprovider && python scripts/smoke_test.py"]

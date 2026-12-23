@@ -41,6 +41,16 @@ def build_runtime(config: ExperimentConfig, train: tuple[np.ndarray, np.ndarray]
     return SimulationRuntime(clients), count_manifest(partitions)
 
 
+def _print_progress(metrics: dict) -> None:
+    accuracy = metrics["validation"]["accuracy"]
+    print(f"Round {metrics['round']}/{metrics['rounds']} | validation {accuracy:.2%}", flush=True)
+    for item in metrics["client_metrics"]:
+        if "privacy" in item:
+            report = item["privacy"]
+            print(f"  {item['client_id']} | steps {report['steps']} | "
+                  f"epsilon {report['epsilon']:.4f} at delta {report['delta']}", flush=True)
+
+
 def run_simulation(
     config: ExperimentConfig,
     commit: str,
@@ -101,13 +111,7 @@ def run_simulation(
             metrics["examples"] = prediction_gallery(validation_dataset, predictors, device)
         write_metrics(output / f"round-{number}-metrics.json", metrics)
         if progress:
-            accuracy = validation_metrics["accuracy"]
-            print(f"Round {number}/{config.rounds} | validation {accuracy:.2%}", flush=True)
-            if config.privacy:
-                for item in result.client_metrics:
-                    report = item["privacy"]
-                    print(f"  {item['client_id']} | steps {report['steps']} | "
-                          f"epsilon {report['epsilon']:.4f} at delta {report['delta']}", flush=True)
+            _print_progress(metrics)
 
     save_checkpoint(
         checkpoint, global_model, run_id=metadata["run_id"], round_number=config.rounds,

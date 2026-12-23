@@ -53,7 +53,7 @@ class FixedNoiseTrainer:
         torch.manual_seed(seed)
         model.to(device)
         model.train()
-        loader = DataLoader(self.subset, batch_size=batch_size, generator=_fresh_generator())
+        loader = DataLoader(self.subset, batch_size=batch_size, generator=_fresh_generator(), num_workers=0)
         private_model, optimizer, private_loader = self.engine.make_private(
             module=model,
             optimizer=make_optimizer(model, learning_rate),

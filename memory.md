@@ -2,6 +2,10 @@
 
 ## Current handoff
 
+- 2026-12-24 — [PR #15](https://github.com/Kalam-shadow/FedShield/pull/15) passed SonarQube at `c91f59b` with zero open PR issues. A separate plain FedAvg check at this revision used the G2 defaults with 512 images per client, ten rounds and seeds 42, 43 and 44. Mean validation accuracy rose from 9.87% at round 1 to 13.91% at round 10, while mean loss increased from 2.3651 to 2.4940. Evaluate both metrics when choosing a stronger control. These longer plain runs have no matched DP arm yet.
+
+- 2026-12-24 — PR #14 merged into `dev` at `dd69bd0`. The SonarQube cleanup branch starts there and targets `dev`. Leave `master` unchanged. Dashboard forwarding requires HTTPS outside loopback. The rebuilt Python 3.11 CPU image passed 65 tests, nine subtests and standalone CKKS addition. Headless Chrome rendered all ten prediction choices and the comparison table. G3 remains pending owner review.
+
 - 2026-12-24 — [G3 pilot](docs/g3-review.md) on `feature/fixed-noise-dp` from merged dev (`2aa1cc7`). Owner authorized the standard pilot PR into dev only ([D-017](docs/decisions.md)). Leave master unchanged.
 - Settings predeclared at `11725be`, comparison run at `d32ca40`. Two clients, 128 images each, two rounds, 16 optimizer steps per client. At delta 0.00001, per-client RDP estimates were 4.6965 and 2.2345 for noise multipliers 1.0 and 1.5 respectively. Plain and DP validation accuracy ranged from 10.34% to 10.44%. No demonstrated utility advantage. Secure RNG mode was off. No client-level or end-to-end guarantee. The CPU suite passed 63 tests and the separate CKKS check. Plain full G2 results reproduced.
 - G3 awaits owner review. Next, review record adjacency and budget assumptions, then repeat matched trials across seeds with a stronger plain control. The earlier notes below describe previous milestones.

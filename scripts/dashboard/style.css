@@ -49,7 +49,7 @@ summary{cursor:pointer;font-weight:600}
 @media(max-width:850px){.grid{display:block}.steps{grid-template-columns:1fr 1fr}.meta{display:none}nav{gap:14px}strong{margin:0}}
 @media(max-width:590px){nav a{display:none}section{padding:15px}.stats{gap:5px}.stats div{padding:7px;font-size:12px}.stats b{font-size:18px}h2{font-size:18px}.steps{display:block}.steps p{margin-bottom:15px}.row{gap:5px;flex-wrap:wrap}.chart{min-width:440px}}
 #comparison-heading{margin-top:20px}
-.filmstrip{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.filmstrip{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;min-width:0;padding:0;border:0}
 .filmstrip:empty{display:none}
 .filmstrip button{display:grid;justify-items:center;gap:5px;padding:6px;font-size:13px}
 .filmstrip button[aria-pressed=true]{outline:2px solid #2258c9;background:#edf5ff}
