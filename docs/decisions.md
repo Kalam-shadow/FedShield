@@ -22,6 +22,7 @@ This file is the repository record of project choices. Items attributed to the u
 | D-014 | Use CIFAR-10 as the primary project dataset. | Abdul Kalam selected it on 2026-12-19; approved official University of Toronto Python distribution, citation, no-Git/no-redistribution rules on 2026-12-20. |
 | D-015 | Use a deterministic IID two-client partition for the G1/G2 baseline. | Abdul Kalam approval recorded on 2026-12-20: 45,000 train examples split 22,500/22,500 with seed 42; 5,000 validation and 10,000 test held out. |
 | D-016 | Isolate the simulation refactor on an intermediate branch. | On 2026-12-23 the owner requested that master stay unchanged and delegated naming. GitHub reported public visibility. The owner authorized pushing dev and feature/simulation-core and opening a public PR into dev for this work. Owner review and merge rules still apply. No settings or gate changes. The usual master workflow remains the default for unrelated work. |
+| D-017 | Keep the standard fixed-noise pilot on the development branch workflow. | On 2026-12-24 the owner authorized publishing the standard DP pilot in a PR from feature/fixed-noise-dp into dev. Leave master and repository settings unchanged. No G3 approval or privacy target was granted. |
 
 ## Repository governance constraint
 

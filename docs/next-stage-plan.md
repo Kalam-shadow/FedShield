@@ -3,7 +3,7 @@
 Both clients completed a plain FedAvg round. See [recorded results and exceptions](g2-review.md).
 
 1. Repeat the same split for more rounds. Choose training settings using validation accuracy and record the run settings.
-2. Add fixed-noise DP training with Opacus. Record clipping, sampling, noise, privacy accountant assumptions and the reported privacy budget.
+2. Review the [fixed-noise Opacus pilot](g3-review.md) and its accounting assumptions before selecting a configuration for repeat trials.
 3. Compare adaptive and fixed noise under matching conditions. Document what the accountant supports before claiming a guarantee.
 4. Test CKKS aggregation against plaintext results before integrating it with training. Keep the secret key outside the aggregator.
 

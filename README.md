@@ -2,7 +2,7 @@
 
 FedShield asks how much accuracy, time and bandwidth it costs to protect model updates during collaborative training. This 16-week research prototype currently runs **two simulated clients on one computer**. Both use the same Python process and access different portions of CIFAR-10.
 
-**Review I status** — [G1](docs/g1-review.md) and [G2](docs/g2-review.md) passed with recorded exceptions. The baseline uses plain Flower FedAvg. A separate CKKS test adds encrypted numbers. Differential privacy (DP), adaptive noise, encrypted model aggregation and the two-laptop demo are planned.
+**Review I status** — [G1](docs/g1-review.md) and [G2](docs/g2-review.md) passed with recorded exceptions. The baseline uses plain Flower FedAvg. A separate CKKS test adds encrypted numbers. A [fixed-noise Opacus pilot](docs/g3-review.md) compares plain training and record-level DP-SGD. G3 awaits review. Adaptive noise, encrypted model aggregation and the two-laptop demo are planned.
 
 ## Start here
 
@@ -54,7 +54,7 @@ The [recorded G2 run](docs/g2-review.md) used MobileNetV2, seed 42 and one CPU r
 | Validation | 5,000 | 14.22% |
 | Test | 10,000 | 13.22% |
 
-The model classified 1,322 test images correctly. Uniform guessing across ten classes averages 10%. Accuracy is still low. This run shows the clients can train and combine models. We need more rounds and repeated runs to judge performance. We have yet to measure the effect of privacy protections.
+The model classified 1,322 test images correctly. Uniform guessing across ten classes averages 10%. Accuracy is still low. This run shows the clients can train and combine models. We need more rounds and repeated runs to judge performance. Use the matched plain run in the [DP pilot](docs/g3-review.md) when comparing noise settings.
 
 ## Working agreements
 
