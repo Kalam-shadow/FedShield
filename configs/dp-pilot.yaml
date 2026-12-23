@@ -1,0 +1,17 @@
+# Experimental inputs, not approved privacy targets.
+# The comparison runs a plain control and noise multipliers 1.0 and 1.5.
+seed: 42
+client_count: 2
+rounds: 2
+dataset: CIFAR-10
+model: MobileNetV2
+partition: iid
+samples_per_client: 128
+epochs: 1
+batch_size: 16
+learning_rate: 0.01
+privacy:
+  enabled: true
+  max_grad_norm: 1.0
+  noise_multiplier: 1.0
+  delta: 0.00001

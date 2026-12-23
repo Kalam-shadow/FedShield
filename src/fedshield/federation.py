@@ -62,7 +62,8 @@ class NumPyFederatedClient:
             round_number=request.number,
             parameters=self.get_parameters(),
             examples=len(self.indices),
-            loss=metrics["loss"],
+            loss=metrics.get("loss"),
+            privacy=metrics.get("privacy"),
             duration_seconds=metrics["duration_seconds"],
         )
 
@@ -97,7 +98,7 @@ class SimulationRuntime:
 def run_two_client_round(
     global_model: torch.nn.Module,
     clients: list[NumPyFederatedClient],
-) -> tuple[list[np.ndarray], dict[str, int], list[dict[str, str | int | float]]]:
+) -> tuple[list[np.ndarray], dict[str, int], list[dict[str, object]]]:
     """Compatibility entry point for a single local round."""
     result = run_round(
         RoundRequest(1, model_parameters(global_model)), SimulationRuntime(clients), FlowerFedAvg()

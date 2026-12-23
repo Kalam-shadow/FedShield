@@ -58,6 +58,10 @@ def evaluate(
     }
 
 
+def make_optimizer(model: torch.nn.Module, learning_rate: float) -> torch.optim.SGD:
+    return torch.optim.SGD(model.parameters(), lr=learning_rate, momentum=0.9, weight_decay=1e-4)
+
+
 def train_local(
     model: torch.nn.Module,
     dataset: Dataset,
@@ -76,12 +80,7 @@ def train_local(
     subset = Subset(dataset, np.asarray(indices, dtype=np.int64).tolist())
     loader = DataLoader(subset, batch_size=batch_size, shuffle=True, generator=generator, num_workers=0)
     criterion = torch.nn.CrossEntropyLoss()
-    optimizer = torch.optim.SGD(
-        model.parameters(),
-        lr=learning_rate,
-        momentum=0.9,
-        weight_decay=1e-4,
-    )
+    optimizer = make_optimizer(model, learning_rate)
     model.to(device)
     model.train()
     started = time.perf_counter()

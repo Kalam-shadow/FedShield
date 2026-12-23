@@ -20,7 +20,7 @@ class FlowerFedAvg:
                     status=Status(Code.OK, "fit completed"),
                     parameters=ndarrays_to_parameters(update.parameters),
                     num_examples=update.examples,
-                    metrics={"loss": update.loss},
+                    metrics={},
                 ),
             )
             for update in updates

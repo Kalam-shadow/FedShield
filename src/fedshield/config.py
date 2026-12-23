@@ -11,6 +11,34 @@ import yaml
 
 
 @dataclass(frozen=True)
+class FixedNoise:
+    max_grad_norm: float
+    noise_multiplier: float
+    delta: float
+
+    def __post_init__(self) -> None:
+        for name in ("max_grad_norm", "noise_multiplier", "delta"):
+            value = getattr(self, name)
+            if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"{name} must be finite and positive")
+        if self.delta >= 1:
+            raise ValueError("delta must be less than one")
+
+
+def parse_privacy(raw: object) -> FixedNoise | None:
+    if not isinstance(raw, dict) or type(raw.get("enabled")) is not bool:
+        raise ValueError("privacy.enabled must be true or false")
+    if not raw["enabled"]:
+        if len(raw) != 1:
+            raise ValueError("remove privacy parameters when disabled")
+        return None
+    fields = {"max_grad_norm", "noise_multiplier", "delta"}
+    if raw.keys() != fields | {"enabled"}:
+        raise ValueError("enabled privacy requires exactly max_grad_norm, noise_multiplier and delta")
+    return FixedNoise(**{key: raw[key] for key in fields})
+
+
+@dataclass(frozen=True)
 class ExperimentConfig:
     seed: int
     client_count: int
@@ -22,6 +50,7 @@ class ExperimentConfig:
     batch_size: int = 64
     learning_rate: float = 0.01
     samples_per_client: int | None = None
+    privacy: FixedNoise | None = None
 
     def __post_init__(self) -> None:
         for name, minimum in (("seed", 0), ("client_count", 2), ("rounds", 1),
@@ -41,6 +70,10 @@ class ExperimentConfig:
             raise ValueError("simulation supports only CIFAR-10, MobileNetV2 and iid")
         if self.client_count * (self.samples_per_client or 2) > 45_000:
             raise ValueError("requested client samples exceed the CIFAR-10 training split")
+        if self.privacy is not None:
+            largest = self.samples_per_client or math.ceil(45_000 / self.client_count)
+            if self.privacy.delta >= 1 / largest:
+                raise ValueError("pilot delta must be smaller than 1 / largest client size")
 
     def require_ready_for_training(self) -> None:
         missing = [
@@ -67,7 +100,7 @@ def load_config(path: str | Path) -> ExperimentConfig:
 
     required = {"seed", "client_count", "rounds"}
     optional = {"dataset", "model", "partition"}
-    training = {"epochs", "batch_size", "learning_rate", "samples_per_client"}
+    training = {"epochs", "batch_size", "learning_rate", "samples_per_client", "privacy"}
     missing = required - raw.keys()
     extra = raw.keys() - required - optional - training
     if missing:
@@ -81,6 +114,8 @@ def load_config(path: str | Path) -> ExperimentConfig:
             raise ValueError(f"{name} must be a non-empty string or null")
         raw.setdefault(name, None)
 
+    if "privacy" in raw:
+        raw["privacy"] = parse_privacy(raw["privacy"])
     return ExperimentConfig(**raw)
 
 

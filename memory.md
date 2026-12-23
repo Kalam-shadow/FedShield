@@ -2,6 +2,10 @@
 
 ## Current handoff
 
+- 2026-12-24 — [G3 pilot](docs/g3-review.md) on `feature/fixed-noise-dp` from merged dev (`2aa1cc7`). Owner authorized the standard pilot PR into dev only ([D-017](docs/decisions.md)). Leave master unchanged.
+- Settings predeclared at `11725be`, comparison run at `d32ca40`. Two clients, 128 images each, two rounds, 16 optimizer steps per client. At delta 0.00001, per-client RDP estimates were 4.6965 and 2.2345 for noise multipliers 1.0 and 1.5 respectively. Plain and DP validation accuracy ranged from 10.34% to 10.44%. No demonstrated utility advantage. Secure RNG mode was off. No client-level or end-to-end guarantee. The CPU suite passed 63 tests and the separate CKKS check. Plain full G2 results reproduced.
+- G3 awaits owner review. Next, review record adjacency and budget assumptions, then repeat matched trials across seeds with a stronger plain control. The earlier notes below describe previous milestones.
+
 - 2026-12-23 — The owner requested an intermediate branch and authorized a public PR from `feature/simulation-core` into `dev` ([D-016](docs/decisions.md)). Both started from `71b004e`. Leave master unchanged. GitHub reported public visibility despite older private-repository notes.
 - The [configurable simulation](docs/first-run.md#run-the-configurable-simulation) separates coordination, local training and Flower aggregation. Python 3.11 CPU Docker passed 47 tests and standalone CKKS addition. The full two-client G2 rerun reproduced 14.22% validation and 13.22% test. At two rounds and 128 images/client, two-client model weights and gallery outputs matched the pre-refactor run exactly. The separate three-client check reached 9.52% validation and 10.00% test. All checks used disposable output storage.
 - Next is the matched plain and fixed-noise Opacus pilot with per-client accounting. Training remains a single-process plaintext simulation. No G3 decision or deployment change. See [architecture](docs/architecture.md).

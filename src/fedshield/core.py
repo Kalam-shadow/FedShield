@@ -18,14 +18,15 @@ class ModelUpdate:
     round_number: int
     parameters: list[np.ndarray]
     examples: int
-    loss: float
+    loss: float | None
     duration_seconds: float
+    privacy: dict[str, object] | None = None
 
 
 @dataclass(frozen=True)
 class RoundResult:
     parameters: list[np.ndarray]
-    client_metrics: list[dict[str, str | int | float]]
+    client_metrics: list[dict[str, object]]
 
 
 class Runtime(Protocol):
@@ -67,7 +68,8 @@ def run_round(request: RoundRequest, runtime: Runtime, aggregator: Aggregator) -
         metrics.append({
             "client_id": update.client_id,
             "examples": update.examples,
-            "loss": update.loss,
+            **({"loss": update.loss} if update.loss is not None else {}),
+            **({"privacy": update.privacy} if update.privacy is not None else {}),
             "duration_seconds": update.duration_seconds,
         })
     return RoundResult(aggregator.aggregate(request.number, ordered), metrics)
