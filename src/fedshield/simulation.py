@@ -58,6 +58,7 @@ def run_simulation(
     *,
     show_predictions: bool = False,
     progress: bool = False,
+    evaluate_test: bool = True,
 ) -> dict:
     config.require_simulation()
     manifest_path = output / "partition_manifest.json"
@@ -70,7 +71,9 @@ def run_simulation(
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     train, validation, test = load_cifar10(Path("data/cifar-10-batches-py"))
     validation_dataset = CifarDataset(*validation)
-    test_dataset = CifarDataset(*test)
+    evaluation_sets = {"validation": validation_dataset}
+    if evaluate_test:
+        evaluation_sets["test"] = CifarDataset(*test)
     global_model = create_mobilenetv2().to(device)
     runtime, manifest = build_runtime(config, train, device)
     del train
@@ -94,14 +97,15 @@ def run_simulation(
         request = RoundRequest(number, model_parameters(global_model))
         result = run_round(request, runtime, aggregator)
         set_model_parameters(global_model, result.parameters)
-        validation_metrics = evaluate(global_model, validation_dataset, batch_size=128, device=device)
-        test_metrics = evaluate(global_model, test_dataset, batch_size=128, device=device)
+        evaluation = {
+            split: evaluate(global_model, dataset, batch_size=128, device=device)
+            for split, dataset in evaluation_sets.items()
+        }
         metrics = {
             **metadata,
             "round": number,
             "client_metrics": result.client_metrics,
-            "validation": validation_metrics,
-            "test": test_metrics,
+            **evaluation,
         }
         if show_predictions and number == config.rounds:
             predictors = {client.client_id: client.predict for client in runtime.clients}
@@ -115,12 +119,9 @@ def run_simulation(
 
     save_checkpoint(
         checkpoint, global_model, run_id=metadata["run_id"], round_number=config.rounds,
-        metrics={
-            "validation_accuracy": validation_metrics["accuracy"],
-            "test_accuracy": test_metrics["accuracy"],
-        },
+        metrics={f"{split}_accuracy": values["accuracy"] for split, values in evaluation.items()},
     )
-    summary = {**metadata, "validation": validation_metrics, "test": test_metrics}
+    summary = {**metadata, **evaluation}
     if config.privacy:
         summary["accounting"] = {item["client_id"]: item["privacy"] for item in result.client_metrics}
     return summary

@@ -1,0 +1,15 @@
+# Predeclared G3 comparison. Plain training is the control for each seed.
+seeds: [42, 43, 44]
+noise_multipliers: [1.0, 1.5]
+max_grad_norm: 1.0
+delta: 0.00001
+experiment:
+  client_count: 2
+  rounds: 10
+  dataset: CIFAR-10
+  model: MobileNetV2
+  partition: iid
+  samples_per_client: 512
+  epochs: 1
+  batch_size: 64
+  learning_rate: 0.01
