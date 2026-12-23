@@ -7,7 +7,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from baseline_run import git_commit
-from fedshield.config import load_config
+from fedshield.config import ExperimentConfig, load_config
 from fedshield.simulation import run_simulation
 from fedshield.training import write_metrics
 
@@ -40,6 +40,23 @@ def chart(rows, delta):
     return "\n".join(parts)
 
 
+def run_trial(config: ExperimentConfig, commit: str, output: Path) -> dict:
+    print(output.name, flush=True)
+    started = perf_counter()
+    result = run_simulation(config, commit, output, progress=True)
+    return {
+        "name": output.name,
+        "run_id": result["run_id"],
+        "wall_seconds": perf_counter() - started,
+        "noise_multiplier": config.privacy.noise_multiplier if config.privacy else None,
+        "epsilon_per_client": {
+            client: report["epsilon"] for client, report in result.get("accounting", {}).items()
+        },
+        "validation": result["validation"],
+        "test": result["test"],
+    }
+
+
 def main():
     config = load_config("configs/dp-pilot.yaml")
     if config.privacy is None:
@@ -49,25 +66,10 @@ def main():
     print(f"Pilot output: {output}", flush=True)
     commit = git_commit()
     rows = []
-    for name, privacy in [
-        ("plain", None),
-        ("fixed-1", config.privacy),
-        ("fixed-1.5", replace(config.privacy, noise_multiplier=1.5)),
-    ]:
-        print(name, flush=True)
-        started = perf_counter()
-        result = run_simulation(replace(config, privacy=privacy), commit, output / name, progress=True)
-        rows.append({
-            "name": name,
-            "run_id": result["run_id"],
-            "wall_seconds": perf_counter() - started,
-            "noise_multiplier": privacy.noise_multiplier if privacy else None,
-            "epsilon_per_client": {
-                client: report["epsilon"] for client, report in result.get("accounting", {}).items()
-            },
-            "validation": result["validation"],
-            "test": result["test"],
-        })
+    for privacy in (None, config.privacy, replace(config.privacy, noise_multiplier=1.5)):
+        name = "plain" if privacy is None else f"fixed-{privacy.noise_multiplier:g}"
+        trial: ExperimentConfig = replace(config, privacy=privacy)
+        rows.append(run_trial(trial, commit, output.joinpath(name)))
     comparison = {"git_commit": commit, "delta": config.privacy.delta, "runs": rows}
     write_metrics(output / "comparison.json", comparison)
     (output / "comparison.svg").write_text(chart(rows, config.privacy.delta), encoding="utf-8")

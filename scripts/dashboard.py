@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlunsplit
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -171,6 +172,31 @@ class IPv6Server(ThreadingHTTPServer):
     address_family = socket.AF_INET6
 
 
+def dashboard_origins(port: int, forward_origin: str | None) -> dict[str, str]:
+    """Map exact Host headers to browser origins. Only loopback may use HTTP."""
+    loopback = ("localhost", "127.0.0.1", "[::1]")
+    suffix = "" if port == 80 else f":{port}"
+    origins = {
+        host + suffix: urlunsplit(("http", host + suffix, "", "", ""))
+        for host in loopback
+    }
+    if forward_origin is None:
+        return origins
+
+    match = re.fullmatch(
+        r"(?P<scheme>https?)://(?P<authority>(?P<host>[a-zA-Z0-9.-]+|\[::1\])(?::(?P<port>\d{1,5}))?)",
+        forward_origin, re.ASCII,
+    )
+    if not match:
+        raise ValueError("--forward-origin requires an HTTP or HTTPS origin without a path")
+    if match["scheme"] == "http" and match["host"] not in loopback:
+        raise ValueError("--forward-origin requires HTTPS outside loopback")
+    if match["port"] and not 1 <= int(match["port"]) <= 65535:
+        raise ValueError("--forward-origin port must be between 1 and 65535")
+    origins[match["authority"]] = forward_origin
+    return origins
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
@@ -178,14 +204,10 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
-    suffix = "" if args.port == 80 else f":{args.port}"
-    origins = {host + suffix: "http://" + host + suffix
-               for host in ("localhost", "127.0.0.1", "[::1]")}
-    if args.forward_origin:
-        match = re.fullmatch(r"(https?://)([a-zA-Z0-9.-]+|\[::1\])(:[0-9]+)?", args.forward_origin)
-        if not match:
-            parser.error("--forward-origin requires an HTTP or HTTPS origin without a path")
-        origins[args.forward_origin.split("//", 1)[1]] = args.forward_origin
+    try:
+        origins = dashboard_origins(args.port, args.forward_origin)
+    except ValueError as error:
+        parser.error(str(error))
 
     with ExitStack() as stack:
         server = stack.enter_context(ThreadingHTTPServer(("127.0.0.1", args.port), Handler))
@@ -198,7 +220,7 @@ def main():
             ipv6.origins = origins
             threading.Thread(target=ipv6.serve_forever, daemon=True).start()
             stack.callback(ipv6.shutdown)
-        print("FedShield ready at " + origins["localhost" + suffix], flush=True)
+        print("FedShield ready at " + next(iter(origins.values())), flush=True)
         server.serve_forever()
 
 

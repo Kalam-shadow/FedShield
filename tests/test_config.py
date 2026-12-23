@@ -102,8 +102,10 @@ def test_seed_rejects_negative_values_without_initializing_runtime() -> None:
 
 
 def test_simulation_rejects_unsupported_choices_and_oversized_partitions():
+    unsupported = ExperimentConfig(42, 2, 1, "CIFAR-10", "custom", "iid")
+    oversized = ExperimentConfig(42, 3, 1, "CIFAR-10", "MobileNetV2", "iid",
+                                 samples_per_client=22500)
     with pytest.raises(ValueError, match="supports only"):
-        ExperimentConfig(42, 2, 1, "CIFAR-10", "custom", "iid").require_simulation()
+        unsupported.require_simulation()
     with pytest.raises(ValueError, match="exceed"):
-        ExperimentConfig(42, 3, 1, "CIFAR-10", "MobileNetV2", "iid",
-                         samples_per_client=22500).require_simulation()
+        oversized.require_simulation()

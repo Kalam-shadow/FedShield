@@ -6,6 +6,30 @@ from scripts import dashboard as lab
 
 
 class DashboardTests(unittest.TestCase):
+    def test_loopback_origins_and_private_forwards(self):
+        origins = lab.dashboard_origins(8765, "http://localhost:9000")
+        self.assertEqual(origins, {
+            "localhost:8765": "http://localhost:8765",
+            "127.0.0.1:8765": "http://127.0.0.1:8765",
+            "[::1]:8765": "http://[::1]:8765",
+            "localhost:9000": "http://localhost:9000",
+        })
+        tunnel = "https://lab.example.org:8443"
+        origins = lab.dashboard_origins(80, tunnel)
+        self.assertEqual(origins["localhost"], "http://localhost")
+        self.assertEqual(origins["lab.example.org:8443"], tunnel)
+        self.assertNotIn("lab.example.org", origins)
+
+    def test_invalid_forward_origin(self):
+        for origin in (
+            "http://lab.example.org", "http://localhost.example.org", "https://",
+            "https://lab.example.org/path", "https://user@lab.example.org",
+            "https://lab.example.org:65536", "https://lab.example.org:0",
+            "https://lab.example.org:１２３", "https://lab.example.org?key=value",
+        ):
+            with self.subTest(origin=origin), self.assertRaises(ValueError):
+                lab.dashboard_origins(8765, origin)
+
     def test_presets_are_isolated(self):
         for kind in lab.PRESETS:
             args = lab.command(kind, "example")
