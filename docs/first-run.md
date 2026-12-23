@@ -35,13 +35,13 @@ Imagine an image labeled “cat” in the training set.
 2. [model.py](../src/fedshield/model.py) creates MobileNetV2. For each image it produces ten scores, one per possible class.
 3. [training.py](../src/fedshield/training.py) processes small groups called batches. The loss measures how well predictions match labels. Training adjusts model weights to reduce this error. One pass through the local examples is an epoch.
 4. [federation.py](../src/fedshield/federation.py) gives both clients the same starting weights. Each trains in turn. Flower combines the resulting weights using the number of examples per client. Two equally sized clients contribute equally. This completes one round.
-5. [baseline_run.py](../scripts/baseline_run.py) evaluates the combined model on unseen images. Use validation results to choose settings. Save test accuracy for reporting.
+5. [simulation.py](../src/fedshield/simulation.py) evaluates the combined model on unseen images. Use validation results to choose settings. Save test accuracy for reporting.
 
 ## Try a small experiment
 
 First run the [demo](../scripts/review-demo.ps1). Look for two client IDs, 128 examples each and a global test score. Multiply accuracy by 100 to get a percentage. A score near 10% is plausible with so little training.
 
-To explore two rounds and keep the files, run the following in PowerShell. It creates a new folder for each run. Running the Python script directly in the project root would reuse the G2 filenames.
+To explore two rounds and keep the files, run the following in PowerShell. It creates a new folder for each run. The runner refuses to overwrite existing experiment files. For native runs use a fresh folder under `experiments/raw/` with `--output-dir`.
 
 ```powershell
 $run = New-Item -ItemType Directory -Path ("experiments/raw/practice-" + (Get-Date -Format yyyyMMdd-HHmmss))
@@ -49,13 +49,25 @@ docker run --rm --network none --mount "type=bind,source=$PWD,target=/workspace,
 Get-ChildItem $run.FullName
 ```
 
-Compare validation loss and accuracy across the two round files. Did the second round help? A single small experiment cannot establish a trend. To repeat the G2 settings, use 1 round, 22500 samples per client and 1 epoch. These command-line options control the runner. Editing configs/baseline.yaml alone has no effect on this script.
+Compare validation loss and accuracy across the two round files. Did the second round help? A single small experiment cannot establish a trend.
 
 | Output | Meaning |
 | --- | --- |
 | partition_manifest.json | How many examples each client received |
 | round-1-metrics.json | Client loss and time, global validation and test results |
 | mobilenetv2-fedavg-final.pt | Saved model checkpoint for later use |
+
+## Run the configurable simulation
+
+With Docker and the local dataset ready, try two rounds with three participants and 128 images each. This PowerShell command discards its output files when the container exits.
+
+```powershell
+docker run --rm --network none --mount "type=bind,source=$PWD,target=/workspace,readonly" --tmpfs /workspace/experiments/raw fedshield:dev python scripts/baseline_run.py --config configs/simulation.yaml --progress
+```
+
+Use `--config configs/baseline.yaml` for the G2 settings. Without a config file the CLI defaults to three rounds and two clients. The flags `--client-count`, `--rounds`, `--samples-per-client`, `--epochs` and `--batch-size` override the YAML values. Omit the sample limit to use each full partition. Keep the client count small since each simulated participant holds a separate model in memory.
+
+The seed controls initial weights, partitioning and local training. The validation split always uses seed 42. The only supported combination is CIFAR-10, MobileNetV2, IID partitioning and plaintext Flower FedAvg. Final-round `--show-predictions` includes validation thumbnails in local metrics. Keep those files private.
 
 ## Common surprises
 

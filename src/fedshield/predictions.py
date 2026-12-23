@@ -11,7 +11,13 @@ CLASSES = ("airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "hors
 
 
 @torch.inference_mode()
-def prediction_gallery(dataset, models, device):
+def predict(model, inputs):
+    model.eval()
+    return model(inputs).softmax(dim=1).max(dim=1)
+
+
+@torch.inference_mode()
+def prediction_gallery(dataset, predictors, device):
     indices = [int(np.flatnonzero(dataset.labels == label)[0]) for label in range(len(CLASSES))]
     inputs = torch.stack([dataset[index][0] for index in indices]).to(device)
     examples = []
@@ -22,9 +28,8 @@ def prediction_gallery(dataset, models, device):
         examples.append({"label": CLASSES[label], "validation_index": index,
                          "thumbnail": base64.b64encode(stream.getvalue()).decode("ascii"),
                          "predictions": {}})
-    for name, model in models.items():
-        model.eval()
-        scores, labels = model(inputs).softmax(dim=1).max(dim=1)
+    for name, predictor in predictors.items():
+        scores, labels = predictor(inputs)
         for example, score, label in zip(examples, scores.tolist(), labels.tolist(), strict=True):
             example["predictions"][name] = {"label": CLASSES[label], "score": score}
     return examples

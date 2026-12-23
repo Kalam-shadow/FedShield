@@ -38,7 +38,7 @@ def test_two_client_round_produces_aggregated_parameters():
     assert [item["examples"] for item in metrics] == [8.0, 8.0]
 
 
-def test_one_failed_client_response_does_not_stop_aggregated_round():
+def test_legacy_helper_accepts_a_single_supplied_client():
     data = np.random.default_rng(7).integers(
         0,
         255,

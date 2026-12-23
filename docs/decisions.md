@@ -21,6 +21,7 @@ This file is the repository record of project choices. Items attributed to the u
 | D-013 | Install Ubuntu 24.04 in WSL2 and Docker Desktop before continuing environment validation. | User confirmed they will install these on 2026-12-19; setup is not yet verified. |
 | D-014 | Use CIFAR-10 as the primary project dataset. | Abdul Kalam selected it on 2026-12-19; approved official University of Toronto Python distribution, citation, no-Git/no-redistribution rules on 2026-12-20. |
 | D-015 | Use a deterministic IID two-client partition for the G1/G2 baseline. | Abdul Kalam approval recorded on 2026-12-20: 45,000 train examples split 22,500/22,500 with seed 42; 5,000 validation and 10,000 test held out. |
+| D-016 | Isolate the simulation refactor on an intermediate branch. | On 2026-12-23 the owner requested that master stay unchanged and delegated naming. GitHub reported public visibility. The owner authorized pushing dev and feature/simulation-core and opening a public PR into dev for this work. Owner review and merge rules still apply. No settings or gate changes. The usual master workflow remains the default for unrelated work. |
 
 ## Repository governance constraint
 

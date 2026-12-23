@@ -2,6 +2,10 @@
 
 ## Current handoff
 
+- 2026-12-23 — The owner requested an intermediate branch and authorized a public PR from `feature/simulation-core` into `dev` ([D-016](docs/decisions.md)). Both started from `71b004e`. Leave master unchanged. GitHub reported public visibility despite older private-repository notes.
+- The [configurable simulation](docs/first-run.md#run-the-configurable-simulation) separates coordination, local training and Flower aggregation. Python 3.11 CPU Docker passed 47 tests and standalone CKKS addition. The full two-client G2 rerun reproduced 14.22% validation and 13.22% test. At two rounds and 128 images/client, two-client model weights and gallery outputs matched the pre-refactor run exactly. The separate three-client check reached 9.52% validation and 10.00% test. All checks used disposable output storage.
+- Next is the matched plain and fixed-noise Opacus pilot with per-client accounting. Training remains a single-process plaintext simulation. No G3 decision or deployment change. See [architecture](docs/architecture.md).
+
 - Dashboard forwarding supports localhost and an exact private tunnel origin. See the local dashboard instructions in README.md.
 
 - The dashboard now records one validation picture per CIFAR-10 class and final predictions from both local models and FedAvg. A 10-round rehearsal with 512 images/client measured 11.64% and 13.08% client validation accuracy and 14.26% combined accuracy on the same 5,000 images. The gallery is available in local presentation run history.

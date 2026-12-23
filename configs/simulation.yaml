@@ -1,0 +1,11 @@
+# Small development check, separate from the two-client reference.
+seed: 42
+client_count: 3
+rounds: 2
+dataset: CIFAR-10
+model: MobileNetV2
+partition: iid
+samples_per_client: 128
+epochs: 1
+batch_size: 64
+learning_rate: 0.01

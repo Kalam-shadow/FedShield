@@ -64,6 +64,11 @@ def test_training_requires_dataset_model_and_partition(tmp_path: Path) -> None:
         ("rounds", 0, "rounds must be"),
         ("dataset", "", "dataset must be"),
         ("model", 12, "model must be"),
+        ("epochs", True, "epochs must be"),
+        ("batch_size", 0, "batch_size must be"),
+        ("samples_per_client", 1, "samples_per_client must be"),
+        ("learning_rate", float("nan"), "learning_rate must be"),
+        ("learning_rate", -1, "learning_rate must be"),
     ],
 )
 def test_rejects_invalid_values(
@@ -94,3 +99,11 @@ def test_rejects_unknown_keys(tmp_path: Path) -> None:
 def test_seed_rejects_negative_values_without_initializing_runtime() -> None:
     with pytest.raises(ValueError, match="seed must be"):
         seed_everything(-1)
+
+
+def test_simulation_rejects_unsupported_choices_and_oversized_partitions():
+    with pytest.raises(ValueError, match="supports only"):
+        ExperimentConfig(42, 2, 1, "CIFAR-10", "custom", "iid").require_simulation()
+    with pytest.raises(ValueError, match="exceed"):
+        ExperimentConfig(42, 3, 1, "CIFAR-10", "MobileNetV2", "iid",
+                         samples_per_client=22500).require_simulation()
