@@ -2,6 +2,8 @@
 
 ## Current handoff
 
+- 2026-12-24 — [PR #15](https://github.com/Kalam-shadow/FedShield/pull/15) passed SonarQube at `c91f59b` with zero open PR issues. A separate plain FedAvg check at this revision used the G2 defaults with 512 images per client, ten rounds and seeds 42, 43 and 44. Mean validation accuracy rose from 9.87% at round 1 to 13.91% at round 10, while mean loss increased from 2.3651 to 2.4940. Evaluate both metrics when choosing a stronger control. These longer plain runs have no matched DP arm yet.
+
 - 2026-12-24 — PR #14 merged into `dev` at `dd69bd0`. The SonarQube cleanup branch starts there and targets `dev`. Leave `master` unchanged. Dashboard forwarding requires HTTPS outside loopback. The rebuilt Python 3.11 CPU image passed 65 tests, nine subtests and standalone CKKS addition. Headless Chrome rendered all ten prediction choices and the comparison table. G3 remains pending owner review.
 
 - 2026-12-24 — [G3 pilot](docs/g3-review.md) on `feature/fixed-noise-dp` from merged dev (`2aa1cc7`). Owner authorized the standard pilot PR into dev only ([D-017](docs/decisions.md)). Leave master unchanged.
