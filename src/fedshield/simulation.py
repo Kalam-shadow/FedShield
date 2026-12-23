@@ -3,6 +3,7 @@
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 import torch
@@ -14,7 +15,8 @@ from .federation import NumPyFederatedClient, SimulationRuntime
 from .flower import FlowerFedAvg
 from .model import create_mobilenetv2, model_parameters, save_checkpoint, set_model_parameters
 from .predictions import predict, prediction_gallery
-from .training import CifarDataset, evaluate, write_metrics
+from .privacy import FixedNoiseTrainer
+from .training import CifarDataset, evaluate, train_local, write_metrics
 
 
 def build_runtime(config: ExperimentConfig, train: tuple[np.ndarray, np.ndarray], device: torch.device):
@@ -32,6 +34,7 @@ def build_runtime(config: ExperimentConfig, train: tuple[np.ndarray, np.ndarray]
             epochs=config.epochs,
             batch_size=config.batch_size,
             learning_rate=config.learning_rate,
+            trainer=FixedNoiseTrainer(config.privacy) if config.privacy else train_local,
         )
         for number, partition in enumerate(partitions)
     ]
@@ -72,7 +75,7 @@ def run_simulation(
         **manifest,
     })
     metadata = {
-        "run_id": "fedavg-simulation",
+        "run_id": f"fedavg-{uuid4().hex}",
         "git_commit": commit,
         "device": str(device),
         **asdict(config),
@@ -100,6 +103,11 @@ def run_simulation(
         if progress:
             accuracy = validation_metrics["accuracy"]
             print(f"Round {number}/{config.rounds} | validation {accuracy:.2%}", flush=True)
+            if config.privacy:
+                for item in result.client_metrics:
+                    report = item["privacy"]
+                    print(f"  {item['client_id']} | steps {report['steps']} | "
+                          f"epsilon {report['epsilon']:.4f} at delta {report['delta']}", flush=True)
 
     save_checkpoint(
         checkpoint, global_model, run_id=metadata["run_id"], round_number=config.rounds,
@@ -108,4 +116,7 @@ def run_simulation(
             "test_accuracy": test_metrics["accuracy"],
         },
     )
-    return {**metadata, "validation": validation_metrics, "test": test_metrics}
+    summary = {**metadata, "validation": validation_metrics, "test": test_metrics}
+    if config.privacy:
+        summary["accounting"] = {item["client_id"]: item["privacy"] for item in result.client_metrics}
+    return summary
