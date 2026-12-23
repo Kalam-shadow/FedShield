@@ -6,6 +6,8 @@ const reference = {
   ]
 };
 const percent = n => (n * 100).toFixed(2) + "%";
+// Earlier dashboard runs stored a numeric suffix instead of the full ID.
+const clientId = id => typeof id === "number" ? "client-" + id : id;
 let selected = reference;
 let previous = "";
 let pending = false;
@@ -55,7 +57,10 @@ function inspectExample(example, last) {
   const table = document.createElement("table");
   table.innerHTML = "<caption>Final models on the same image</caption><thead><tr><th>Model</th><th>Prediction</th><th>Model score</th><th>Matches label?</th><th>Validation accuracy</th></tr></thead>";
   const body = table.createTBody();
-  const models = last.client_metrics.map(c => ["client-" + c.client_id, "Client " + c.client_id, c.validation_accuracy]);
+  const models = last.client_metrics.map(c => {
+    const id = clientId(c.client_id);
+    return [id, id, c.validation_accuracy];
+  });
   models.push(["combined", "Combined model", last.validation.accuracy]);
   for (const [key, name, accuracy] of models) {
     const prediction = example.predictions[key];
@@ -125,9 +130,17 @@ function show(run) {
   if (run !== reference) {
     display.insertAdjacentHTML("beforeend", `<details><summary>Client training details</summary>
       <div class="scroll"><table><thead><tr><th>Round</th><th>Client</th><th>Loss</th><th>Training time</th></tr></thead>
-      <tbody>${run.metrics.flatMap(m => m.client_metrics.map(c =>
-        `<tr><td>${+m.round}</td><td>${+c.client_id}</td><td>${c.loss.toFixed(4)}</td><td>${c.duration_seconds.toFixed(2)} s</td></tr>`
-      )).join("")}</tbody></table></div></details>`);
+      <tbody></tbody></table></div></details>`);
+    const body = display.querySelector("details tbody");
+    for (const round of run.metrics) {
+      for (const client of round.client_metrics) {
+        const row = body.insertRow();
+        for (const value of [round.round, clientId(client.client_id), client.loss.toFixed(4),
+                             client.duration_seconds.toFixed(2) + " s"]) {
+          row.insertCell().textContent = value;
+        }
+      }
+    }
   }
 }
 

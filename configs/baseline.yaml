@@ -1,7 +1,10 @@
-# Pilot settings only; choose the dataset/model/partition before a training run.
+# G2 reference settings. Use a fresh output directory for each run.
 seed: 42
 client_count: 2
 rounds: 1
 dataset: CIFAR-10
 model: MobileNetV2
 partition: iid
+epochs: 1
+batch_size: 64
+learning_rate: 0.01

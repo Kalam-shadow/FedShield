@@ -1,4 +1,4 @@
-"""Two-client FedAvg simulation using the pinned Flower strategy primitives."""
+"""Local PyTorch participant and sequential simulation runtime."""
 
 from __future__ import annotations
 
@@ -6,25 +6,12 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
-from flwr.common import (
-    Code,
-    FitRes,
-    Status,
-    ndarrays_to_parameters,
-    parameters_to_ndarrays,
-)
-from flwr.server.strategy import FedAvg
 
+from .core import ModelUpdate, RoundRequest, run_round
+from .flower import FlowerFedAvg
 from .model import model_parameters, set_model_parameters
+from .predictions import predict
 from .training import evaluate, train_local
-
-
-@dataclass(frozen=True)
-class FitResult:
-    parameters: list[np.ndarray]
-    examples: int
-    loss: float
-    duration_seconds: float
 
 
 class NumPyFederatedClient:
@@ -39,7 +26,9 @@ class NumPyFederatedClient:
         epochs: int,
         batch_size: int,
         learning_rate: float,
+        trainer=train_local,
     ) -> None:
+        self.trainer = trainer
         self.client_id = client_id
         self.model = model
         self.dataset = dataset
@@ -56,9 +45,9 @@ class NumPyFederatedClient:
     def set_parameters(self, parameters: list[np.ndarray]) -> None:
         set_model_parameters(self.model, parameters)
 
-    def fit(self, parameters: list[np.ndarray]) -> FitResult:
-        self.set_parameters(parameters)
-        metrics = train_local(
+    def fit(self, request: RoundRequest) -> ModelUpdate:
+        self.set_parameters(request.parameters)
+        metrics = self.trainer(
             model=self.model,
             dataset=self.dataset,
             indices=self.indices,
@@ -68,7 +57,9 @@ class NumPyFederatedClient:
             seed=self.seed,
             device=self.device,
         )
-        return FitResult(
+        return ModelUpdate(
+            client_id=self.client_id,
+            round_number=request.number,
             parameters=self.get_parameters(),
             examples=len(self.indices),
             loss=metrics["loss"],
@@ -84,58 +75,32 @@ class NumPyFederatedClient:
             device=self.device,
         )
 
+    def validation_accuracy(self, dataset) -> float:
+        return evaluate(self.model, dataset, batch_size=128, device=self.device)["accuracy"]
+
+    def predict(self, inputs: torch.Tensor):
+        return predict(self.model, inputs)
+
+
+@dataclass
+class SimulationRuntime:
+    clients: list[NumPyFederatedClient]
+
+    @property
+    def client_ids(self) -> tuple[str, ...]:
+        return tuple(client.client_id for client in self.clients)
+
+    def collect(self, request: RoundRequest) -> list[ModelUpdate]:
+        return [client.fit(request) for client in self.clients]
+
 
 def run_two_client_round(
     global_model: torch.nn.Module,
     clients: list[NumPyFederatedClient],
-) -> tuple[list[np.ndarray], dict[str, float], list[dict[str, float]]]:
-    initial = model_parameters(global_model)
-    fit_results: list[tuple[object, FitRes]] = []
-    client_metrics: list[dict[str, float]] = []
-
-    for client in clients:
-        result = client.fit(initial)
-        client_metrics.append(
-            {
-                "client_id": float(client.client_id[-1]),
-                "examples": float(result.examples),
-                "loss": result.loss,
-                "duration_seconds": result.duration_seconds,
-            }
-        )
-        fit_results.append(
-            (
-                None,
-                FitRes(
-                    status=Status(Code.OK, "fit completed"),
-                    parameters=ndarrays_to_parameters(result.parameters),
-                    num_examples=result.examples,
-                    metrics={"loss": result.loss},
-                ),
-            )
-        )
-
-    def aggregate_fit_metrics(
-        metrics: list[tuple[int, dict[str, bool | bytes | float | int | str]]],
-    ) -> dict[str, bool | bytes | float | int | str]:
-        weighted_loss = sum(
-            num_examples * float(values["loss"])
-            for num_examples, values in metrics
-        )
-        total_examples = sum(num_examples for num_examples, _ in metrics)
-        return {
-            "loss": weighted_loss / total_examples if total_examples else 0.0,
-        }
-
-    aggregated, _ = FedAvg(
-        fit_metrics_aggregation_fn=aggregate_fit_metrics,
-    ).aggregate_fit(
-        server_round=1,
-        results=fit_results,
-        failures=[],
+) -> tuple[list[np.ndarray], dict[str, int], list[dict[str, str | int | float]]]:
+    """Compatibility entry point for a single local round."""
+    result = run_round(
+        RoundRequest(1, model_parameters(global_model)), SimulationRuntime(clients), FlowerFedAvg()
     )
-    if aggregated is None:
-        raise RuntimeError("Flower FedAvg did not return aggregated parameters")
-    aggregated_arrays = parameters_to_ndarrays(aggregated)
-    set_model_parameters(global_model, aggregated_arrays)
-    return aggregated_arrays, {"fitted_clients": float(len(clients))}, client_metrics
+    set_model_parameters(global_model, result.parameters)
+    return result.parameters, {"fitted_clients": len(clients)}, result.client_metrics

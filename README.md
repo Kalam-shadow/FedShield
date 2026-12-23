@@ -6,6 +6,8 @@ FedShield asks how much accuracy, time and bandwidth it costs to protect model u
 
 ## Start here
 
+- **Developing the simulation?** Try the [three-client configuration](docs/first-run.md#run-the-configurable-simulation) and see the [current architecture](docs/architecture.md). Dashboard presets still use two clients.
+
 - **Presenting soon?** Follow the [five-minute rehearsal and viva guide](docs/review-1-rehearsal.md).
 - **Learning the code?** Follow [one image through training](docs/first-run.md) and try a small experiment.
 - **Planning the next phase?** Read the [next steps](docs/next-stage-plan.md), [threat model](docs/threat-model.md) and [approved plan](References/FedShield_Approved_Project_Plan_v1_1.html).
@@ -76,6 +78,6 @@ Keep the prototype off the public internet. Use a trusted LAN for the future two
 | --- | --- | --- |
 | Divide the images | Two simulated clients each get their own training indices. Each round revisits the same local images. | [Data and partitioning](src/fedshield/data.py) |
 | Train locally | Both clients start with the same MobileNetV2 weights. Each trains for one epoch and reports its example count, loss and duration. | [Model](src/fedshield/model.py) and [local training](src/fedshield/training.py) |
-| Combine the models | Flower weights each model by its client's example count. The result starts the next round. | [Federated round](src/fedshield/federation.py) |
-| Evaluate the result | The terminal prints validation accuracy after each round. The dashboard charts the completed run. | [Experiment loop](scripts/baseline_run.py) and [dashboard](scripts/dashboard.py) |
+| Combine the models | Flower weights each model by its client's example count. The result starts the next round. | [Round coordinator](src/fedshield/core.py) and [Flower strategy](src/fedshield/flower.py) |
+| Evaluate the result | The terminal prints validation accuracy after each round. The dashboard charts the completed run. | [Experiment loop](src/fedshield/simulation.py) and [dashboard](scripts/dashboard.py) |
 | Check encrypted arithmetic separately | After training, the terminal checks an encrypted vector sum against its expected answer. Training uses plain FedAvg. | [CKKS check](scripts/smoke_test.py) |

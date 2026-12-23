@@ -1,11 +1,12 @@
 import base64
+from functools import partial
 from io import BytesIO
 
 import numpy as np
 import torch
 from PIL import Image
 
-from fedshield.predictions import CLASSES, prediction_gallery
+from fedshield.predictions import CLASSES, predict, prediction_gallery
 from fedshield.training import CifarDataset
 
 
@@ -21,7 +22,7 @@ def test_gallery_aligns_pixels_labels_and_independent_model_outputs():
             model[1].weight.zero_()
             model[1].bias.zero_()
             model[1].bias[label] = 4
-        models[name] = model
+        models[name] = partial(predict, model)
 
     examples = prediction_gallery(dataset, models, torch.device("cpu"))
     assert [e["label"] for e in examples] == list(CLASSES)

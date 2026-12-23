@@ -1,6 +1,28 @@
-# Initial architecture
+# FedShield architecture
 
-This is the bounded architecture for the prototype. Dataset, model, transport security, and final update representation remain open until their decision points.
+## Working simulation
+
+The [CLI](../scripts/baseline_run.py) reads an [experiment configuration](../configs/simulation.yaml). The [simulation](../src/fedshield/simulation.py) creates the global model and a fixed CIFAR-10 subset per participant. Each participant uses the installed MobileNetV2 trainer. All participants share a Python process. Separate data subsets provide reproducibility but do not enforce isolation.
+
+1. The [coordinator](../src/fedshield/core.py) sends the current parameters and round number through the runtime interface.
+2. The [local runtime](../src/fedshield/federation.py) trains each participant sequentially. Its response includes the participant ID, round, plaintext model parameters, sample count, loss and duration.
+3. The coordinator requires one compatible response per participant. Missing, repeated, unexpected or stale responses stop the round before aggregation. There is no retry or partial participation policy.
+4. The [Flower adapter](../src/fedshield/flower.py) runs example-weighted FedAvg. The simulation applies the result, evaluates it and records the settings and metrics. Final gallery predictions use participant methods on the shared validation images.
+
+## Development sequence
+
+| Step | Evidence to collect |
+| --- | --- |
+| Local simulation | Reproduce G2, check identical model and gallery outputs on a small run, then exercise a third participant. |
+| Fixed-noise training for G3 | Use a local Opacus trainer. Keep accounting state per participant across rounds. Compare against plain training with matched settings under the [G3 plan](next-stage-plan.md). |
+| Encrypted aggregation | Use a separate ciphertext representation and compatible aggregation path. Compare with the plaintext weighted sum at a declared tolerance. |
+| Separate processes | Evaluate a Flower runtime with one coordinator and two clients under Docker Compose. Verify round and model agreement, local data ownership, authentication and transport before the trusted LAN trial. |
+
+Keep training code installed locally. A future agent could accept a declarative experiment, check local participation and resource policies, and supply a compatible local data snapshot. REST, CSV, MQTT, cloud provisioning and Kubernetes are proposals outside this first implementation. No agent or remote execution is active.
+
+## Planned privacy architecture
+
+The following diagram describes the target system. Training currently uses plaintext updates. The standalone CKKS arithmetic check does not protect a training round.
 
 ```mermaid
 flowchart LR
@@ -30,8 +52,8 @@ flowchart LR
 ## Round flow
 
 1. The coordinator distributes the current global model and round configuration.
-2. Each client trains on its local partition and creates a model update.
-3. The client applies the configured DP mechanism and records accountant inputs/results.
+2. Each client trains on its local partition with the configured DP mechanism during optimization.
+3. The client creates a model update and records accountant inputs and results.
 4. The client encodes and encrypts the update with CKKS.
 5. The aggregator validates round/client metadata and performs only supported weighted arithmetic on ciphertexts.
 6. A separate authorized decryptor decrypts the aggregate, never an individual update. The aggregate is applied to form the next global model.
