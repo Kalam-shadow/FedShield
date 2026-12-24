@@ -9,12 +9,18 @@ The [CLI](../scripts/baseline_run.py) reads an [experiment configuration](../con
 3. The coordinator requires one compatible response per participant. Missing, repeated, unexpected or stale responses stop the round before aggregation. There is no retry or partial participation policy.
 4. The [Flower adapter](../src/fedshield/flower.py) runs example-weighted FedAvg. The simulation applies the result, evaluates it and records the settings and metrics. Final gallery predictions use participant methods on the shared validation images.
 
+## Matched runs
+
+The [comparison runner](../src/fedshield/comparison.py) expands a [plan](../configs/dp-comparison.yaml) into one plain run and two fixed-noise runs per seed. Each starts from new model and accountant state. The simulator evaluates only validation images in this mode. The dashboard and original pilot retain their evaluation paths.
+
+The runner writes each attempt to a separate directory and gives it its final name after the last checkpoint and result file are written. The [report reader](../src/fedshield/results.py) verifies the complete matrix and replays each declared schedule through a fresh RDP accountant. An interrupted attempt is excluded. See [recovery](first-run.md#matched-privacy-comparison).
+
 ## Development sequence
 
 | Step | Evidence to collect |
 | --- | --- |
 | Local simulation | Reproduce G2, check identical model and gallery outputs on a small run, then exercise a third participant. |
-| Fixed-noise training for G3 | Review the [Opacus pilot](g3-review.md) with per-participant accounting and matched plain training. |
+| Fixed-noise training for G3 | Review the [repeated comparison](g3-review.md) with per-participant accounting and matched plain training. |
 | Encrypted aggregation | Use a separate ciphertext representation and compatible aggregation path. Compare with the plaintext weighted sum at a declared tolerance. |
 | Separate processes | Evaluate a Flower runtime with one coordinator and two clients under Docker Compose. Verify round and model agreement, local data ownership, authentication and transport before the trusted LAN trial. |
 

@@ -49,9 +49,11 @@ Open docs/g2-review.md and experiments/raw/round-1-metrics.json. Use these direc
 
 “That's 1,322 correct predictions out of 10,000. Uniform guessing averages 10%. This is weak performance. We established a working training and evaluation path. We still need a stronger multi-round baseline before judging the cost of privacy.”
 
-**Fifth minute — explain the next experiment**
+**Fifth minute — distinguish the follow-up experiment**
 
-“We plan to train for more rounds, then compare plain training, differential privacy, encryption and the combination. We will keep the data split and model consistent. We will report accuracy, privacy accounting, round time and bytes sent.”
+“The live demo uses plain FedAvg. In a separate experiment we repeated ten rounds with three seeds, comparing plain training and two fixed noise levels. We recorded validation accuracy, loss, runtime and per-client privacy accounting. The CKKS check still runs separately.”
+
+Use the [G3 table](g3-review.md) for exact values. The full G2 reference had more images and fewer rounds. Use the plain result from the same experiment when explaining a privacy cost.
 
 ## Present a longer run
 
@@ -65,10 +67,10 @@ Start `.\scripts\review-demo.ps1 -Rounds 10` as the audience settles. Choose up 
 ## Prepare the slides
 
 - Slide 12 in the updated deck shows the saved G2 results. Explain why the live run uses fewer images. Only claim tests you can demonstrate. The current single-client test does not simulate a client crashing mid-round.
-- Slides 13–14 — label DP, adaptive noise and encrypted model aggregation as planned. Show the CKKS check separately.
+- Slides 13–14 — distinguish the later fixed-noise pilot from the original Review I scope. Adaptive noise and encrypted aggregation are planned. Show the CKKS check separately.
 - Slide 15 — label the MNIST chart as published results. Your own dataset is CIFAR-10.
 - Slide 16 — describe the FedShield column as proposed capabilities. Limit novelty claims to what you found in the papers you reviewed.
-- Keep source code in reserve. If asked, open scripts/baseline_run.py for the experiment and src/fedshield/federation.py for run_two_client_round. Point to client.fit(initial) and FedAvg().aggregate_fit. Avoid scrolling through dependencies or showing private files.
+- Keep source code in reserve. If asked, show the experiment in `src/fedshield/simulation.py`, the round in `src/fedshield/core.py` and the Flower adapter in `src/fedshield/flower.py`. Keep private files closed.
 
 ## Practice questions
 
@@ -78,13 +80,13 @@ Start `.\scripts\review-demo.ps1 -Rounds 10` as the audience settles. Choose up 
 
 **What does IID mean here?** We shuffled the training set and divided it randomly, so the clients should have broadly similar class mixes. Real clients could have very different mixes.
 
-**Why seed 42?** It fixes the random choices for repeatable experiments. The number itself has no special meaning.
+**Why seed 42?** It fixes the original split and baseline initialization. G3 varies partition and initialization seeds while holding validation images fixed. DP sampling and noise use fresh randomness.
 
 **Epoch versus round?** One local epoch is one pass over a client's examples. One federated round includes sharing the starting model, local training and combining the results.
 
 **Validation versus test?** Use validation to choose settings. Reserve the test set for reporting. The current script prints both each round, so avoid choosing the best round by test accuracy.
 
-**Why two protections?** Differential privacy aims to limit how much one example influences the result by clipping gradients and adding calibrated noise. A gradient tells training how to adjust weights. CKKS lets a server add encrypted numbers approximately. The planned design keeps the decryption key separate from the aggregator. We have no measured privacy guarantee yet.
+**Why two protections?** DP-SGD clips gradients and adds noise to limit one record’s influence. We report conditional record-level estimates for each client. CKKS lets a server add encrypted numbers approximately. Model updates are still plaintext in these trials. The planned design keeps the decryption key separate from the aggregator.
 
 **What did you personally do?** Describe your own actual contribution and any help you used. Be ready to draw the workflow, explain the numbers and identify what remains untested.
 

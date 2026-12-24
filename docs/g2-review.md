@@ -4,6 +4,8 @@
 
 ## Completed evidence
 
+The one-round full-partition run below remains the G2 reference. The [G3 comparison](g3-review.md) has a separate plain control for every seed because its sample count and round schedule differ.
+
 - Pinned Flower 1.47.0 FedAvg primitives used for parameter exchange and sample-count weighting.
 - MobileNetV2 fixed architecture and IID 2-client partition implemented.
 - One-client local training and checkpoint round-trip tests pass.

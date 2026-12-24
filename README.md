@@ -2,9 +2,11 @@
 
 FedShield asks how much accuracy, time and bandwidth it costs to protect model updates during collaborative training. This 16-week research prototype currently runs **two simulated clients on one computer**. Both use the same Python process and access different portions of CIFAR-10.
 
-**Review I status** � [G1](docs/g1-review.md) and [G2](docs/g2-review.md) passed with recorded exceptions. The baseline uses plain Flower FedAvg. A separate CKKS test adds encrypted numbers. A [fixed-noise Opacus pilot](docs/g3-review.md) compares plain training and record-level DP-SGD. G3 awaits review. Adaptive noise, encrypted model aggregation and the two-laptop demo are planned.
+**Project status** — [G1](docs/g1-review.md) and [G2](docs/g2-review.md) passed with recorded exceptions. A [three-seed comparison](docs/g3-review.md#matched-comparison) of plain Flower FedAvg and fixed-noise Opacus training is ready for G3 review. The CKKS check adds encrypted numbers separately. Adaptive noise, encrypted model aggregation and the two-laptop demo are planned.
 
 ## Start here
+
+- **Reviewing privacy results?** See the [accounting assumptions](docs/g3-review.md#accounting-boundary) and [run or resume the comparison](docs/first-run.md#matched-privacy-comparison).
 
 - **Developing the simulation?** Try the [three-client configuration](docs/first-run.md#run-the-configurable-simulation) and see the [current architecture](docs/architecture.md). Dashboard presets still use two clients.
 
@@ -54,11 +56,23 @@ The [recorded G2 run](docs/g2-review.md) used MobileNetV2, seed 42 and one CPU r
 | Validation | 5,000 | 14.22% |
 | Test | 10,000 | 13.22% |
 
-The model classified 1,322 test images correctly. Uniform guessing across ten classes averages 10%. Accuracy is still low. This run shows the clients can train and combine models. We need more rounds and repeated runs to judge performance. Use the matched plain run in the [DP pilot](docs/g3-review.md) when comparing noise settings.
+The G2 model classified 1,322 test images correctly. Uniform guessing across ten classes averages 10%.
+
+### Matched validation results
+
+The [G3 follow-up](docs/g3-review.md#matched-comparison) used 512 training images per client and ten rounds. Each row averages the same three seeds. This experiment skipped test evaluation.
+
+| Training | Validation accuracy | Validation loss | Per-client ε at δ = 10⁻⁵ |
+| --- | ---: | ---: | ---: |
+| Plain | 13.91% | 2.4940 | N/A |
+| Noise 1.0 | 9.79% | 2.3386 | 8.8950 |
+| Noise 1.5 | 9.70% | 2.3418 | 4.4675 |
+
+Both DP settings stayed near chance accuracy. The privacy estimates apply to one training record within one client for a single run under the stated assumptions. Updates remain plaintext and Opacus secure mode was off.
 
 ## Working agreements
 
-Use a feature branch and pull request for changes. Start with [AGENTS.md](AGENTS.md), [project memory](memory.md) and the [branch workflow](docs/governance.md).
+Use a feature branch and pull request for changes. This comparison targets `dev` under the owner’s branch exception. Start with [AGENTS.md](AGENTS.md), [project memory](memory.md) and the [branch workflow](docs/governance.md).
 
 Keep the prototype off the public internet. Use a trusted LAN for the future two-laptop demo. Keep datasets, checkpoints, logs, raw examples, plaintext updates and secret keys out of Git. See [decisions](docs/decisions.md) and [environment](docs/environment.md).
 
@@ -80,4 +94,5 @@ Keep the prototype off the public internet. Use a trusted LAN for the future two
 | Train locally | Both clients start with the same MobileNetV2 weights. Each trains for one epoch and reports its example count, loss and duration. | [Model](src/fedshield/model.py) and [local training](src/fedshield/training.py) |
 | Combine the models | Flower weights each model by its client's example count. The result starts the next round. | [Round coordinator](src/fedshield/core.py) and [Flower strategy](src/fedshield/flower.py) |
 | Evaluate the result | The terminal prints validation accuracy after each round. The dashboard charts the completed run. | [Experiment loop](src/fedshield/simulation.py) and [dashboard](scripts/dashboard.py) |
+| Compare privacy settings | Match each seed to its plain control and check every DP client's accounting before plotting the results. | [Runner](scripts/dp_comparison.py) and [report](scripts/dp_report.py) |
 | Check encrypted arithmetic separately | After training, the terminal checks an encrypted vector sum against its expected answer. Training uses plain FedAvg. | [CKKS check](scripts/smoke_test.py) |

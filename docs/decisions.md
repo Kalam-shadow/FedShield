@@ -11,22 +11,26 @@ This file is the repository record of project choices. Items attributed to the u
 | D-003 | Place the CKKS secret key in a separate authorized decryptor, outside the aggregator. | User confirmed. The aggregate-decryption process and operator still need an explicit team review. |
 | D-004 | Run a DP pilot before setting numeric epsilon/delta targets. | User confirmed. Report all accountant assumptions and observed utility. |
 | D-005 | Use a repeatable two-client FL round, DP accounting, CKKS/plaintext correctness comparison, and clean-start demo as the minimum success outcome. | User confirmed. See acceptance criteria. |
-| D-006 | Target Windows development with a Linux/WSL2 runtime. | User confirmed. Current host has no installed WSL distribution or Docker CLI; environment setup is a blocker. |
+| D-006 | Target Windows development with a Linux/WSL2 runtime. | Owner confirmed. The [CPU container setup](environment.md) is verified. |
 | D-007 | Initially defer dataset selection; choose the model and partition after a pilot. | Later refined by D-010, D-011, and D-014: CIFAR-10 is selected; benchmark both planned models and decide the partition after the pilot. |
 | D-008 | Include an honest-but-curious aggregator and passive network observer in the initial threat model. | Approved by Abdul Kalam on 2026-12-20. |
 | D-009 | Exclude compromised/malicious clients and aggregator/decryptor/client collusion from the first prototype's threat claims. | Approved by Abdul Kalam on 2026-12-20. Explicitly document these exclusions; do not imply poisoning or collusion resistance. |
 | D-010 | Compare a small image pilot with a software/network telemetry candidate before selecting the dataset. | User confirmed on 2026-12-19; comparison is documented in `docs/dataset-model-decision.md`. |
-| D-011 | Benchmark ResNet-18 and MobileNetV2 on the selected dataset, then choose based on runtime, model size, and Opacus compatibility. | User confirmed on 2026-12-19. No primary model is selected yet. |
+| D-011 | Benchmark ResNet-18 and MobileNetV2 on the selected dataset, then choose based on runtime, model size, and Opacus compatibility. | User confirmed on 2026-12-19. The [G1 pilot](dataset-model-decision.md) selected MobileNetV2. |
 | D-012 | Keep the repository private and use manual pull-request and mentor review. | User confirmed on 2026-12-19 after GitHub reported server-side branch protection unavailable on the current plan/visibility. |
-| D-013 | Install Ubuntu 24.04 in WSL2 and Docker Desktop before continuing environment validation. | User confirmed they will install these on 2026-12-19; setup is not yet verified. |
+| D-013 | Install WSL2 and Docker Desktop before continuing environment validation. | Ubuntu 24.04 was originally planned. The verified workstation uses Kali WSL2 and Docker Desktop. |
 | D-014 | Use CIFAR-10 as the primary project dataset. | Abdul Kalam selected it on 2026-12-19; approved official University of Toronto Python distribution, citation, no-Git/no-redistribution rules on 2026-12-20. |
 | D-015 | Use a deterministic IID two-client partition for the G1/G2 baseline. | Abdul Kalam approval recorded on 2026-12-20: 45,000 train examples split 22,500/22,500 with seed 42; 5,000 validation and 10,000 test held out. |
 | D-016 | Isolate the simulation refactor on an intermediate branch. | On 2026-12-23 the owner requested that master stay unchanged and delegated naming. GitHub reported public visibility. The owner authorized pushing dev and feature/simulation-core and opening a public PR into dev for this work. Owner review and merge rules still apply. No settings or gate changes. The usual master workflow remains the default for unrelated work. |
 | D-017 | Keep the standard fixed-noise pilot on the development branch workflow. | On 2026-12-24 the owner authorized publishing the standard DP pilot in a PR from feature/fixed-noise-dp into dev. Leave master and repository settings unchanged. No G3 approval or privacy target was granted. |
 
+## Matched comparison scope
+
+On 2026-12-24 the owner requested continuation on the development workflow and a PR after the documentation update. The comparison branches from `origin/dev` after PR #15. It uses the two fixed noise levels from the pilot and seeds 42–44 from the plain repeat. These are experimental settings. O-004 remains open and the original G2 split remains the baseline reference.
+
 ## Repository governance constraint
 
-The GitHub repository's default branch is `master`. A read-only branch-protection query returned HTTP 403 stating that GitHub Pro or a public repository is required. The repository was not made public and its plan/visibility was not changed. The `gh project list` query could not run because the current CLI token lacks `read:project`. Per D-012, use the manual review process in [governance.md](governance.md); a repository admin should still confirm the board status.
+The GitHub repository's default branch is `master`. The earlier branch-protection check returned HTTP 403 while the repository was private. Later checks found public visibility. The [manual review workflow](governance.md) remains in effect. The project board check still needs the appropriate access.
 
 ## Open decisions
 
@@ -35,7 +39,7 @@ The GitHub repository's default branch is `master`. A read-only branch-protectio
 | O-001 | Complete CIFAR-10 source/terms review. | Closed by Abdul Kalam on 2026-12-20 under the stated academic-use conditions. |
 | O-002 | Select the primary model after the pilot. | Closed: MobileNetV2 selected after the CPU pilot. |
 | O-003 | Select the split and client partition protocol. | Closed: 45k/5k/10k split; two IID clients with seed 42. |
-| O-004 | Define the DP privacy unit and accountant assumptions. | Approve adjacency, sampling, clipping/noise settings, and delta policy before reporting epsilon. |
+| O-004 | Review the DP privacy unit and accountant assumptions. | The [G3 estimates](g3-review.md) assume record-level add/remove adjacency. Approval of the assumptions and any privacy target is still pending. |
 | O-005 | Define LAN transport/authentication controls. | Specify TLS/authentication and firewall configuration before laptop-to-laptop testing. |
 
 ## Review process

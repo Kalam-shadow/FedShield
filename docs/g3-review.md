@@ -1,8 +1,36 @@
-# G3 review | Fixed-noise pilot
+# G3 review | Fixed-noise training and accounting
 
-**Pending owner review.** The pilot tests the training and accounting path. No privacy target or gate approval has been recorded.
+**Pending owner review.** The pilot tested the training and accounting path. The follow-up measured the cost of fixed-noise training across three matched seeds. No privacy target or gate approval has been recorded.
 
-## Controls
+## Matched comparison
+
+On 2026-12-24 the [predeclared plan](../configs/dp-comparison.yaml) from `8635f82` ran at `4744160` in Python 3.11 Docker with PyTorch 2.16.0+cpu, eight threads and Opacus 1.6.0. The [run guide](first-run.md#matched-privacy-comparison) explains how to reproduce the study. An earlier interrupted attempt was preserved locally and excluded in full. All nine trials below started fresh on the same revision.
+
+For each seed, plain SGD and both DP-SGD settings shared the MobileNetV2 initialization, two disjoint IID subsets of 512 CIFAR-10 images and the same 5,000 validation images. The order rotated by seed. Each of ten FedAvg rounds used one local epoch, batch size 64, learning rate 0.01, momentum 0.9 and weight decay 0.0001. Only the validation split was evaluated. DP used clipping norm 1 and Poisson sampling at 0.125 for eight steps per round. Each client's RDP accountant accumulated 80 steps at δ = 10⁻⁵.
+
+### Round 10 results
+
+| Training | Validation accuracy | Loss | Change vs plain (pp) | Per-client ε | Wall time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Plain | 13.91% ± 0.51% | 2.4940 ± 0.0342 | Reference | N/A | 50.6 ± 4.1 |
+| Noise 1.0 | 9.79% ± 0.13% | 2.3386 ± 0.0102 | -4.12 ± 0.57 | 8.8950 | 497.6 ± 69.9 |
+| Noise 1.5 | 9.70% ± 0.21% | 2.3418 ± 0.0171 | -4.21 ± 0.72 | 4.4675 | 547.1 ± 33.3 |
+
+Each mean is shown with the sample standard deviation across three seeds. Accuracy changes subtract the same seed's plain accuracy in percentage points. Both clients and all seeds had the same ε at a given multiplier. The estimate covers a single trial. Timing includes loading, training, validation and checkpoint writing. A separate single-thread test run overlapped the first plain control, so treat the timings as approximate.
+
+| Seed | Plain accuracy | Noise 1.0 accuracy | Noise 1.5 accuracy |
+| ---: | ---: | ---: | ---: |
+| 42 | 14.26% | 9.86% | 9.62% |
+| 43 | 14.14% | 9.64% | 9.54% |
+| 44 | 13.32% | 9.86% | 9.94% |
+
+The three plain controls reproduced the earlier recorded round 1 and 10 validation scores. Mean plain accuracy improved from 9.87% to 13.91% while loss rose from 2.3651 to 2.4940. Both DP settings had lower final loss but classified fewer images correctly than their plain controls. Cross-entropy depends on the probability assigned to the correct label, while accuracy counts only the top choice. Lower loss alone is insufficient evidence of improved classification.
+
+The DP runs took about ten to eleven times as long as the plain controls. Increasing the multiplier reduced the estimated ε, and both settings stayed near 10% accuracy. Three seeds with fresh DP randomness cannot establish a reliable ranking between the two noise levels. Sampling and clipping also differ from plain training. The comparison cannot isolate the effect of noise alone.
+
+The [report](../src/fedshield/results.py) checked 90 round files and 120 DP client reports against the plan, including a replay of cumulative ε for each schedule. No test metrics or DP client training losses appeared in these records. The replay uses the same accountant library as training. It checks consistency and does not independently prove the privacy assumptions.
+
+## Original pilot controls
 
 The [settings](../configs/dp-pilot.yaml) were committed at `11725be` before the comparison. The [pilot runner](../scripts/dp_pilot.py) at `d32ca40` ran all three settings on 2026-12-24 in Python 3.11 CPU Docker. Each run started from the same MobileNetV2 initialization with seed 42. Two clients had disjoint IID CIFAR-10 partitions of 128 images each. Each client kept its own partition across all settings and both rounds. Training used one local epoch per round, batch size 16, learning rate 0.01, SGD momentum 0.9 and weight decay 0.0001. FedAvg weighted by partition size. The disjoint validation and test sets contained 5,000 and 10,000 images.
 
@@ -45,4 +73,4 @@ For one DP run, replace `python scripts/dp_pilot.py` with `python scripts/baseli
 
 ## Review requested
 
-Review the accounting scope and experimental inputs before selecting a budget. Repeat with additional seeds and a schedule that produces useful validation performance in the plain control before making utility claims. The gate decision and approver remain pending.
+Review the record-level scope, public sampling parameters, aggregation weights, delta policy and target budget for [AC-03](acceptance-criteria.md). The repeated comparison shows a utility cost with these settings. Check the stability of the plain control before selecting the next comparison. The gate decision and approver remain pending.

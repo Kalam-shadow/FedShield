@@ -7,3 +7,7 @@
 5. Update the top of `memory.md` when a task changes project status, decisions, evidence, blockers or the next step. Record gate decisions in the review docs with the approver and evidence. Follow the approved plan in `References/FedShield_Approved_Project_Plan_v1_1.html`.
 
 The owner reviews and merges PRs. Obtain explicit authorization before merging or changing repository settings. Follow any approved exception as scoped to the specific task.
+
+Use the GPU for future training on the owner’s workstation. Verify CUDA and use `--require-cuda` for matched runs. Keep CPU Docker for tests and explicit baseline reproduction. See [environment](docs/environment.md).
+
+For the matched G3 experiments, see the [run and recovery instructions](docs/first-run.md#matched-privacy-comparison) and [review record](docs/g3-review.md). The owner requested a PR into `dev` for this work. Keep `master` unchanged.
