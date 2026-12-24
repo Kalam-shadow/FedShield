@@ -10,8 +10,8 @@ from fedshield.training import write_metrics
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path, help="Folder containing plan.yaml and trial results")
-    root = parser.parse_args().directory
+    parser.parse_args()
+    root = Path(__file__).resolve().parents[1] / "experiments/raw/comparison"
     try:
         report = compare(root)
     except (OSError, ValueError) as error:

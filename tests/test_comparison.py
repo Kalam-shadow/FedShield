@@ -121,7 +121,8 @@ def test_resume_verifies_each_trial_and_restarts_partial(complete_run, tmp_path,
         run_comparison(plan, output, "test", resume=True)
     simulate.assert_called_once()
     config, _, new_attempt = simulate.call_args.args
-    assert config.seed == 43 and config.privacy is None
+    assert config.seed == 43
+    assert config.privacy is None
     assert new_attempt != partial
     assert (partial / "round-1-metrics.json").exists()
 

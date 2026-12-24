@@ -2,6 +2,8 @@
 
 ## Current handoff
 
+- [PR #16](https://github.com/Kalam-shadow/FedShield/pull/16) targets `dev`. The runner and reporter use fixed repository paths after SonarQube review. Select the run folder with the Docker mount in the [guide](docs/first-run.md#matched-privacy-comparison). The current report command is `python scripts/dp_report.py`.
+
 - 2026-12-24 — Python 3.11 CPU Docker passed 89 tests, nine subtests and standalone CKKS addition. A read-only replay reproduced the matched JSON report and SVG exactly. See [G3 evidence](docs/g3-review.md).
 
 - 2026-12-24 — [PR #15](https://github.com/Kalam-shadow/FedShield/pull/15) merged into `dev` at `54ff606`. The follow-up branch `feature/matched-dp-trials` targets `dev`. Keep `master` unchanged.

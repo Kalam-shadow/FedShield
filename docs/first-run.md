@@ -83,16 +83,16 @@ $mounts = @('--rm', '--network', 'none',
     '-e', "FEDSHIELD_GIT_COMMIT=$commit", 'fedshield:dev')
 docker run @mounts python scripts/dp_comparison.py
 if ($LASTEXITCODE -ne 0) { throw 'Comparison incomplete. Preserve the run folder.' }
-docker run @mounts python scripts/dp_report.py experiments/raw/comparison
+docker run @mounts python scripts/dp_report.py
 ```
 
-Open `comparison/comparison.svg` under the new folder. The JSON report contains the seed-level trajectories, paired differences, sample standard deviations and wall times. The [plan](../configs/dp-comparison.yaml) rotates the order of the three settings by seed. This comparison evaluates only the validation split. The baseline CLI and dashboard keep their usual test evaluation.
+Both commands use the fixed `experiments/raw/comparison` directory inside Docker. Choose the host folder through the mount above. Open `comparison/comparison.svg` under that folder. The JSON report contains the seed-level trajectories, paired differences, sample standard deviations and wall times. The [plan](../configs/dp-comparison.yaml) rotates the order of the three settings by seed. This comparison evaluates only the validation split. The baseline CLI and dashboard keep their usual test evaluation.
 
 If interrupted, first verify that no worker is still using the directory. Keep the same checkout, runtime, plan and mounts. In the same PowerShell session, run the following.
 
 ```powershell
 docker run @mounts python scripts/dp_comparison.py --resume
-if ($LASTEXITCODE -eq 0) { docker run @mounts python scripts/dp_report.py experiments/raw/comparison }
+if ($LASTEXITCODE -eq 0) { docker run @mounts python scripts/dp_report.py }
 ```
 
 After reopening PowerShell, set `$run = Get-Item -LiteralPath 'experiments/raw/matched-YYYYMMDD-HHMMSS'` with your actual folder name and rebuild `$commit` and `$mounts` from the original revision. Resume verifies completed trials. A partial directory stays untouched while a fresh trial starts at round one. Privacy accounting is separate for every attempt. Keep all artifacts local, including interrupted attempts.
