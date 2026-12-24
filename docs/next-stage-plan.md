@@ -1,17 +1,17 @@
-# Next steps after G2
+# Next steps for the G3 review
 
-Both clients completed a plain FedAvg round. See [recorded results and exceptions](g2-review.md).
+The [G2 reference](g2-review.md) and [G3 experiments](g3-review.md) answer different questions. G2 verified a full-partition round. The three-seed comparison now measures the cost of fixed-noise training against a plain control with the same ten-round schedule.
 
-1. Repeat the same split for more rounds. Choose training settings using validation accuracy and record the run settings.
-2. Review the [fixed-noise Opacus pilot](g3-review.md) and its accounting assumptions before selecting a configuration for repeat trials.
-3. Compare adaptive and fixed noise under matching conditions. Document what the accountant supports before claiming a guarantee.
+1. Ask the owner to review AC-03, record adjacency, fixed sampling and aggregation assumptions, delta and the intended privacy budget. Record the decision in the [G3 review](g3-review.md).
+2. Before spending another hour on a grid, check whether the plain model learns reliably under a smaller learning rate. Predeclare the comparison and track both validation loss and accuracy. Keep the test split out of tuning. Rerun matched DP controls if settings change.
+3. After G3 approval, define the adaptive policy and its accounting assumptions before comparing it with fixed noise. Include the privacy cost of any private inputs used to choose noise.
 4. Test CKKS aggregation against plaintext results before integrating it with training. Keep the secret key outside the aggregator.
 
 See the [approved plan](../References/FedShield_Approved_Project_Plan_v1_1.html) for milestones and acceptance criteria.
 
-## Week 5 and G3 evidence
+## Evidence for review
 
-Use the [G2 run](g2-review.md) as a reference and save new runs separately. Compare plain training and fixed-noise Opacus training on the same split, model, seed and round schedule. Record any model changes needed for Opacus and run the plain comparison with those changes too.
+The [comparison plan](../configs/dp-comparison.yaml) and [run guide](first-run.md#matched-privacy-comparison) cover settings, local reports and interruption recovery. Review the short pilot and the repeated comparison separately. Both use the same GroupNorm and out-of-place activation changes across plain and DP training.
 
 For the end-of-Week-6 G3 review, capture the training configuration, clipping norm, sampling method and rate, noise multiplier, steps, accountant, delta and resulting epsilon for each client across rounds. State which records the guarantee covers. Tracking record-level DP separately for each client does not establish client-level DP for a whole update.
 

@@ -4,6 +4,8 @@
 
 ## Required evidence
 
+This record covers the original G1 approval. The later [G3 comparison](g3-review.md) uses that dataset and model with smaller training subsets. Its results and tests are recorded separately.
+
 | G1 item | Status | Evidence / blocker |
 |---|---|---|
 | Project charter, bounded scope, acceptance criteria, glossary | Complete | `README.md`, `docs/acceptance-criteria.md`, and `docs/glossary.md`; approved by Abdul Kalam. |

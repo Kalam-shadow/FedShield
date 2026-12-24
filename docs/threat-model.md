@@ -46,7 +46,7 @@ The boundary is diagrammed in [architecture.md](architecture.md).
 
 - User/approved project lead sign-off: Abdul Kalam, 2026-12-20.
 
-- Identify the privacy unit and accounting assumptions for the DP pilot.
+- Review the [G3 record-level estimates](g3-review.md). Each run starts a separate accountant per client. Correct replay of the step counts does not establish a bound for all runs together. The same records can participate in multiple runs. Timing, plain controls, sensitivity of validation data and outputs from interrupted attempts require separate consideration before release.
 - Confirm what update representation is protected by CKKS.
 - Approve who operates the decryptor and what aggregate they may observe.
 - Define LAN authentication/transport controls before running clients across devices.

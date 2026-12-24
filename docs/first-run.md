@@ -69,6 +69,34 @@ Use `--config configs/baseline.yaml` for the G2 settings. Without a config file 
 
 The seed controls initial weights, partitioning and local training. The validation split always uses seed 42. The only supported combination is CIFAR-10, MobileNetV2, IID partitioning and plaintext Flower FedAvg. Final-round `--show-predictions` includes validation thumbnails in local metrics. Keep those files private.
 
+## Matched privacy comparison
+
+These commands reproduce the CPU study. For new training on the owner’s workstation, follow the [GPU setup notes](environment.md#gpu-training-on-the-owners-workstation) first. For a shorter check see the [original pilot](g3-review.md#repeat-locally). Use a clean checkout with the CPU image and CIFAR-10 ready. Keep other training jobs stopped during timing measurements. From the repository root in PowerShell, run the following.
+
+```powershell
+$run = New-Item -ItemType Directory -Path ("experiments/raw/matched-" + (Get-Date -Format yyyyMMdd-HHmmss))
+if (-not $run) { throw 'Choose a fresh output directory' }
+$commit = git rev-parse HEAD
+$mounts = @('--rm', '--network', 'none',
+    '--mount', "type=bind,source=$PWD,target=/workspace,readonly",
+    '--mount', "type=bind,source=$($run.FullName),target=/workspace/experiments/raw",
+    '-e', "FEDSHIELD_GIT_COMMIT=$commit", 'fedshield:dev')
+docker run @mounts python scripts/dp_comparison.py
+if ($LASTEXITCODE -ne 0) { throw 'Comparison incomplete. Preserve the run folder.' }
+docker run @mounts python scripts/dp_report.py experiments/raw/comparison
+```
+
+Open `comparison/comparison.svg` under the new folder. The JSON report contains the seed-level trajectories, paired differences, sample standard deviations and wall times. The [plan](../configs/dp-comparison.yaml) rotates the order of the three settings by seed. This comparison evaluates only the validation split. The baseline CLI and dashboard keep their usual test evaluation.
+
+If interrupted, first verify that no worker is still using the directory. Keep the same checkout, runtime, plan and mounts. In the same PowerShell session, run the following.
+
+```powershell
+docker run @mounts python scripts/dp_comparison.py --resume
+if ($LASTEXITCODE -eq 0) { docker run @mounts python scripts/dp_report.py experiments/raw/comparison }
+```
+
+After reopening PowerShell, set `$run = Get-Item -LiteralPath 'experiments/raw/matched-YYYYMMDD-HHMMSS'` with your actual folder name and rebuild `$commit` and `$mounts` from the original revision. Resume verifies completed trials. A partial directory stays untouched while a fresh trial starts at round one. Privacy accounting is separate for every attempt. Keep all artifacts local, including interrupted attempts.
+
 ## Common surprises
 
 - **CUDA available False** is expected in the CPU image.

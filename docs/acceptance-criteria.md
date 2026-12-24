@@ -14,6 +14,10 @@ These criteria translate the approved plan and user-confirmed minimum outcome in
 | AC-08 | Two laptops can connect as clients to an aggregator over a trusted LAN after the one-machine Compose flow works. | LAN run record, connection configuration, firewall notes, and failure/restart tests. | G7 |
 | AC-09 | Privacy, utility, performance, payload size, memory, and known limitations are reported from saved experiment data. | Raw CSV/JSON, scripts/configs, plots, and interpretation. | G7 |
 
+## Current evidence for AC-03
+
+The [G3 review](g3-review.md) records the short pilot and the repeated validation comparison separately. The report verifies each client's schedule and cumulative accounting before it summarizes paired runs. G3 awaits owner review. The experiment does not establish AC-04, AC-05 or the full AC-09 performance record.
+
 ## Gate rule
 
 Each gate is pass, hold, or pass-with-recorded-exception. G1 specifically requires an approved scope, threat model, dataset/model decision, architecture, and clean setup. A TBD item is not evidence that its criterion passed.

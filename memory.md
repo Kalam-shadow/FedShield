@@ -2,6 +2,14 @@
 
 ## Current handoff
 
+- 2026-12-24 — Python 3.11 CPU Docker passed 89 tests, nine subtests and standalone CKKS addition. A read-only replay reproduced the matched JSON report and SVG exactly. See [G3 evidence](docs/g3-review.md).
+
+- 2026-12-24 — [PR #15](https://github.com/Kalam-shadow/FedShield/pull/15) merged into `dev` at `54ff606`. The follow-up branch `feature/matched-dp-trials` targets `dev`. Keep `master` unchanged.
+- [Matched G3 results](docs/g3-review.md#matched-comparison) at `4744160` cover nine fresh trials, seeds 42–44, two clients with 512 images each and ten rounds. Mean validation accuracy was 13.91%, 9.79% and 9.70% for plain, noise 1.0 and noise 1.5 respectively. The corresponding per-client record-level estimates for the DP runs were ε = 8.8950 and 4.4675 at δ = 10⁻⁵ over 80 steps. Both had lower loss but lower accuracy than plain. No test evaluation. Secure mode was off and model updates stayed plaintext.
+- All 90 rounds and 120 DP client reports passed the [report checks](src/fedshield/results.py). An earlier interrupted attempt was excluded. Keep all local artifacts separate. See the [run and recovery guide](docs/first-run.md#matched-privacy-comparison).
+- The owner requested GPU training from the next run. Docker sees the 6 GiB RTX 3050. The CPU-only image cannot train on it. Prepare and smoke-test a separate CUDA image first, use `--require-cuda` for matched runs and keep the existing CPU image for tests. See [environment](docs/environment.md).
+- G3 awaits owner review of AC-03 and O-004. Check the plain loss trend and agree on accounting assumptions before moving to adaptive noise. See [next steps](docs/next-stage-plan.md). Earlier entries below describe prior milestones.
+
 - 2026-12-24 — [PR #15](https://github.com/Kalam-shadow/FedShield/pull/15) passed SonarQube at `c91f59b` with zero open PR issues. A separate plain FedAvg check at this revision used the G2 defaults with 512 images per client, ten rounds and seeds 42, 43 and 44. Mean validation accuracy rose from 9.87% at round 1 to 13.91% at round 10, while mean loss increased from 2.3651 to 2.4940. Evaluate both metrics when choosing a stronger control. These longer plain runs have no matched DP arm yet.
 
 - 2026-12-24 — PR #14 merged into `dev` at `dd69bd0`. The SonarQube cleanup branch starts there and targets `dev`. Leave `master` unchanged. Dashboard forwarding requires HTTPS outside loopback. The rebuilt Python 3.11 CPU image passed 65 tests, nine subtests and standalone CKKS addition. Headless Chrome rendered all ten prediction choices and the comparison table. G3 remains pending owner review.

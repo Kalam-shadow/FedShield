@@ -1,6 +1,6 @@
 # Dataset and model decision
 
-**Status: primary dataset selected and source acquisition/partition controls approved; model pilot/selection in progress.** On 2026-12-19, Abdul Kalam selected CIFAR-10 as the primary dataset after comparing image and software/network telemetry directions. On 2026-12-20, Abdul Kalam approved: use the official University of Toronto CIFAR-10 Python distribution; cite Krizhevsky (2009); keep original dataset files out of GitHub; do not redistribute the archive; and record the download version, date and checksum.
+**G1 selected CIFAR-10 and MobileNetV2.** On 2026-12-19, Abdul Kalam selected CIFAR-10 after comparing image and software/network telemetry directions. On 2026-12-20 he approved the official University of Toronto Python distribution for local use with a citation to Krizhevsky (2009). Record the version, download date and checksum. Keep dataset files out of GitHub and do not redistribute the archive.
 
 ## Acquisition record
 
@@ -30,7 +30,7 @@ Sources: [CIFAR-10 official dataset page](https://cave.cs.toronto.edu/kriz/cifar
 
 ## Selection rationale and remaining review
 
-The user selected **CIFAR-10 as the primary prototype dataset** because it fits the approved CNN model comparison and inspected workstation. CICIDS2017 flow CSV remains a domain-relevance alternative, but it would require a documented subset and tabular model. The source citation is recorded above; usage/redistribution terms remain for the project owner/mentor to confirm before acquisition.
+CIFAR-10 fits the approved CNN model comparison and workstation. CICIDS2017 flow CSV remains a domain-relevance alternative, but it would require a documented subset and tabular model. The approved acquisition controls above apply throughout the G3 work.
 
 If the team later changes the primary dataset to CICIDS2017, revise the model comparison to a compact MLP (or another suitable tabular model) instead of forcing image CNNs onto tabular features. Record the scope adjustment and mentor approval. Do not mix image and telemetry data into a single experiment or claim apples-to-apples model comparisons.
 
@@ -63,6 +63,6 @@ On 2026-12-20, a CPU batch-forward pilot used official CIFAR-10 `data_batch_1` i
 - IID vs non-IID partition and per-client sample counts: **IID baseline selected for G1**. The 45,000-example training portion is split deterministically between two clients as 22,500 / 22,500 examples; seed 42. The 5,000-example validation portion is fixed and the official 10,000-example test set remains held out. Non-IID is a later controlled comparison, not a silent default.
 - Record partition seed and a manifest of counts without including private examples.
 
-## Required decision record
+## G3 comparison subsets
 
-Before passing G1, record CIFAR-10 source/terms review, preprocessing, fixed split, primary model and pilot results, client partition plan, and approval date/owner.
+The [matched comparison](g3-review.md#matched-comparison) takes the first 512 indices from each client's seeded partition. Within a seed all three settings use the same training subsets and initial weights. Seeds 42, 43 and 44 vary both initialization and partitioning. The validation set stays fixed at 5,000 images. The comparison skips test evaluation. The [G1 decision](g1-review.md) and [G2 reference](g2-review.md) are unchanged.
