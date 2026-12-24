@@ -11,8 +11,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, default=Path("configs/dp-comparison.yaml"))
     parser.add_argument("--output-dir", type=Path, default=Path("experiments/raw/comparison"))
+    parser.add_argument("--resume", action="store_true", help="Reuse verified whole trials only")
     args = parser.parse_args()
-    run_comparison(args.plan, args.output_dir, git_commit())
+    run_comparison(args.plan, args.output_dir, git_commit(), resume=args.resume)
 
 
 if __name__ == "__main__":
