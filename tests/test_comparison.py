@@ -21,6 +21,14 @@ from fedshield.results import compare
 PLAN = Path("configs/dp-comparison.yaml")
 
 
+def test_requested_gpu_cannot_silently_fall_back_to_cpu(tmp_path, monkeypatch):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    output = tmp_path / "study"
+    with pytest.raises(RuntimeError, match="CUDA required"):
+        run_comparison(PLAN, output, "test", require_cuda=True)
+    assert not output.exists()
+
+
 def test_predeclared_plan_has_matching_trials_and_rotates_order():
     trials = load_plan(PLAN)
     assert len(trials) == 9
@@ -131,6 +139,7 @@ def test_resume_rejects_changed_revision_or_plan(complete_run, tmp_path):
 @pytest.mark.parametrize("field,value", [
     ("seed", 999), ("git_commit", "different"), ("test", {}), ("epsilon", 0.2),
     ("steps", 99), ("sample_rate", 0.1), ("examples", 7), ("loss", 3.0),
+    ("secure_mode", True), ("opacus_version", "unknown"), ("unit", "whole client"),
 ])
 def test_report_rejects_inconsistent_evidence(complete_run, tmp_path, field, value):
     output = tmp_path / "copy"
@@ -138,7 +147,7 @@ def test_report_rejects_inconsistent_evidence(complete_run, tmp_path, field, val
     path = output / "seed-42/noise-1.0/round-1-metrics.json"
     record = json.loads(path.read_text())
     client = record["client_metrics"][0]
-    if field in {"steps", "sample_rate", "epsilon"}:
+    if field in {"steps", "sample_rate", "epsilon", "secure_mode", "opacus_version", "unit"}:
         client["privacy"][field] = value
     elif field in {"examples", "loss"}:
         client[field] = value
@@ -146,4 +155,15 @@ def test_report_rejects_inconsistent_evidence(complete_run, tmp_path, field, val
         record[field] = value
     path.write_text(json.dumps(record))
     with pytest.raises(ValueError, match="seed-42/noise-1.0"):
+        compare(output)
+
+
+def test_report_checks_environment(complete_run, tmp_path):
+    output = tmp_path / "copy"
+    shutil.copytree(complete_run, output, ignore=shutil.ignore_patterns("*.pt"))
+    path = output / "environment.json"
+    environment = json.loads(path.read_text())
+    environment["git_commit"] = "different"
+    path.write_text(json.dumps(environment))
+    with pytest.raises(ValueError, match="git_commit"):
         compare(output)

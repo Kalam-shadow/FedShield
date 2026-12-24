@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from statistics import mean, stdev
 
+import opacus
 from opacus.accountants import RDPAccountant
 
 from .config import ExperimentConfig, FixedNoise, load_plan
@@ -43,6 +44,8 @@ def _check_client(client: dict, config: ExperimentConfig, number: int) -> None:
         **asdict(privacy), "accountant": "rdp", "sampling": "poisson",
         "sample_rate": 1 / batches, "round_steps": steps, "steps": steps * number,
         "clipping": "flat_l2", "adjacency": "add/remove",
+        "unit": "one training record within this client",
+        "secure_mode": False, "opacus_version": opacus.__version__,
     })
     expected = _expected_epsilon(privacy, 1 / batches, steps * number)
     if not math.isclose(report["epsilon"], expected, rel_tol=1e-9):
@@ -55,7 +58,7 @@ def _read(path: Path) -> dict:
 
 def _check_round(record: dict, config: ExperimentConfig, number: int) -> dict:
     score = record["validation"]
-    if not 0 <= score["accuracy"] <= 1 or not math.isfinite(score["loss"]):
+    if not 0 <= score["accuracy"] <= 1 or not 0 <= score["loss"] < math.inf:
         raise ValueError("invalid validation metrics")
     _require_fields(score, {"examples": 5000})
     clients = record["client_metrics"]
@@ -75,6 +78,8 @@ def _check_round(record: dict, config: ExperimentConfig, number: int) -> dict:
 def read_trial(directory: Path, config: ExperimentConfig) -> dict:
     result = _read(directory / "result.json")
     _require_fields(result, asdict(config))
+    if not config.privacy and "accounting" in result:
+        raise ValueError("unexpected accountant in plain result")
     duration = result["wall_seconds"]
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError("expected positive runtime")
@@ -126,15 +131,17 @@ def compare(root: Path) -> dict:
     """Require all planned pairs, even if interrupted runs left some metrics behind."""
     trials = []
     plan = load_plan(root / "plan.yaml")
+    environment = _read(root / "environment.json")
+    identity = {"git_commit": environment.get("git_commit"), "device": environment.get("device")}
     for name, config in plan.items():
         try:
-            trials.append(read_trial(root / name, config))
+            trial = read_trial(root / name, config)
+            _require_fields(trial, identity)
+            trials.append(trial)
         except (OSError, KeyError, TypeError, ValueError) as error:
             raise ValueError(f"{name}: {error}") from error
     if len({t["run_id"] for t in trials}) != len(trials):
         raise ValueError("duplicate run ID")
-    if len({(t["git_commit"], t["device"]) for t in trials}) != 1:
-        raise ValueError("all trials must use the same revision and device")
     controls = {t["seed"]: t for t in trials if t["mode"] == "plain"}
     modes = dict.fromkeys(t["mode"] for t in trials)
     return {

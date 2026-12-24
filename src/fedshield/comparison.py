@@ -13,12 +13,12 @@ from .simulation import run_simulation
 from .training import write_metrics
 
 
-def _prepare(plan: Path, output: Path, commit: str, resume: bool) -> None:
+def _prepare(plan: Path, output: Path, commit: str, resume: bool, device: str) -> None:
     settings = {
         "git_commit": commit,
         "torch": str(torch.__version__),
         "cpu_threads": torch.get_num_threads(),
-        "device": "cuda" if torch.cuda.is_available() else "cpu",
+        "device": device,
     }
     snapshot = output / "plan.yaml"
     environment = output / "environment.json"
@@ -35,15 +35,20 @@ def _prepare(plan: Path, output: Path, commit: str, resume: bool) -> None:
         write_metrics(environment, settings)
 
 
-def run_comparison(plan: Path, output: Path, commit: str, *, resume: bool = False) -> None:
+def run_comparison(
+    plan: Path, output: Path, commit: str, *, resume: bool = False, require_cuda: bool = False,
+) -> None:
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if require_cuda and device != "cuda":
+        raise RuntimeError("CUDA required. Check GPU access and the PyTorch build before training.")
     trials = load_plan(plan)
-    _prepare(plan, output, commit, resume)
+    _prepare(plan, output, commit, resume, device)
     for index, (name, config) in enumerate(trials.items(), 1):
         directory = output / name
         if resume and directory.exists():
             previous = read_trial(directory, config)
-            if previous["git_commit"] != commit:
-                raise ValueError(f"wrong revision for {name}")
+            if previous["git_commit"] != commit or previous["device"] != device:
+                raise ValueError(f"wrong revision or device for {name}")
             print(f"Verified completed trial {name}", flush=True)
             continue
 
