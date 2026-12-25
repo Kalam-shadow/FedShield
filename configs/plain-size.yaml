@@ -1,0 +1,12 @@
+# Exploratory plain controls. Validation only, no privacy calibration.
+seeds: [42, 43, 44]
+learning_rates: [0.003, 0.001]
+experiment:
+  client_count: 2
+  rounds: 10
+  dataset: CIFAR-10
+  model: MobileNetV2
+  partition: iid
+  samples_per_client: 2048
+  epochs: 1
+  batch_size: 64

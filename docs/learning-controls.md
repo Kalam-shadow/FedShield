@@ -38,3 +38,20 @@ least two pairs and does not increase mean loss from block 1 to 10. Otherwise
 retain the reference and diagnose the paired contrasts. This is exploratory.
 Do not transfer a noise calibration to new sampling, choose a final G4 schedule
 or infer a privacy benefit from these controls.
+
+## Larger fixed cohorts · prospective follow-up
+
+After seeing the first two seeds of the chunk experiment, test a separate
+[plain size study](../configs/plain-size.yaml) with the historical simulator.
+Reuse 2,048 examples per client across ten rounds. Keep the other settings of
+fed-repeat, run both previously explored lower rates (0.003 and 0.001) in
+rotating order, and compare against the same repeated 0.003 reference.
+The larger cohort increases both diversity and local work (32 steps per client
+per round). This experiment cannot attribute gains to one of these factors.
+
+Recommend a candidate for replication if mean final loss falls, mean accuracy
+rises, at least two seeds improve on both, and mean loss does not rise from
+round 1 to 10. Prefer higher mean accuracy then lower loss. Otherwise keep the
+small reference. Neither result selects the final G4 schedule. Recalibrate
+before any DP experiment. Use fresh GPU mounts and
+`python scripts/plain_stability.py --size --require-cuda`.
