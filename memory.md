@@ -7,6 +7,8 @@
 - 2026-12-25 — Python 3.11 CPU Docker passed 91 tests, nine subtests and separate CKKS addition. G3 JSON and SVG replayed exactly. The [CUDA image](docs/environment.md#gpu-training-on-the-owners-workstation) passed a matrix check and one synthetic Opacus step on the RTX 3050. Full GPU DP trials remain unverified.
 - [Plain GPU stability](docs/next-stage-plan.md#gpu-validation-results) predeclared at `6298e68`, run at `cf3a6db` with `--require-cuda`. Nine validation-only trials across seeds 42–44. Both lower rates reduced loss for every seed. 0.003 led by mean accuracy (16.20% vs 14.58% at 0.01), driven by seed 44. Treat it as exploratory. Preserve historical configs and use fresh outputs for future comparisons.
 
+- 2026-12-25 — [Dataset and model providers](docs/architecture.md#local-dataset-and-model-providers) now support local classification experiments. The synthetic test swaps both providers. The matched runner retains the original pair. Next is a separate-process runtime on one machine. No network deployment or G4 decision.
+
 ## Earlier milestones
 
 - PR #16's runner and reporter use fixed repository paths after SonarQube review. Select the run folder with the Docker mount in the [guide](docs/first-run.md#matched-privacy-comparison). The report command is `python scripts/dp_report.py`.

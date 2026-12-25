@@ -121,8 +121,8 @@ def complete_run(tmp_path_factory):
     output = folder / "output"
     with pytest.MonkeyPatch.context() as patch:
         # A non-dataset test sentinel makes accidental test evaluation fail.
-        patch.setattr(simulation, "load_cifar10", lambda root: (train, validation, None))
-        patch.setattr(simulation, "create_mobilenetv2",
+        patch.setattr("fedshield.providers.load_cifar10", lambda root: (train, validation, None))
+        patch.setattr("fedshield.providers.create_mobilenetv2",
                       lambda: torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(3072, 10)))
         patch.setattr(simulation, "evaluate", fake_evaluate)
         run_comparison(path, output, "test")
