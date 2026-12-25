@@ -71,6 +71,8 @@ def train_local(
     learning_rate: float,
     seed: int,
     device: torch.device,
+    *,
+    optimizer: torch.optim.SGD | None = None,
 ) -> dict[str, float]:
     if epochs < 1 or batch_size < 1 or learning_rate <= 0:
         raise ValueError("epochs and batch_size must be positive; learning_rate must be > 0")
@@ -80,8 +82,9 @@ def train_local(
     subset = Subset(dataset, np.asarray(indices, dtype=np.int64).tolist())
     loader = DataLoader(subset, batch_size=batch_size, shuffle=True, generator=generator, num_workers=0)
     criterion = torch.nn.CrossEntropyLoss()
-    optimizer = make_optimizer(model, learning_rate)
     model.to(device)
+    if optimizer is None:
+        optimizer = make_optimizer(model, learning_rate)
     model.train()
     started = time.perf_counter()
     total_loss = 0.0
