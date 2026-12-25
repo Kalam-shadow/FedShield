@@ -55,3 +55,52 @@ round 1 to 10. Prefer higher mean accuracy then lower loss. Otherwise keep the
 small reference. Neither result selects the final G4 schedule. Recalibrate
 before any DP experiment. Use fresh GPU mounts and
 `python scripts/plain_stability.py --size --require-cuda`.
+
+## Validation evidence · 2026-12-25
+
+Use [fresh GPU mounts](next-stage-plan.md#reproduce-the-plain-comparison) per study.
+Run `docker run @mounts python scripts/learning_controls.py --require-cuda` for the
+first study. The protocol and run used `2d51784`. All 30 repeated validation
+records matched the fixed GPU plain controls exactly. No test evaluation.
+Each seed cell gives accuracy (%) / loss. Final columns show mean ± sample SD.
+
+| Arm | 42 | 43 | 44 | Accuracy (%) | Loss |
+| --- | --- | --- | --- | --- | --- |
+| fed-repeat | 15.70 / 2.2527 | 13.44 / 2.2818 | 19.46 / 2.1732 | 16.20 ± 3.04 | 2.2359 ± 0.0562 |
+| fed-fresh | 15.24 / 2.2754 | 12.50 / 2.2899 | 13.88 / 2.2351 | 13.87 ± 1.37 | 2.2668 ± 0.0284 |
+| solo | 13.14 / 2.3330 | 15.72 / 2.3065 | 15.26 / 2.3687 | 14.71 ± 1.38 | 2.3361 ± 0.0312 |
+| pooled | 18.24 / 2.3665 | 16.72 / 2.3218 | 16.74 / 2.3797 | 17.23 ± 0.87 | 2.3560 ± 0.0303 |
+| central | 17.86 / 2.3607 | 19.24 / 2.3238 | 19.20 / 2.7039 | 18.77 ± 0.79 | 2.4628 ± 0.2096 |
+| central-fresh | 16.04 / 2.2458 | 18.12 / 2.2037 | 16.58 / 2.1998 | 16.91 ± 1.08 | 2.2164 ± 0.0255 |
+
+Fresh chunks lost **2.33 pp** and raised federated loss by 0.0309. Both metrics
+worsened for every seed. Reject that change under the prospective rule.
+Central fresh chunks lost 1.85 pp but reduced loss by 0.2464. The pooled reset
+arm gained 1.03 pp over FedAvg but increased loss 0.1201. Carrying momentum
+added 1.53 pp versus pooled and increased loss 0.1068, largely from seed 44.
+Solo trailed fed-repeat by 1.49 pp with 0.1002 higher loss. Even serial centralized
+training struggled. Averaging alone cannot explain this pattern. Plain controls
+do not isolate DP sampling, clipping or noise effects.
+
+### Fixed cohort results
+
+At `f83db56`, both settings improved on both metrics in all three pairs.
+Each used 320 local steps per client. No DP, test evaluation or timing comparison.
+
+| Rate | 42 | 43 | 44 | Accuracy (%) | Loss | Mean loss drift |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.003 | 25.26 / 2.0111 | 26.32 / 1.9889 | 25.38 / 1.9986 | 25.65 ± 0.58 | 1.9995 ± 0.0111 | −0.3422 |
+| 0.001 | 24.84 / 2.0157 | 24.80 / 2.0459 | 26.22 / 1.9947 | 25.29 ± 0.81 | 2.0187 ± 0.0258 | −0.2971 |
+
+Select 0.003 for plain replication by the stated rule. The paired gain versus
+fed-repeat is 9.45 ± 3.48 pp and loss change is −0.2364 ± 0.0594. At 0.001
+the corresponding changes are +9.09 ± 2.30 pp and −0.2171 ± 0.0335.
+
+### Replication protocol
+
+Before further runs, freeze rate 0.003 and compare 512 and 2,048 fixed examples
+per client on additional seeds 45–47. Reverse order on seed 46. Retain all other
+size study settings and the same success rule on this new group separately.
+Use fresh GPU mounts and `python scripts/replicate_size.py --require-cuda`.
+This checks sensitivity to partition and initialization on the same validation
+split. It is not independent test evidence.

@@ -12,7 +12,26 @@ from torch.utils.data import DataLoader, TensorDataset
 from fedshield import simulation
 from fedshield.config import FixedNoise, load_config
 from fedshield.model import create_mobilenetv2, load_checkpoint
-from fedshield.privacy import _private_step
+from fedshield.privacy import FixedNoiseTrainer, FixedSchedule, _private_step
+
+
+@pytest.mark.parametrize("rate,done,steps", [(0.25, 0, 8), (0.125, 0, 7), (0.125, 3, 8),
+                                              (0.125, 80, 8)])
+def test_fixed_schedule_blocks_drift_or_extra_rounds(rate, done, steps):
+    plan = FixedSchedule(0.125, 8, 10)
+    plan.check(0.125, 72, 8)
+    with pytest.raises(RuntimeError, match="schedule"):
+        plan.check(rate, done, steps)
+
+
+def test_mismatched_history_cannot_start_another_draw(monkeypatch):
+    trainer = FixedNoiseTrainer(FixedNoise(1, 1, 1e-5), FixedSchedule(0.5, 2, 2))
+    trainer.steps = 2
+    monkeypatch.setattr("fedshield.privacy._private_step", lambda *args: pytest.fail("extra step"))
+    with pytest.raises(RuntimeError, match="accountant history"):
+        trainer(model=torch.nn.Linear(2, 2), indices=np.arange(4), epochs=1,
+                dataset=TensorDataset(torch.ones(4, 2), torch.zeros(4, dtype=torch.long)),
+                batch_size=2, learning_rate=0.1, seed=0, device=torch.device("cpu"))
 
 
 @pytest.mark.parametrize("privacy", [
