@@ -6,6 +6,10 @@ FedShield asks how much accuracy, time and bandwidth it costs to protect model u
 
 ## Start here
 
+- **Testing independent processes?** See [architecture progress](docs/architecture-progress.md)
+  and the [loopback and Docker Compose check](docs/processes.md). The fixture uses
+  synthetic vectors and no training data.
+
 - **Reviewing privacy results?** See the [accounting assumptions](docs/g3-review.md#accounting-boundary) and [run or resume the comparison](docs/first-run.md#matched-privacy-comparison).
 
 - **Developing the simulation?** Try the [three-client configuration](docs/first-run.md#run-the-configurable-simulation) and see the [current architecture](docs/architecture.md). Dashboard presets still use two clients.

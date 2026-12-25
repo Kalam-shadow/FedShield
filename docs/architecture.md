@@ -17,7 +17,11 @@ The [providers](../src/fedshield/providers.py) are trusted Python factories. Cal
 - A model factory creates a fresh PyTorch classifier for the global model and each participant. It must accept the dataset's inputs and produce class logits with compatible floating-point state across instances. DP requires an Opacus-compatible model. The original checkpoint name stays in use for MobileNetV2. Custom model providers save to `model-fedavg-final.pt`.
 - The [synthetic example](../tests/test_simulation.py) replaces both factories for a two-feature classifier. The gallery is specific to CIFAR-10. The matched report still assumes the original split and model. Substituting a provider requires separate evidence before making comparisons.
 
-The next step is a distributed runtime with separate processes on one host. The balanced roadmap adds Docker deployment, REST and CSV adapters, an MQTT gateway and a Minikube scaling demonstration after review. Multi-host and physical IoT testing remain unverified.
+The [independent process check](processes.md) runs a coordinator and two clients
+on one host using synthetic updates and the same round contract. It leaves the
+simulation and its CLI unchanged. See [architecture progress](architecture-progress.md)
+for the implementation milestones, supported runtime proposal and outstanding
+integration work. Multi-host and physical IoT testing remain unverified.
 
 ## Matched runs
 
