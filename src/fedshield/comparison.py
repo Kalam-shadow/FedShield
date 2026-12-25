@@ -37,11 +37,12 @@ def _prepare(plan: Path, output: Path, commit: str, resume: bool, device: str) -
 
 def run_comparison(
     plan: Path, output: Path, commit: str, *, resume: bool = False, require_cuda: bool = False,
+    plain_stability: bool = False,
 ) -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if require_cuda and device != "cuda":
         raise RuntimeError("CUDA required. Check GPU access and the PyTorch build before training.")
-    trials = load_plan(plan)
+    trials = load_plan(plan, plain_stability=plain_stability)
     _prepare(plan, output, commit, resume, device)
     for index, (name, config) in enumerate(trials.items(), 1):
         directory = output / name

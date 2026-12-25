@@ -16,7 +16,7 @@ These criteria translate the approved plan and user-confirmed minimum outcome in
 
 ## Current evidence for AC-03
 
-The [G3 review](g3-review.md) records the short pilot and the repeated validation comparison separately. The report verifies each client's schedule and cumulative accounting before it summarizes paired runs. G3 awaits owner review. The experiment does not establish AC-04, AC-05 or the full AC-09 performance record.
+**Approved with documented limitations on 2026-12-25 by Abdul Kalam, project owner.** The [G3 review](g3-review.md) at the close of PR #16 (`dev`, `6bff9f2`) covers fixed-noise DP-SGD, each participant’s cumulative record-level RDP accounting and the matched three-seed validation study. [O-004](decisions.md#open-decisions) remains open for budget selection and predeclaration. AC-04, AC-05 and the full AC-09 performance record remain outstanding.
 
 ## Gate rule
 

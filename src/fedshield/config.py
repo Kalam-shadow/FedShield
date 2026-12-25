@@ -119,26 +119,35 @@ def load_config(path: str | Path) -> ExperimentConfig:
     return ExperimentConfig(**raw)
 
 
-def load_plan(path: Path) -> dict[str, ExperimentConfig]:
-    """Expand every seed into the plain control and each fixed noise level."""
+def load_plan(path: Path, *, plain_stability: bool = False) -> dict[str, ExperimentConfig]:
+    """Rotate matched trials within a seed. Keep DP and plain-only plans distinct."""
     plan = yaml.safe_load(path.read_text(encoding="utf-8"))
-    fields = {"experiment", "seeds", "noise_multipliers", "delta", "max_grad_norm"}
+    varying = "learning_rates" if plain_stability else "noise_multipliers"
+    fields = {"experiment", "seeds", varying}
+    if not plain_stability:
+        fields.update({"delta", "max_grad_norm"})
     if not isinstance(plan, dict) or plan.keys() != fields:
         raise ValueError("invalid comparison plan fields")
     seeds = plan["seeds"]
-    levels = plan["noise_multipliers"]
+    levels = plan[varying]
     if not isinstance(seeds, list) or len(seeds) < 2 or len(set(seeds)) != len(seeds):
         raise ValueError("provide at least two distinct seeds")
-    if not isinstance(levels, list) or not levels or len(set(levels)) != len(levels):
-        raise ValueError("provide distinct noise multipliers")
+    minimum = 2 if plain_stability else 1
+    if not isinstance(levels, list) or len(levels) < minimum or len(set(levels)) != len(levels):
+        raise ValueError(f"provide distinct {varying}")
     settings = plan["experiment"]
     if not isinstance(settings, dict) or {"seed", "privacy"}.intersection(settings):
         raise ValueError("experiment must contain only shared training settings")
 
-    modes = {"plain": None}
-    for level in levels:
-        privacy = FixedNoise(plan["max_grad_norm"], level, plan["delta"])
-        modes[f"noise-{level}"] = privacy
+    if plain_stability:
+        if "learning_rate" in settings:
+            raise ValueError("set learning_rates only")
+        modes = {f"lr-{rate}": {"learning_rate": rate} for rate in levels}
+    else:
+        modes = {"plain": {}}
+        for level in levels:
+            privacy = FixedNoise(plan["max_grad_norm"], level, plan["delta"])
+            modes[f"noise-{level}"] = {"privacy": privacy}
 
     trials = {}
     names = list(modes)
@@ -146,7 +155,7 @@ def load_plan(path: Path) -> dict[str, ExperimentConfig]:
         # Rotate the order so the same setting does not always run first.
         start = index % len(names)
         for name in names[start:] + names[:start]:
-            config = ExperimentConfig(seed=seed, privacy=modes[name], **settings)
+            config = ExperimentConfig(seed=seed, **modes[name], **settings)
             config.require_simulation()
             trials[f"seed-{seed}/{name}"] = config
     return trials

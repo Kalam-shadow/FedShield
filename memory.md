@@ -2,7 +2,13 @@
 
 ## Current handoff
 
-- [PR #16](https://github.com/Kalam-shadow/FedShield/pull/16) targets `dev`. The runner and reporter use fixed repository paths after SonarQube review. Select the run folder with the Docker mount in the [guide](docs/first-run.md#matched-privacy-comparison). The current report command is `python scripts/dp_report.py`.
+- 2026-12-25 — Abdul Kalam, project owner, approved [G3 and AC-03 with documented limitations](docs/g3-review.md) for the academic prototype on `dev` at `6bff9f2` ([PR #16](https://github.com/Kalam-shadow/FedShield/pull/16)). [D-018](docs/decisions.md) resolves the G3 accounting assumptions. O-004 remains open for final budget selection. Predeclare ε and δ targets before new privacy experiments. The recorded estimates cover one participant's records within a single trial. No client-level, combined or end-to-end guarantee. Secure RNG was off, updates remain plaintext, accuracy is insufficient for practical use and GPU training was unverified at approval.
+- The owner requested a feature PR into `dev` for this follow-up. Keep `master` unchanged. The [tracker](References/FedShield_Approved_Project_Plan_v1_1.html) advances to Week 7. [G4 design](docs/g4-design.md) is a proposal. Review signals, accounting and targets before implementation and comparison. G4 remains open.
+- Python 3.11 CPU Docker passed 91 tests, nine subtests and separate CKKS addition. Windows and Docker see the RTX 3050. Check the [separate CUDA image](docs/environment.md#gpu-training-on-the-owners-workstation) before the [plain-only stability comparison](docs/next-stage-plan.md#plain-stability-check). Use fresh output directories and `--require-cuda`.
+
+## Earlier milestones
+
+- PR #16's runner and reporter use fixed repository paths after SonarQube review. Select the run folder with the Docker mount in the [guide](docs/first-run.md#matched-privacy-comparison). The report command is `python scripts/dp_report.py`.
 
 - 2026-12-24 — Python 3.11 CPU Docker passed 89 tests, nine subtests and standalone CKKS addition. A read-only replay reproduced the matched JSON report and SVG exactly. See [G3 evidence](docs/g3-review.md).
 
@@ -10,7 +16,6 @@
 - [Matched G3 results](docs/g3-review.md#matched-comparison) at `4744160` cover nine fresh trials, seeds 42–44, two clients with 512 images each and ten rounds. Mean validation accuracy was 13.91%, 9.79% and 9.70% for plain, noise 1.0 and noise 1.5 respectively. The corresponding per-client record-level estimates for the DP runs were ε = 8.8950 and 4.4675 at δ = 10⁻⁵ over 80 steps. Both had lower loss but lower accuracy than plain. No test evaluation. Secure mode was off and model updates stayed plaintext.
 - All 90 rounds and 120 DP client reports passed the [report checks](src/fedshield/results.py). An earlier interrupted attempt was excluded. Keep all local artifacts separate. See the [run and recovery guide](docs/first-run.md#matched-privacy-comparison).
 - The owner requested GPU training from the next run. Docker sees the 6 GiB RTX 3050. The CPU-only image cannot train on it. Prepare and smoke-test a separate CUDA image first, use `--require-cuda` for matched runs and keep the existing CPU image for tests. See [environment](docs/environment.md).
-- G3 awaits owner review of AC-03 and O-004. Check the plain loss trend and agree on accounting assumptions before moving to adaptive noise. See [next steps](docs/next-stage-plan.md). Earlier entries below describe prior milestones.
 
 - 2026-12-24 — [PR #15](https://github.com/Kalam-shadow/FedShield/pull/15) passed SonarQube at `c91f59b` with zero open PR issues. A separate plain FedAvg check at this revision used the G2 defaults with 512 images per client, ten rounds and seeds 42, 43 and 44. Mean validation accuracy rose from 9.87% at round 1 to 13.91% at round 10, while mean loss increased from 2.3651 to 2.4940. Evaluate both metrics when choosing a stronger control. These longer plain runs have no matched DP arm yet.
 
@@ -18,7 +23,7 @@
 
 - 2026-12-24 — [G3 pilot](docs/g3-review.md) on `feature/fixed-noise-dp` from merged dev (`2aa1cc7`). Owner authorized the standard pilot PR into dev only ([D-017](docs/decisions.md)). Leave master unchanged.
 - Settings predeclared at `11725be`, comparison run at `d32ca40`. Two clients, 128 images each, two rounds, 16 optimizer steps per client. At delta 0.00001, per-client RDP estimates were 4.6965 and 2.2345 for noise multipliers 1.0 and 1.5 respectively. Plain and DP validation accuracy ranged from 10.34% to 10.44%. No demonstrated utility advantage. Secure RNG mode was off. No client-level or end-to-end guarantee. The CPU suite passed 63 tests and the separate CKKS check. Plain full G2 results reproduced.
-- G3 awaits owner review. Next, review record adjacency and budget assumptions, then repeat matched trials across seeds with a stronger plain control. The earlier notes below describe previous milestones.
+- At pilot review, the next step was to repeat matched trials across seeds with a stronger plain control.
 
 - 2026-12-23 — The owner requested an intermediate branch and authorized a public PR from `feature/simulation-core` into `dev` ([D-016](docs/decisions.md)). Both started from `71b004e`. Leave master unchanged. GitHub reported public visibility despite older private-repository notes.
 - The [configurable simulation](docs/first-run.md#run-the-configurable-simulation) separates coordination, local training and Flower aggregation. Python 3.11 CPU Docker passed 47 tests and standalone CKKS addition. The full two-client G2 rerun reproduced 14.22% validation and 13.22% test. At two rounds and 128 images/client, two-client model weights and gallery outputs matched the pre-refactor run exactly. The separate three-client check reached 9.52% validation and 10.00% test. All checks used disposable output storage.

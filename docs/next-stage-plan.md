@@ -1,21 +1,33 @@
-# Next steps for the G3 review
+# Next steps after G3
 
-The [G2 reference](g2-review.md) and [G3 experiments](g3-review.md) answer different questions. G2 verified a full-partition round. The three-seed comparison now measures the cost of fixed-noise training against a plain control with the same ten-round schedule.
+Abdul Kalam approved [G3 and AC-03 with limitations](g3-review.md) on 2026-12-25. The [project tracker](../References/FedShield_Approved_Project_Plan_v1_1.html) now points to G4, Weeks 7–8. G4 remains open.
 
-1. Ask the owner to review AC-03, record adjacency, fixed sampling and aggregation assumptions, delta and the intended privacy budget. Record the decision in the [G3 review](g3-review.md).
-2. Before spending another hour on a grid, check whether the plain model learns reliably under a smaller learning rate. Predeclare the comparison and track both validation loss and accuracy. Keep the test split out of tuning. Rerun matched DP controls if settings change.
-3. After G3 approval, define the adaptive policy and its accounting assumptions before comparing it with fixed noise. Include the privacy cost of any private inputs used to choose noise.
-4. Test CKKS aggregation against plaintext results before integrating it with training. Keep the secret key outside the aggregator.
+1. Validate the [CUDA image](environment.md#gpu-training-on-the-owners-workstation) with synthetic inputs. Keep the [G2 reference](g2-review.md) and CPU [matched results](g3-review.md#matched-comparison) intact.
+2. Run the [plain stability check](#plain-stability-check) on the GPU. Use validation only. Recreate all controls together when settings or hardware change.
+3. Review the [adaptive-noise design](g4-design.md) and resolve the budget portion of [O-004](decisions.md#open-decisions). Commit the selected targets before any further privacy experiments.
+4. Compare fixed and adaptive settings under reviewed accounting assumptions. Record edge resource measurements and optional export feasibility before G4 review. Later, check CKKS aggregation against a plaintext reference with the secret key outside the aggregator.
 
-See the [approved plan](../References/FedShield_Approved_Project_Plan_v1_1.html) for milestones and acceptance criteria.
+## Plain stability check
 
-## Evidence for review
+The G3 control gained accuracy while mean validation loss rose from 2.3651 to 2.4940. A smaller learning rate may reduce that rise. This is an exploratory, plain-only comparison. Plain results carry no privacy guarantee. Keep results local.
 
-The [comparison plan](../configs/dp-comparison.yaml) and [run guide](first-run.md#matched-privacy-comparison) cover settings, local reports and interruption recovery. Review the short pilot and the repeated comparison separately. Both use the same GroupNorm and out-of-place activation changes across plain and DP training.
+The [plan](../configs/plain-stability.yaml) pairs 0.01 (reference), 0.003 and 0.001 at seeds 42–44. Rotate the order by seed. Use the same MobileNetV2 initialization and IID subsets per seed, two clients with 512 CIFAR-10 images each, ten FedAvg rounds, one epoch per round, batch size 64, SGD momentum 0.9 and weight decay 0.0001. Use all 5,000 validation images after each round. Skip test evaluation.
 
-For the end-of-Week-6 G3 review, capture the training configuration, clipping norm, sampling method and rate, noise multiplier, steps, accountant, delta and resulting epsilon for each client across rounds. State which records the guarantee covers. Tracking record-level DP separately for each client does not establish client-level DP for a whole update.
+Before seeing the results, define a candidate as an improvement if it has lower mean round-10 loss than the GPU reference, no increase in mean loss from round 1 to 10 and at least the reference mean round-10 accuracy. Among qualifying candidates prefer higher accuracy, then lower loss. If neither qualifies, retain the reference for comparison and report the trade-off. Show per-seed scores, mean and sample standard deviation. Three seeds support exploration only. Leave the G2 and G3 configurations unchanged.
 
-After G3, compare fixed and adaptive noise under matched privacy assumptions. For encrypted aggregation, first check numerical agreement with the plaintext weighted sum. Record validation accuracy, runtime, peak memory, encryption time and transmitted bytes where applicable. Keep the [threat model](threat-model.md) explicit when reporting results.
+After [GPU setup](environment.md#gpu-training-on-the-owners-workstation), run from a clean checkout with CIFAR-10 present in PowerShell.
+
+```powershell
+$run = New-Item -ItemType Directory -Path ("experiments/raw/stability-" + (Get-Date -Format yyyyMMdd-HHmmss)) -ErrorAction Stop
+$commit = git rev-parse HEAD
+$mounts = @('--rm', '--network', 'none', '--gpus', 'all',
+    '--mount', "type=bind,source=$PWD,target=/workspace,readonly",
+    '--mount', "type=bind,source=$($run.FullName),target=/workspace/experiments/raw",
+    '-e', "FEDSHIELD_GIT_COMMIT=$commit", 'fedshield:cuda')
+docker run @mounts python scripts/plain_stability.py --require-cuda
+```
+
+Read `stability/stability.json` under the new folder. Each row includes final paired changes against 0.01 and within-run loss drift (last minus first). If interrupted, preserve the directory and append `--resume` to the last command with the same mounts, revision and runtime. The runner validates completed trials and starts interrupted trials from scratch.
 
 ## Confidential disclosure review
 

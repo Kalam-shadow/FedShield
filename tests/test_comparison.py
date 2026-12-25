@@ -15,10 +15,52 @@ from fedshield import simulation
 from fedshield.comparison import run_comparison
 from fedshield.config import load_plan
 from fedshield.plot import comparison_svg
-from fedshield.results import compare
+from fedshield.results import compare, compare_stability
 
 
 PLAN = Path("configs/dp-comparison.yaml")
+STABILITY = Path("configs/plain-stability.yaml")
+
+
+def test_stability_changes_only_plain_learning_rate():
+    reference = load_plan(PLAN)
+    trials = load_plan(STABILITY, plain_stability=True)
+    assert len(trials) == 9
+    for seed in (42, 43, 44):
+        plain = reference[f"seed-{seed}/plain"]
+        for rate in (0.01, 0.003, 0.001):
+            trial = trials[f"seed-{seed}/lr-{rate}"]
+            assert asdict(trial) == {**asdict(plain), "learning_rate": rate}
+    with pytest.raises(ValueError, match="plan fields"):
+        load_plan(PLAN, plain_stability=True)
+    with pytest.raises(ValueError, match="plan fields"):
+        load_plan(STABILITY)
+
+
+def test_stability_report_pairs_rotated_trials(tmp_path, monkeypatch):
+    def simulate(config, commit, output, *, evaluate_test, progress):
+        assert not evaluate_test and config.privacy is None
+        output.mkdir(parents=True)
+        result = dict(asdict(config), device="cpu", git_commit=commit, run_id=output.name)
+        clients = [{"client_id": f"client-{i}", "examples": 512} for i in range(2)]
+        for number in range(1, 11):
+            result["validation"] = dict(accuracy=config.seed / 100 + config.learning_rate,
+                                        loss=2 + number * config.learning_rate, examples=5000)
+            record = dict(result, round=number, client_metrics=clients)
+            (output / f"round-{number}-metrics.json").write_text(json.dumps(record))
+        return result
+
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr("fedshield.comparison.run_simulation", simulate)
+    output = tmp_path / "study"
+    run_comparison(STABILITY, output, "example", plain_stability=True)
+    report = compare_stability(output)
+    assert report["reference"] == "lr-0.01"
+    candidate = report["summary"][1]
+    assert candidate["accuracy_change_pp"]["mean"] == pytest.approx(-0.7)
+    assert candidate["accuracy_change_pp"]["sd"] == pytest.approx(0)
+    assert candidate["loss_change"]["mean"] == pytest.approx(-0.07)
+    assert candidate["loss_drift"]["mean"] == pytest.approx(0.027)
 
 
 def test_requested_gpu_cannot_silently_fall_back_to_cpu(tmp_path, monkeypatch):

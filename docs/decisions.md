@@ -23,10 +23,12 @@ This file is the repository record of project choices. Items attributed to the u
 | D-015 | Use a deterministic IID two-client partition for the G1/G2 baseline. | Abdul Kalam approval recorded on 2026-12-20: 45,000 train examples split 22,500/22,500 with seed 42; 5,000 validation and 10,000 test held out. |
 | D-016 | Isolate the simulation refactor on an intermediate branch. | On 2026-12-23 the owner requested that master stay unchanged and delegated naming. GitHub reported public visibility. The owner authorized pushing dev and feature/simulation-core and opening a public PR into dev for this work. Owner review and merge rules still apply. No settings or gate changes. The usual master workflow remains the default for unrelated work. |
 | D-017 | Keep the standard fixed-noise pilot on the development branch workflow. | On 2026-12-24 the owner authorized publishing the standard DP pilot in a PR from feature/fixed-noise-dp into dev. Leave master and repository settings unchanged. No G3 approval or privacy target was granted. |
+| D-018 | Pass G3 with documented limitations and accept AC-03 for the academic prototype. | On 2026-12-25 Abdul Kalam (project owner) accepted the [fixed-noise implementation, accounting assumptions and matched validation evidence](g3-review.md) in `dev` at `6bff9f2`. This resolves only the accounting portion of O-004. Retain the fixed-noise controls and defer new DP experiments until targets are predeclared. |
+| D-019 | Continue GPU validation, plain baseline stability work and G4 design on a feature branch from `origin/dev`. | On 2026-12-25 the owner requested this follow-up in a PR into `dev`. Preserve the G3 evidence and leave `master` unchanged. Keep CPU Docker for tests and explicit reproduction if GPU validation fails. |
 
 ## Matched comparison scope
 
-On 2026-12-24 the owner requested continuation on the development workflow and a PR after the documentation update. The comparison branches from `origin/dev` after PR #15. It uses the two fixed noise levels from the pilot and seeds 42–44 from the plain repeat. These are experimental settings. O-004 remains open and the original G2 split remains the baseline reference.
+On 2026-12-24 the owner requested continuation on the development workflow and a PR after the documentation update. The comparison branched from `origin/dev` after PR #15. It used the two fixed noise levels from the pilot and seeds 42–44 from the plain repeat. These are experimental settings. The original G2 split remains the baseline reference.
 
 ## Repository governance constraint
 
@@ -39,7 +41,7 @@ The GitHub repository's default branch is `master`. The earlier branch-protectio
 | O-001 | Complete CIFAR-10 source/terms review. | Closed by Abdul Kalam on 2026-12-20 under the stated academic-use conditions. |
 | O-002 | Select the primary model after the pilot. | Closed: MobileNetV2 selected after the CPU pilot. |
 | O-003 | Select the split and client partition protocol. | Closed: 45k/5k/10k split; two IID clients with seed 42. |
-| O-004 | Review the DP privacy unit and accountant assumptions. | The [G3 estimates](g3-review.md) assume record-level add/remove adjacency. Approval of the assumptions and any privacy target is still pending. |
+| O-004 | **Open in part** — select the privacy budget. | Abdul Kalam resolved the [G3 accounting assumptions](g3-review.md#approved-assumptions-and-limits) on 2026-12-25 under D-018. Final ε and δ targets remain open. Record the selected targets, unit, composition horizon and schedule in a committed plan before future DP experiments. |
 | O-005 | Define LAN transport/authentication controls. | Specify TLS/authentication and firewall configuration before laptop-to-laptop testing. |
 
 ## Review process

@@ -2,7 +2,7 @@
 
 FedShield asks how much accuracy, time and bandwidth it costs to protect model updates during collaborative training. This 16-week research prototype currently runs **two simulated clients on one computer**. Both use the same Python process and access different portions of CIFAR-10.
 
-**Project status** — [G1](docs/g1-review.md) and [G2](docs/g2-review.md) passed with recorded exceptions. A [three-seed comparison](docs/g3-review.md#matched-comparison) of plain Flower FedAvg and fixed-noise Opacus training is ready for G3 review. The CKKS check adds encrypted numbers separately. Adaptive noise, encrypted model aggregation and the two-laptop demo are planned.
+**Project status** — [G1](docs/g1-review.md) and [G2](docs/g2-review.md) passed with recorded exceptions. On 2026-12-25 the project owner approved [G3 and AC-03 with limitations](docs/g3-review.md) for this academic prototype. Work now covers [GPU validation](docs/environment.md#gpu-training-on-the-owners-workstation), [plain baseline stability and G4 adaptive-noise design](docs/next-stage-plan.md). CKKS addition remains separate from plaintext training. Encrypted aggregation and the two-laptop demo are planned.
 
 ## Start here
 
@@ -68,11 +68,11 @@ The [G3 follow-up](docs/g3-review.md#matched-comparison) used 512 training image
 | Noise 1.0 | 9.79% | 2.3386 | 8.8950 |
 | Noise 1.5 | 9.70% | 2.3418 | 4.4675 |
 
-Both DP settings stayed near chance accuracy. The privacy estimates apply to one training record within one client for a single run under the stated assumptions. Updates remain plaintext and Opacus secure mode was off.
+Both DP settings stayed near chance accuracy. Current accuracy is insufficient for practical use. Each estimate covers one training record within one participant over one trial. There is no client-level, end-to-end or combined cross-experiment guarantee. Updates remain plaintext and Opacus secure mode was off. The owner accepted the G3 accounting assumptions. [Privacy targets](docs/decisions.md#open-decisions) remain open and must be predeclared before new DP experiments.
 
 ## Working agreements
 
-Use a feature branch and pull request for changes. This comparison targets `dev` under the owner’s branch exception. Start with [AGENTS.md](AGENTS.md), [project memory](memory.md) and the [branch workflow](docs/governance.md).
+Use a feature branch and pull request for changes. The G3 follow-up and G4 design target `dev` under the owner’s branch exception. Start with [AGENTS.md](AGENTS.md), [project memory](memory.md) and the [branch workflow](docs/governance.md).
 
 Keep the prototype off the public internet. Use a trusted LAN for the future two-laptop demo. Keep datasets, checkpoints, logs, raw examples, plaintext updates and secret keys out of Git. See [decisions](docs/decisions.md) and [environment](docs/environment.md).
 
