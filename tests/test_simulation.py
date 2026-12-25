@@ -87,8 +87,10 @@ def test_replace_both_providers_without_cifar_or_gallery(tmp_path):
         config, "test", tmp_path, evaluate_test=False,
         dataset_provider=DatasetProvider("points", load), model_provider=ModelProvider("linear", create),
     )
-    assert summary["dataset"] == "points" and summary["model"] == "linear"
-    assert summary["validation"]["examples"] == 2 and "test" not in summary
+    assert summary["dataset"] == "points"
+    assert summary["model"] == "linear"
+    assert summary["validation"]["examples"] == 2
+    assert "test" not in summary
     assert len(set(models)) == 4
     np.testing.assert_array_equal(np.sort(np.concatenate(parts)), np.arange(12))
     assert (tmp_path / "model-fedavg-final.pt").is_file()

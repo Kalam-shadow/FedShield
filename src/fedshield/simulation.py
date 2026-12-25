@@ -54,6 +54,23 @@ def _print_progress(metrics: dict) -> None:
                   f"epsilon {report['epsilon']:.4f} at delta {report['delta']}", flush=True)
 
 
+def _output_paths(output: Path, model_provider: ModelProvider) -> tuple[Path, Path]:
+    manifest = output / "partition_manifest.json"
+    if manifest.exists() or any(output.glob("*-fedavg-final.pt")) or any(output.glob("round-*-metrics.json")):
+        raise FileExistsError("Use a fresh --output-dir to preserve previous experiments")
+    filename = "mobilenetv2-fedavg-final.pt" if model_provider is MOBILENET else "model-fedavg-final.pt"
+    return manifest, output / filename
+
+
+def _evaluation_sets(data: DataSplits, evaluate_test: bool) -> dict:
+    splits = {"validation": data.validation}
+    if evaluate_test:
+        if data.test is None:
+            raise ValueError("provider did not supply the requested test split")
+        splits["test"] = data.test
+    return splits
+
+
 def run_simulation(
     config: ExperimentConfig,
     commit: str,
@@ -66,11 +83,7 @@ def run_simulation(
     model_provider: ModelProvider = MOBILENET,
 ) -> dict:
     config.require_providers(dataset_provider.name, model_provider.name)
-    manifest_path = output / "partition_manifest.json"
-    checkpoint = output / ("mobilenetv2-fedavg-final.pt" if model_provider is MOBILENET
-                           else "model-fedavg-final.pt")
-    if manifest_path.exists() or any(output.glob("*-fedavg-final.pt")) or any(output.glob("round-*-metrics.json")):
-        raise FileExistsError("Use a fresh --output-dir to preserve previous experiments")
+    manifest_path, checkpoint = _output_paths(output, model_provider)
     if show_predictions and dataset_provider is not CIFAR10:
         raise ValueError("the prediction gallery requires the built-in CIFAR-10 provider")
 
@@ -79,12 +92,8 @@ def run_simulation(
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     data = dataset_provider.load(evaluate_test)
     config.require_capacity(data.training_size)
+    evaluation_sets = _evaluation_sets(data, evaluate_test)
     validation_dataset = data.validation
-    evaluation_sets = {"validation": validation_dataset}
-    if evaluate_test:
-        if data.test is None:
-            raise ValueError("provider did not supply the requested test split")
-        evaluation_sets["test"] = data.test
     global_model = model_provider.create().to(device)
     runtime, manifest = build_runtime(config, data, device, model_provider)
     if len({id(global_model), *(id(c.model) for c in runtime.clients)}) != config.client_count + 1:
