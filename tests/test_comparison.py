@@ -39,7 +39,8 @@ def test_stability_changes_only_plain_learning_rate():
 
 def test_stability_report_pairs_rotated_trials(tmp_path, monkeypatch):
     def simulate(config, commit, output, *, evaluate_test, progress):
-        assert not evaluate_test and config.privacy is None
+        assert not evaluate_test
+        assert config.privacy is None
         output.mkdir(parents=True)
         result = dict(asdict(config), device="cpu", git_commit=commit, run_id=output.name)
         clients = [{"client_id": f"client-{i}", "examples": 512} for i in range(2)]

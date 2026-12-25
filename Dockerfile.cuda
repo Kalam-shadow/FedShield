@@ -6,8 +6,11 @@ COPY requirements-cuda.lock ./
 # Fetch large wheels concurrently. Verify both the downloads and offline install.
 RUN --mount=type=cache,target=/wheels \
     grep -v '^#' requirements-cuda.lock | tr -d '\r' | \
-    xargs -d '\n' -P 4 -n 1 sh -ec 'printf "%s\n" "$1" | python -m pip download --no-cache-dir --no-deps --only-binary :all: --require-hashes -d /wheels -r /dev/stdin' sh \
-    && python -m pip install --no-index --find-links=/wheels --force-reinstall --no-deps --require-hashes -r requirements-cuda.lock \
+    xargs -d '\n' -P 4 -n 1 sh -ec 'printf "%s\n" "$1" | \
+        python -m pip download --no-cache-dir --no-deps --only-binary :all: \
+        --require-hashes -d /wheels -r /dev/stdin' sh \
+    && python -m pip install --no-index --find-links=/wheels --only-binary :all: \
+        --force-reinstall --no-deps --require-hashes -r requirements-cuda.lock \
     && python -m pip check
 
 ENV CUBLAS_WORKSPACE_CONFIG=:4096:8
