@@ -1,5 +1,6 @@
 """Fixed-noise record-level DP-SGD in the local research simulator."""
 
+from dataclasses import dataclass
 import math
 import time
 
@@ -34,11 +35,27 @@ def _private_step(model, optimizer, inputs, targets):
     optimizer.step()
 
 
+@dataclass(frozen=True)
+class FixedSchedule:
+    """Bind the actual Opacus draws to the horizon used in fixed-plan preflight."""
+
+    sample_rate: float
+    round_steps: int
+    rounds: int
+
+    def check(self, sample_rate, completed, scheduled):
+        if sample_rate != self.sample_rate or scheduled != self.round_steps:
+            raise RuntimeError("sampling or step count differs from the fixed schedule")
+        if completed % self.round_steps or completed + scheduled > self.round_steps * self.rounds:
+            raise RuntimeError("partial or exhausted fixed schedule")
+
+
 class FixedNoiseTrainer:
     """One instance per client. Retain the accountant across FedAvg rounds."""
 
-    def __init__(self, config: FixedNoise):
+    def __init__(self, config: FixedNoise, schedule: FixedSchedule | None = None):
         self.config = config
+        self.schedule = schedule
         self.engine = PrivacyEngine(accountant="rdp", secure_mode=False)
         self.subset = None
         self.steps = 0
@@ -66,10 +83,18 @@ class FixedNoiseTrainer:
         )
         before = self.steps
         try:
+            self._check_history(private_loader.sample_rate)
+            scheduled = epochs * len(private_loader)
+            if self.schedule:
+                self.schedule.check(private_loader.sample_rate, before, scheduled)
             for _ in range(epochs):
                 for inputs, targets in private_loader:
+                    if self.steps - before >= scheduled:
+                        raise RuntimeError("unexpected extra draw")
                     _private_step(private_model, optimizer, inputs.to(device), targets.to(device))
                     self.steps += 1
+            if self.steps - before != scheduled:
+                raise RuntimeError("incomplete private round")
         finally:
             optimizer.zero_grad(set_to_none=True)
             private_model.to_standard_module()
@@ -80,10 +105,13 @@ class FixedNoiseTrainer:
             "duration_seconds": time.perf_counter() - started,
         }
 
-    def report(self, sample_rate: float, round_steps: int) -> dict[str, object]:
-        history = self.engine.accountant.history
-        if history != [(self.config.noise_multiplier, sample_rate, self.steps)]:
+    def _check_history(self, sample_rate: float) -> None:
+        expected = [(self.config.noise_multiplier, sample_rate, self.steps)] if self.steps else []
+        if self.engine.accountant.history != expected:
             raise RuntimeError("accountant history disagrees with fixed-noise training")
+
+    def report(self, sample_rate: float, round_steps: int) -> dict[str, object]:
+        self._check_history(sample_rate)
         epsilon = self.engine.get_epsilon(delta=self.config.delta)
         if not math.isfinite(epsilon):
             raise FloatingPointError("non-finite accountant output")

@@ -14,10 +14,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resume", action="store_true", help="Reuse verified complete trials")
     parser.add_argument("--require-cuda", action="store_true", required=True)
-    parser.add_argument("--horizon", action="store_true", help="Run the 30-round follow-up")
+    studies = parser.add_mutually_exclusive_group()
+    studies.add_argument("--horizon", dest="study", action="store_const", const="horizon")
+    studies.add_argument("--size", dest="study", action="store_const", const="size")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    study = "horizon" if args.horizon else "stability"
+    study = args.study or "stability"
     output = root / "experiments/raw" / study
     run_comparison(
         root / "configs" / f"plain-{study}.yaml", output, git_commit(),

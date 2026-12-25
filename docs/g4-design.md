@@ -101,6 +101,58 @@ The adaptive setting can only add noise relative to the fixed floor. Matching th
 
 ## Validation and gate evidence
 
+### Review findings · 2026-12-25
+
+- Keep ε = 2, 4, 8 at δ = 10⁻⁵ as separate comparison ceilings. The
+  [plain diagnostics](learning-controls.md) cannot establish a DP schedule.
+  Changing cohort size changes the Poisson rate and local step count. Sequential
+  fresh chunks also change the sampling design. Do not reuse the 80-step table.
+- **Probe blocked.** The current provider has training, validation and test data.
+  None is an approved public probe. Public availability of CIFAR-10 does not
+  establish independence from the protected split. The demo gallery uses
+  validation images. Exclude it. Require owner approval of source, licence,
+  acquisition date, sample manifest and digest, transforms, exact and near
+  duplicate checks against all splits, and evaluation mode. Freeze before any
+  comparison. Use generated inputs only to test plumbing. They cannot establish
+  confidence calibration on real images.
+- **Fixed path.** The capped runner preflights the full horizon. The simulator now
+  checks actual loader rate, steps and accumulated accountant history before
+  another round and blocks overruns or incomplete draws. A missing accountant
+  paired with intact step counts fails closed. This in-memory check cannot
+  detect a reset of both. The uncapped pilot has no target enforcement.
+  Historical resumes rerun partial trials. That behavior preserves artifacts
+  but cannot erase previous releases. No combined budget is enforced.
+- **Adaptive path remains disabled.** Prefer the full-horizon floor proof for
+  a first review. A realized-path minimum over orders is insufficient for
+  adaptive stopping. [Feldman and Zrnic, Theorem 3.1](https://arxiv.org/pdf/2008.11193#page=7)
+  require a cumulative bound across possible histories at the chosen order.
+  A future filter must enforce the bound *before* access, count empty draws,
+  reserve future work and use durable per-participant state with unique trial
+  and step identifiers. Fail on missing or rolled-back state. Treat an uncertain
+  release as spent. Never refund failed uploads or silently restart a trial.
+  Review all overlapping records and releases separately before any joint claim.
+- **Comparison design.** A floor-only policy always adds at least fixed noise.
+  Include a constant higher-noise arm and a public schedule independent of
+  confidence to distinguish timing from magnitude. Predeclare a direction and
+  falsification criterion. No automatic inference that high confidence means
+  correct learning. Validate the fixed DP control first. No gate change.
+
+### Candidate fixed calibration for review
+
+Data-free Opacus 1.6.0 RDP replay on CPU for two fixed cohorts of 2,048 each,
+batch 64, one epoch for ten rounds, Poisson q = 1/32, 320 steps per participant,
+flat clipping 1 and δ = 0.00001. Binary search integer thousandths 1–6,000
+with [expected_epsilon](../src/fedshield/results.py). No training authorization
+or guarantee follows from these estimates. Retain the historical table above.
+
+| ε ceiling | Candidate multiplier | Estimated ε | ε one grid step lower |
+| ---: | ---: | ---: | ---: |
+| 2 | 1.485 | 1.999093 | 2.001159 |
+| 4 | 1.011 | 3.993967 | 4.002323 |
+| 8 | 0.751 | 7.982095 | 8.008498 |
+
+### Remaining evidence
+
 - Unit-test first round, both endpoints, midpoint, invalid capacities, missing and nonfinite signals, stale data, reproducibility and the disabled flag. Test changing schedules over rounds, separate participant histories, over-budget rejection before training, and rejection of altered logs.
 - Predeclare the fixed multiplier and adaptive bounds under the same reviewed ceiling. Match seeds, partitions, initialization, hardware, optimizer, clipping, sampling, steps and evaluation split. Use fresh independent DP draws. Include a plain control and rerun all controls if settings change. Keep the test split sealed during selection.
 - Report per-seed validation accuracy and loss, paired differences, per-round multipliers, steps, accounting, runtime and peak memory. Distinguish equal ceilings from equal realized expenditure. Record edge measurements and the optional export feasibility decision before the Week 8 review.

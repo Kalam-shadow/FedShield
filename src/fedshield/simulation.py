@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 from functools import partial
+import math
 from pathlib import Path
 from uuid import uuid4
 
@@ -15,7 +16,7 @@ from .federation import NumPyFederatedClient, SimulationRuntime
 from .flower import FlowerFedAvg
 from .model import model_parameters, save_checkpoint, set_model_parameters
 from .predictions import predict, prediction_gallery
-from .privacy import FixedNoiseTrainer
+from .privacy import FixedNoiseTrainer, FixedSchedule
 from .providers import CIFAR10, MOBILENET, DataSplits, DatasetProvider, ModelProvider
 from .training import evaluate, train_local, write_metrics
 
@@ -29,6 +30,8 @@ def build_runtime(config: ExperimentConfig, data: DataSplits, device: torch.devi
         dataset = data.make_subset(partition)
         if len(dataset) != len(partition):
             raise ValueError("provider returned the wrong client sample count")
+        batches = math.ceil(len(partition) / config.batch_size)
+        schedule = FixedSchedule(1 / batches, batches * config.epochs, config.rounds)
         clients.append(NumPyFederatedClient(
             client_id=f"client-{number}",
             model=model_provider.create().to(device),
@@ -39,7 +42,7 @@ def build_runtime(config: ExperimentConfig, data: DataSplits, device: torch.devi
             epochs=config.epochs,
             batch_size=config.batch_size,
             learning_rate=config.learning_rate,
-            trainer=FixedNoiseTrainer(config.privacy) if config.privacy else train_local,
+            trainer=FixedNoiseTrainer(config.privacy, schedule) if config.privacy else train_local,
         ))
     return SimulationRuntime(clients), count_manifest(partitions)
 

@@ -55,6 +55,8 @@ label.fieldlabel{display:block;font-size:.83rem;color:var(--muted);margin-bottom
 <li>Per-participant record-level RDP estimates over 80 steps were ε = 8.8950 and 4.4675 at δ = 0.00001. These estimates cover one trial.</li>
 <li>Accuracy is insufficient for practical use. Updates remain plaintext and secure RNG was off. No client-level, end-to-end or combined guarantee.</li>
 </ul></div><div class="card"><h3>Week 7 · G4 design</h3><ul>
+<li><strong>Academic acceptance · 3/9 (33%)</strong> from the <a href="../docs/acceptance-criteria.md">nine criteria</a>. AC-01 through AC-03 accepted with recorded limitations. Browser checklist progress is separate. G4 and AC-04 remain open.</li>
+<li><a href="../docs/learning-controls.md">Plain controls</a> compared centralized, single-client and federated learning. At 2,048 fixed examples per client and 0.003, mean validation accuracy reached 25.65% across seeds 42–44. No new private training.</li>
 <li>The <a href="../docs/g4-design.md#gpu-validation-results">fixed GPU comparison</a> ran three seeds at provisional ε ceilings 2, 4 and 8. Validation accuracy stayed near chance with DP.</li>
 <li>The <a href="../docs/next-stage-plan.md#duration-results">duration check</a> found higher accuracy but worse validation loss at 30 rounds. Retain ten rounds at 0.003 for the controls.</li>
 <li>Review the <a href="../docs/g4-design.md">proposed policy</a>, public probe and accounting. Final targets remain open under <a href="../docs/decisions.md#open-decisions">O-004</a>.</li>

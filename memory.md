@@ -2,6 +2,8 @@
 
 ## Current handoff
 
+- 2026-12-25 — [PR #20](https://github.com/Kalam-shadow/FedShield/pull/20) merged into dev at `a5974a4`. [Plain GPU controls](docs/learning-controls.md) on feature/learning-controls used 30 validation-only trials. Larger fixed cohorts at 0.003 improved both metrics in all six seed pairs. Replication accuracy rose from 16.68% to 25.81%. Review this baseline and [candidate calibration](docs/g4-design.md#candidate-fixed-calibration-for-review) before new fixed DP work. No approved probe or combined budget. G4 remains open, academic acceptance 3/9. CPU Docker passed 108 tests, nine subtests, CKKS and the historical replay check. Pending owner merge into dev.
+
 - 2026-12-25 — [PR #18](https://github.com/Kalam-shadow/FedShield/pull/18) merged at `d64af7f` on `dev`. The owner chose [provisional G4 targets and an architecture direction](docs/decisions.md) (D-020 and D-021). RTX 3050 only. Keep disclosure work outside Git.
 - [Duration check](docs/next-stage-plan.md#duration-results) at `5f1fcd1` retained ten rounds at 0.003. [Fixed GPU controls](docs/g4-design.md#gpu-validation-results) at `63f006a` completed 12 trials. The three DP settings stayed near chance. Python 3.11 CPU Docker passed 97 tests, nine subtests and CKKS addition. G4 remains open. Investigate sample diversity and review the probe, bounds and accounting before adaptive implementation.
 
