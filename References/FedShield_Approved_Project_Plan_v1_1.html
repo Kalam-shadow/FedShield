@@ -55,9 +55,9 @@ label.fieldlabel{display:block;font-size:.83rem;color:var(--muted);margin-bottom
 <li>Per-participant record-level RDP estimates over 80 steps were ε = 8.8950 and 4.4675 at δ = 0.00001. These estimates cover one trial.</li>
 <li>Accuracy is insufficient for practical use. Updates remain plaintext and secure RNG was off. No client-level, end-to-end or combined guarantee.</li>
 </ul></div><div class="card"><h3>Week 7 · G4 design</h3><ul>
-<li>Check GPU training separately. It was unverified at G3 approval.</li>
-<li>Compare plain learning rates using validation loss and accuracy.</li>
-<li>Define a bounded adaptive policy and review its accounting. <a href="../docs/decisions.md#open-decisions">O-004</a> still requires budget selection and predeclared targets before new DP experiments.</li>
+<li>GPU training was unverified at G3 approval. A synthetic Opacus step and nine plain GPU trials have since passed. Full GPU DP trials remain unverified.</li>
+<li>The <a href="../docs/next-stage-plan.md#gpu-validation-results">plain comparison</a> favors 0.003 by mean accuracy, driven by one seed.</li>
+<li>Review the <a href="../docs/g4-design.md">proposed policy</a> and its accounting. <a href="../docs/decisions.md#open-decisions">O-004</a> still requires budget selection and predeclared targets before new DP experiments.</li>
 </ul></div></div></div>
 <div class="panel"><h2>Current week checklist</h2><p class="muted">Weeks 1–6 reflect the G1–G3 decisions including recorded exceptions and limitations. The privacy budget remains open. Adjust individual boxes in Detailed Activities. Changes apply in this browser.</p><div id="kickoffTasks"></div><div class="toolbar"><button class="btn primary" onclick="switchTab('activities')">Open Detailed Activities →</button></div></div>
 </section>
