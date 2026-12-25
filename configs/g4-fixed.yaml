@@ -1,0 +1,15 @@
+# Record-level caps 2, 4, 8 in that order. See docs/g4-design.md.
+seeds: [42, 43, 44]
+noise_multipliers: [2.679, 1.614, 1.060]
+max_grad_norm: 1.0
+delta: 0.00001
+experiment:
+  client_count: 2
+  rounds: 10
+  dataset: CIFAR-10
+  model: MobileNetV2
+  partition: iid
+  samples_per_client: 512
+  epochs: 1
+  batch_size: 64
+  learning_rate: 0.003

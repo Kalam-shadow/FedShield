@@ -1,6 +1,27 @@
 # G4 adaptive-noise proposal
 
-**Design only, 2026-12-25.** G4 and AC-04 remain open. The [G3 decision](g3-review.md) covers completed fixed-noise trials. This proposal is a heuristic for a controlled experiment. It has no approved privacy budget or measured advantage.
+**Adaptive design under review, 2026-12-25.** G4 and AC-04 remain open. [D-020](decisions.md) selects provisional research targets. No adaptive advantage or final privacy guarantee is established.
+
+## Fixed GPU controls
+
+Predeclare one plain control and three fixed settings for each seed 42–44 on the RTX 3050. Use [this plan](../configs/g4-fixed.yaml) with the [ten-round choice](next-stage-plan.md#duration-results). Each trial starts fresh. Two clients each reuse 512 IID images, batch size 64, one epoch per round, learning rate 0.003, SGD momentum 0.9 and weight decay 0.0001. Compare final accuracy and loss on 5,000 validation images, paired changes versus plain and runtime. Skip test evaluation. Use new independent sampling and noise draws for each DP trial.
+
+Apply the [G3 assumptions and limitations](g3-review.md#accounting-boundary) to these fixed runs. Each ceiling concerns adding or removing one record within one participant in one trial. Use fixed public counts and weights, flat L2 clipping at 1, Poisson rate 1/8 and 80 steps per participant including empty draws. Use separate Opacus 1.6.0 RDP accountants and δ = 0.00001. No joint release budget, client-level guarantee or end-to-end protection. Updates remain plaintext and secure RNG is off.
+
+| ε ceiling | Fixed multiplier | Estimated ε | ε one grid step lower |
+| ---: | ---: | ---: | ---: |
+| 2 | 2.679 | 1.999538 | 2.000488 |
+| 4 | 1.614 | 3.997018 | 4.000792 |
+| 8 | 1.060 | 7.993355 | 8.006901 |
+
+Data-free calibration used binary search over integer thousandths from 1.000 to 6.000. Replay each candidate with a fresh accountant. The [tests](../tests/test_comparison.py) check the chosen multiplier and its immediate predecessor. The runner checks all ceilings before creating any output. Use the [GPU mounts](next-stage-plan.md#reproduce-the-plain-comparison) with a fresh folder and run the following in PowerShell.
+
+```powershell
+docker run @mounts python scripts/dp_comparison.py --g4-fixed --require-cuda
+docker run @mounts python scripts/dp_report.py
+```
+
+Preserve incomplete attempts. Append `--resume` to the first command with the same revision, mounts and runtime. Rerun all arms together for a future adaptive comparison.
 
 ## Question
 

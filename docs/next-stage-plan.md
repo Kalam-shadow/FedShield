@@ -56,6 +56,17 @@ At both 0.003 and 0.001, all three seeds gained validation accuracy between roun
 
 Compare rounds 10 and 30 within each seed and rate. Check the first ten rounds against the earlier runs. Report paired changes and sample deviations. Prefer a longer plain control only if mean validation loss falls and accuracy rises for all three seeds at that rate. Rank qualifying rates by mean final accuracy, then lower loss. This is exploratory. More rounds also mean more private steps at a fixed sampling rate, so recalibrate before considering the longer schedule for DP.
 
+### Duration results
+
+All six RTX 3050 trials ran at `5f1fcd1`. All 60 validation records for rounds 1–10 matched the corresponding stability trials exactly. The table compares round 30 with round 10. Changes are paired means ± sample standard deviation across seeds 42–44.
+
+| Rate | Round 30 accuracy | Change (pp) | Round 30 loss | Loss change | Accuracy gains by seed (pp) |
+| --- | --- | --- | --- | --- | --- |
+| 0.003 | 20.51% ± 2.43% | +4.31 ± 2.12 | 2.4915 ± 0.0508 | +0.2556 ± 0.0086 | +2.60, +6.68, +3.66 |
+| 0.001 | 18.81% ± 1.39% | +4.02 ± 0.87 | 2.3432 ± 0.0685 | +0.0837 ± 0.0627 | +3.86, +3.24, +4.96 |
+
+Accuracy rose in every pair, but so did validation loss. Mean local training loss fell from 2.0690 to 1.3654 at 0.003 and from 2.1631 to 1.5399 at 0.001. This divergence is consistent with overfitting. Local training and global validation use different models and modes. Neither longer run qualified. Keep ten rounds at 0.003 for the [fixed GPU controls](g4-design.md#fixed-gpu-controls). Next, investigate greater sample diversity at a fixed number of optimizer steps. Changing the client size also changes the sampling rate.
+
 ## Confidential disclosure review
 
 Proposed alongside Week 5 work on 2026-12-21. No novelty finding, scope expansion or gate approval has been recorded. Keep the disclosure, drawings, contributor history and detailed comparisons in a confidential workspace outside Git.

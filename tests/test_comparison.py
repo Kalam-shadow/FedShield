@@ -1,4 +1,4 @@
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 import math
 from pathlib import Path
@@ -12,14 +12,50 @@ import torch
 import yaml
 
 from fedshield import simulation
-from fedshield.comparison import run_comparison
+from fedshield.comparison import G4_CAPS, run_comparison, verify_fixed_budgets
 from fedshield.config import load_plan
 from fedshield.plot import comparison_svg
-from fedshield.results import compare, compare_stability
+from fedshield.results import compare, compare_stability, expected_epsilon
 
 
 PLAN = Path("configs/dp-comparison.yaml")
 STABILITY = Path("configs/plain-stability.yaml")
+FIXED = Path("configs/g4-fixed.yaml")
+
+
+def test_horizon_repeats_lower_rates_for_thirty_rounds():
+    original = load_plan(STABILITY, plain_stability=True)
+    followup = load_plan(Path("configs/plain-horizon.yaml"), plain_stability=True)
+    assert followup == {k: replace(v, rounds=30) for k, v in original.items() if v.learning_rate < 0.01}
+
+
+def test_g4_fixed_caps_and_adjacent_grid_points():
+    trials = load_plan(FIXED)
+    assert len(trials) == 12
+    assert set(G4_CAPS.values()) == {2, 4, 8}
+    verify_fixed_budgets(trials, G4_CAPS)
+    for config in trials.values():
+        if config.privacy:
+            sigma = config.privacy.noise_multiplier
+            below = replace(config.privacy, noise_multiplier=round(sigma - 0.001, 3))
+            assert expected_epsilon(below, 0.125, 80) > G4_CAPS[sigma]
+
+
+@pytest.mark.parametrize("change", ["rounds", "delta", "multiplier"])
+def test_rejects_unverified_g4_plan_before_output(tmp_path, change):
+    data = yaml.safe_load(FIXED.read_text())
+    if change == "rounds":
+        data["experiment"]["rounds"] += 1
+    elif change == "delta":
+        data["delta"] *= 2
+    else:
+        data["noise_multipliers"].pop()
+    plan = tmp_path / "plan.yaml"
+    plan.write_text(yaml.safe_dump(data))
+    output = tmp_path / "output"
+    with pytest.raises(ValueError, match="epsilon cap|delta|budget"):
+        run_comparison(plan, output, "test", caps=G4_CAPS)
+    assert not output.exists()
 
 
 def test_stability_changes_only_plain_learning_rate():
