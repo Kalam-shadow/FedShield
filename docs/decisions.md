@@ -43,7 +43,7 @@ The GitHub repository's default branch is `master`. The earlier branch-protectio
 | O-001 | Complete CIFAR-10 source/terms review. | Closed by Abdul Kalam on 2026-12-20 under the stated academic-use conditions. |
 | O-002 | Select the primary model after the pilot. | Closed: MobileNetV2 selected after the CPU pilot. |
 | O-003 | Select the split and client partition protocol. | Closed: 45k/5k/10k split; two IID clients with seed 42. |
-| O-004 | **Open in part** — select the privacy budget. | Abdul Kalam resolved the [G3 accounting assumptions](g3-review.md#approved-assumptions-and-limits) on 2026-12-25 under D-018. Final ε and δ targets remain open. Record the selected targets, unit, composition horizon and schedule in a committed plan before future DP experiments. |
+| O-004 | **Open in part** — select the final privacy budget. | D-018 resolved the [G3 assumptions](g3-review.md#approved-assumptions-and-limits). D-020 sets provisional ceilings for [fixed GPU controls](g4-design.md#fixed-gpu-controls). Final targets, adaptive accounting and any combined release budget remain open. Predeclare each new schedule before training. |
 | O-005 | Define LAN transport/authentication controls. | Specify TLS/authentication and firewall configuration before laptop-to-laptop testing. |
 
 ## Review process
