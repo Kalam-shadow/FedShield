@@ -9,6 +9,16 @@ The [CLI](../scripts/baseline_run.py) reads an [experiment configuration](../con
 3. The coordinator requires one compatible response per participant. Missing, repeated, unexpected or stale responses stop the round before aggregation. There is no retry or partial participation policy.
 4. The [Flower adapter](../src/fedshield/flower.py) runs example-weighted FedAvg. The simulation applies the result, evaluates it and records the settings and metrics. Final gallery predictions use participant methods on the shared validation images.
 
+## Local dataset and model providers
+
+The [providers](../src/fedshield/providers.py) are trusted Python factories. Call `run_simulation` with `dataset_provider=` and `model_provider=` to substitute either one. Names must match the experiment configuration. The CLI and matched studies use the built-in CIFAR-10 and MobileNetV2 pair. Configuration cannot import code.
+
+- A dataset loader receives the test-evaluation flag and returns the training population size, a factory for a local dataset given partition indices, validation data and an optional test split. The simulator owns seeded IID partitioning and checks the population, the privacy delta limit and each client count. The provider owns split isolation and must return only the requested examples. The built-in loader still reads the CIFAR-10 files, including the test batch. Validation-only runs omit test evaluation.
+- A model factory creates a fresh PyTorch classifier for the global model and each participant. It must accept the dataset's inputs and produce class logits with compatible floating-point state across instances. DP requires an Opacus-compatible model. The original checkpoint name stays in use for MobileNetV2. Custom model providers save to `model-fedavg-final.pt`.
+- The [synthetic example](../tests/test_simulation.py) replaces both factories for a two-feature classifier. The gallery is specific to CIFAR-10. The matched report still assumes the original split and model. Substituting a provider requires separate evidence before making comparisons.
+
+The next step is a distributed runtime with separate processes on one host. The balanced roadmap adds Docker deployment, REST and CSV adapters, an MQTT gateway and a Minikube scaling demonstration after review. Multi-host and physical IoT testing remain unverified.
+
 ## Matched runs
 
 The [comparison runner](../src/fedshield/comparison.py) expands a [plan](../configs/dp-comparison.yaml) into one plain run and two fixed-noise runs per seed. Each starts from new model and accountant state. The simulator evaluates only validation images in this mode. The dashboard and original pilot retain their evaluation paths.

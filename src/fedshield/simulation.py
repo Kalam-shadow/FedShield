@@ -1,4 +1,4 @@
-"""Assemble and run the local CIFAR-10 experiment."""
+"""Assemble and run a local classification experiment."""
 
 from dataclasses import asdict
 from functools import partial
@@ -10,24 +10,29 @@ import torch
 
 from .config import ExperimentConfig
 from .core import RoundRequest, run_round
-from .data import count_manifest, load_cifar10, partition_indices
+from .data import count_manifest, partition_indices
 from .federation import NumPyFederatedClient, SimulationRuntime
 from .flower import FlowerFedAvg
-from .model import create_mobilenetv2, model_parameters, save_checkpoint, set_model_parameters
+from .model import model_parameters, save_checkpoint, set_model_parameters
 from .predictions import predict, prediction_gallery
 from .privacy import FixedNoiseTrainer
-from .training import CifarDataset, evaluate, train_local, write_metrics
+from .providers import CIFAR10, MOBILENET, DataSplits, DatasetProvider, ModelProvider
+from .training import evaluate, train_local, write_metrics
 
 
-def build_runtime(config: ExperimentConfig, train: tuple[np.ndarray, np.ndarray], device: torch.device):
-    images, labels = train
-    partitions = partition_indices(np.arange(len(images)), config.client_count, config.seed)
+def build_runtime(config: ExperimentConfig, data: DataSplits, device: torch.device,
+                  model_provider: ModelProvider):
+    partitions = partition_indices(np.arange(data.training_size), config.client_count, config.seed)
     partitions = [part[:config.samples_per_client] for part in partitions]
-    clients = [
-        NumPyFederatedClient(
+    clients = []
+    for number, partition in enumerate(partitions):
+        dataset = data.make_subset(partition)
+        if len(dataset) != len(partition):
+            raise ValueError("provider returned the wrong client sample count")
+        clients.append(NumPyFederatedClient(
             client_id=f"client-{number}",
-            model=create_mobilenetv2().to(device),
-            dataset=CifarDataset(images[partition], labels[partition]),
+            model=model_provider.create().to(device),
+            dataset=dataset,
             indices=np.arange(len(partition)),
             device=device,
             seed=config.seed + number,
@@ -35,9 +40,7 @@ def build_runtime(config: ExperimentConfig, train: tuple[np.ndarray, np.ndarray]
             batch_size=config.batch_size,
             learning_rate=config.learning_rate,
             trainer=FixedNoiseTrainer(config.privacy) if config.privacy else train_local,
-        )
-        for number, partition in enumerate(partitions)
-    ]
+        ))
     return SimulationRuntime(clients), count_manifest(partitions)
 
 
@@ -51,6 +54,23 @@ def _print_progress(metrics: dict) -> None:
                   f"epsilon {report['epsilon']:.4f} at delta {report['delta']}", flush=True)
 
 
+def _output_paths(output: Path, model_provider: ModelProvider) -> tuple[Path, Path]:
+    manifest = output / "partition_manifest.json"
+    if manifest.exists() or any(output.glob("*-fedavg-final.pt")) or any(output.glob("round-*-metrics.json")):
+        raise FileExistsError("Use a fresh --output-dir to preserve previous experiments")
+    filename = "mobilenetv2-fedavg-final.pt" if model_provider is MOBILENET else "model-fedavg-final.pt"
+    return manifest, output / filename
+
+
+def _evaluation_sets(data: DataSplits, evaluate_test: bool) -> dict:
+    splits = {"validation": data.validation}
+    if evaluate_test:
+        if data.test is None:
+            raise ValueError("provider did not supply the requested test split")
+        splits["test"] = data.test
+    return splits
+
+
 def run_simulation(
     config: ExperimentConfig,
     commit: str,
@@ -59,24 +79,26 @@ def run_simulation(
     show_predictions: bool = False,
     progress: bool = False,
     evaluate_test: bool = True,
+    dataset_provider: DatasetProvider = CIFAR10,
+    model_provider: ModelProvider = MOBILENET,
 ) -> dict:
-    config.require_simulation()
-    manifest_path = output / "partition_manifest.json"
-    checkpoint = output / "mobilenetv2-fedavg-final.pt"
-    if manifest_path.exists() or checkpoint.exists() or any(output.glob("round-*-metrics.json")):
-        raise FileExistsError("Use a fresh --output-dir to preserve previous experiments")
+    config.require_providers(dataset_provider.name, model_provider.name)
+    manifest_path, checkpoint = _output_paths(output, model_provider)
+    if show_predictions and dataset_provider is not CIFAR10:
+        raise ValueError("the prediction gallery requires the built-in CIFAR-10 provider")
 
     torch.manual_seed(config.seed)
     torch.use_deterministic_algorithms(True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    train, validation, test = load_cifar10(Path("data/cifar-10-batches-py"))
-    validation_dataset = CifarDataset(*validation)
-    evaluation_sets = {"validation": validation_dataset}
-    if evaluate_test:
-        evaluation_sets["test"] = CifarDataset(*test)
-    global_model = create_mobilenetv2().to(device)
-    runtime, manifest = build_runtime(config, train, device)
-    del train
+    data = dataset_provider.load(evaluate_test)
+    config.require_capacity(data.training_size)
+    evaluation_sets = _evaluation_sets(data, evaluate_test)
+    validation_dataset = data.validation
+    global_model = model_provider.create().to(device)
+    runtime, manifest = build_runtime(config, data, device, model_provider)
+    if len({id(global_model), *(id(c.model) for c in runtime.clients)}) != config.client_count + 1:
+        raise ValueError("model provider must create a fresh model for each participant")
+    del data
     aggregator = FlowerFedAvg()
 
     write_metrics(manifest_path, {

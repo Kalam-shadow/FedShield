@@ -65,7 +65,7 @@ def test_two_round_mobile_accounting_and_plain_checkpoint(tmp_path, monkeypatch)
     config = replace(load_config("configs/dp-pilot.yaml"), samples_per_client=9, batch_size=5)
     data = np.random.default_rng(5).integers(0, 256, size=(18, 3072), dtype=np.uint8)
     dataset = (data, np.arange(18) % 10)
-    monkeypatch.setattr(simulation, "load_cifar10", lambda root: (dataset, dataset, dataset))
+    monkeypatch.setattr("fedshield.providers.load_cifar10", lambda root: (dataset, dataset, dataset))
     summary = simulation.run_simulation(config, "example", tmp_path)
     reference = RDPAccountant()
     for number in (1, 2):

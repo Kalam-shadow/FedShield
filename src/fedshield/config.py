@@ -65,13 +65,19 @@ class ExperimentConfig:
             raise ValueError("learning_rate must be finite and positive")
 
     def require_simulation(self) -> None:
+        self.require_providers("CIFAR-10", "MobileNetV2")
+        self.require_capacity(45_000)
+
+    def require_providers(self, dataset: str, model: str) -> None:
         self.require_ready_for_training()
-        if (self.dataset, self.model, self.partition) != ("CIFAR-10", "MobileNetV2", "iid"):
-            raise ValueError("simulation supports only CIFAR-10, MobileNetV2 and iid")
-        if self.client_count * (self.samples_per_client or 2) > 45_000:
-            raise ValueError("requested client samples exceed the CIFAR-10 training split")
+        if (self.dataset, self.model, self.partition) != (dataset, model, "iid"):
+            raise ValueError(f"simulation supports only {dataset}, {model} and iid with these providers")
+
+    def require_capacity(self, training_size: int) -> None:
+        if type(training_size) is not int or self.client_count * (self.samples_per_client or 2) > training_size:
+            raise ValueError(f"requested client samples exceed the {self.dataset} training split")
         if self.privacy is not None:
-            largest = self.samples_per_client or math.ceil(45_000 / self.client_count)
+            largest = self.samples_per_client or math.ceil(training_size / self.client_count)
             if self.privacy.delta >= 1 / largest:
                 raise ValueError("pilot delta must be smaller than 1 / largest client size")
 
