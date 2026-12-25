@@ -50,6 +50,12 @@ docker run @mounts python scripts/plain_stability.py --require-cuda
 
 Read `stability/stability.json` under the new folder. Each row includes final paired changes against 0.01 and within-run loss drift (last minus first). If interrupted, preserve the directory and append `--resume` to the last command with the same mounts, revision and runtime. The runner validates completed trials and starts interrupted trials from scratch.
 
+## Plain training duration
+
+At both 0.003 and 0.001, all three seeds gained validation accuracy between rounds 8 and 10. To test whether the ten-round cutoff limits learning, repeat the [two lower rates](../configs/plain-horizon.yaml) from scratch for 30 rounds. Keep every other stability setting fixed. Use the command above with a fresh mount and append `--horizon`. Read `horizon/horizon.json`. Do not evaluate the test split.
+
+Compare rounds 10 and 30 within each seed and rate. Check the first ten rounds against the earlier runs. Report paired changes and sample deviations. Prefer a longer plain control only if mean validation loss falls and accuracy rises for all three seeds at that rate. Rank qualifying rates by mean final accuracy, then lower loss. This is exploratory. More rounds also mean more private steps at a fixed sampling rate, so recalibrate before considering the longer schedule for DP.
+
 ## Confidential disclosure review
 
 Proposed alongside Week 5 work on 2026-12-21. No novelty finding, scope expansion or gate approval has been recorded. Keep the disclosure, drawings, contributor history and detailed comparisons in a confidential workspace outside Git.
