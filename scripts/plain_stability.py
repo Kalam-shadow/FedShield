@@ -14,15 +14,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resume", action="store_true", help="Reuse verified complete trials")
     parser.add_argument("--require-cuda", action="store_true", required=True)
+    parser.add_argument("--horizon", action="store_true", help="Run the 30-round follow-up")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    output = root / "experiments/raw/stability"
+    study = "horizon" if args.horizon else "stability"
+    output = root / "experiments/raw" / study
     run_comparison(
-        root / "configs/plain-stability.yaml", output, git_commit(),
+        root / "configs" / f"plain-{study}.yaml", output, git_commit(),
         resume=args.resume, require_cuda=args.require_cuda, plain_stability=True,
     )
     report = compare_stability(output)
-    write_metrics(output / "stability.json", report)
+    write_metrics(output / f"{study}.json", report)
     print(json.dumps(report["summary"], indent=2))
 
 

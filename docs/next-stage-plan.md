@@ -4,7 +4,7 @@ Abdul Kalam approved [G3 and AC-03 with limitations](g3-review.md) on 2026-12-25
 
 The [CUDA smoke check](environment.md#gpu-training-on-the-owners-workstation) and [plain stability study](#gpu-validation-results) are complete. The [G2 reference](g2-review.md) and CPU [matched results](g3-review.md#matched-comparison) remain unchanged.
 
-1. Review the [adaptive-noise design](g4-design.md) and resolve the budget portion of [O-004](decisions.md#open-decisions). Commit the selected targets before any further privacy experiments.
+1. Review the [adaptive-noise design](g4-design.md), including the probe source, bounds and conditional accounting argument. The [provisional ceilings](decisions.md) cover individual trials. Final targets remain open under O-004.
 2. Compare fixed and adaptive settings under reviewed accounting assumptions. Recreate all controls together when settings or hardware change. Record edge resource measurements and optional export feasibility before G4 review.
 3. Later, check CKKS aggregation against a plaintext reference with the secret key outside the aggregator.
 
@@ -49,6 +49,23 @@ docker run @mounts python scripts/plain_stability.py --require-cuda
 ```
 
 Read `stability/stability.json` under the new folder. Each row includes final paired changes against 0.01 and within-run loss drift (last minus first). If interrupted, preserve the directory and append `--resume` to the last command with the same mounts, revision and runtime. The runner validates completed trials and starts interrupted trials from scratch.
+
+## Plain training duration
+
+At both 0.003 and 0.001, all three seeds gained validation accuracy between rounds 8 and 10. To test whether the ten-round cutoff limits learning, repeat the [two lower rates](../configs/plain-horizon.yaml) from scratch for 30 rounds. Keep every other stability setting fixed. Use the command above with a fresh mount and append `--horizon`. Read `horizon/horizon.json`. Do not evaluate the test split.
+
+Compare rounds 10 and 30 within each seed and rate. Check the first ten rounds against the earlier runs. Report paired changes and sample deviations. Prefer a longer plain control only if mean validation loss falls and accuracy rises for all three seeds at that rate. Rank qualifying rates by mean final accuracy, then lower loss. This is exploratory. More rounds also mean more private steps at a fixed sampling rate, so recalibrate before considering the longer schedule for DP.
+
+### Duration results
+
+All six RTX 3050 trials ran at `5f1fcd1`. All 60 validation records for rounds 1–10 matched the corresponding stability trials exactly. The table compares round 30 with round 10. Changes are paired means ± sample standard deviation across seeds 42–44.
+
+| Rate | Round 30 accuracy | Change (pp) | Round 30 loss | Loss change | Accuracy gains by seed (pp) |
+| --- | --- | --- | --- | --- | --- |
+| 0.003 | 20.51% ± 2.43% | +4.31 ± 2.12 | 2.4915 ± 0.0508 | +0.2556 ± 0.0086 | +2.60, +6.68, +3.66 |
+| 0.001 | 18.81% ± 1.39% | +4.02 ± 0.87 | 2.3432 ± 0.0685 | +0.0837 ± 0.0627 | +3.86, +3.24, +4.96 |
+
+Accuracy rose in every pair, but so did validation loss. Mean local training loss fell from 2.0690 to 1.3654 at 0.003 and from 2.1631 to 1.5399 at 0.001. This divergence is consistent with overfitting. Local training and global validation use different models and modes. Neither longer run qualified. Keep ten rounds at 0.003 for the [fixed GPU controls](g4-design.md#fixed-gpu-controls). Next, investigate greater sample diversity at a fixed number of optimizer steps. Changing the client size also changes the sampling rate.
 
 ## Confidential disclosure review
 

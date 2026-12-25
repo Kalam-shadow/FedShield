@@ -25,6 +25,8 @@ This file is the repository record of project choices. Items attributed to the u
 | D-017 | Keep the standard fixed-noise pilot on the development branch workflow. | On 2026-12-24 the owner authorized publishing the standard DP pilot in a PR from feature/fixed-noise-dp into dev. Leave master and repository settings unchanged. No G3 approval or privacy target was granted. |
 | D-018 | Pass G3 with documented limitations and accept AC-03 for the academic prototype. | On 2026-12-25 Abdul Kalam (project owner) accepted the [fixed-noise implementation, accounting assumptions and matched validation evidence](g3-review.md) in `dev` at `6bff9f2`. This resolves only the accounting portion of O-004. Retain the fixed-noise controls and defer new DP experiments until targets are predeclared. |
 | D-019 | Continue GPU validation, plain baseline stability work and G4 design on a feature branch from `origin/dev`. | On 2026-12-25 the owner requested this follow-up in a PR into `dev`. Preserve the G3 evidence and leave `master` unchanged. Keep CPU Docker for tests and explicit reproduction if GPU validation fails. |
+| D-020 | Prepare G4 comparisons at provisional ε ceilings 2, 4 and 8 with δ = 0.00001 per participant per trial. | On 2026-12-25 Abdul Kalam selected these record-level research targets and confirmed the RTX 3050 as the only available test machine. Review the schedule and accounting before private training. G4 remains open. |
+| D-021 | Use the balanced architecture as a planning direction. | On 2026-12-25 Abdul Kalam selected distributed clients, Docker, connectors, MQTT and Minikube. Start with local provider interfaces. Keep scope extensions subject to project review and preserve the existing local demo. |
 
 ## Matched comparison scope
 
@@ -41,7 +43,7 @@ The GitHub repository's default branch is `master`. The earlier branch-protectio
 | O-001 | Complete CIFAR-10 source/terms review. | Closed by Abdul Kalam on 2026-12-20 under the stated academic-use conditions. |
 | O-002 | Select the primary model after the pilot. | Closed: MobileNetV2 selected after the CPU pilot. |
 | O-003 | Select the split and client partition protocol. | Closed: 45k/5k/10k split; two IID clients with seed 42. |
-| O-004 | **Open in part** — select the privacy budget. | Abdul Kalam resolved the [G3 accounting assumptions](g3-review.md#approved-assumptions-and-limits) on 2026-12-25 under D-018. Final ε and δ targets remain open. Record the selected targets, unit, composition horizon and schedule in a committed plan before future DP experiments. |
+| O-004 | **Open in part** — select the final privacy budget. | D-018 resolved the [G3 assumptions](g3-review.md#approved-assumptions-and-limits). D-020 sets provisional ceilings for [fixed GPU controls](g4-design.md#fixed-gpu-controls). Final targets, adaptive accounting and any combined release budget remain open. Predeclare each new schedule before training. |
 | O-005 | Define LAN transport/authentication controls. | Specify TLS/authentication and firewall configuration before laptop-to-laptop testing. |
 
 ## Review process

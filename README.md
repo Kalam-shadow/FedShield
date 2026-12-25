@@ -68,11 +68,11 @@ The [G3 follow-up](docs/g3-review.md#matched-comparison) used 512 training image
 | Noise 1.0 | 9.79% | 2.3386 | 8.8950 |
 | Noise 1.5 | 9.70% | 2.3418 | 4.4675 |
 
-Both DP settings stayed near chance accuracy. Current accuracy is insufficient for practical use. Each estimate covers one training record within one participant over one trial. There is no client-level, end-to-end or combined cross-experiment guarantee. Updates remain plaintext and Opacus secure mode was off. The owner accepted the G3 accounting assumptions. [Privacy targets](docs/decisions.md#open-decisions) remain open and must be predeclared before new DP experiments.
+Both DP settings stayed near chance accuracy. Each estimate covers one training record within one participant over one trial. There is no client-level, end-to-end or combined cross-experiment guarantee. Updates remain plaintext and Opacus secure mode was off. The owner accepted the G3 assumptions and selected [provisional G4 ceilings](docs/decisions.md) for research. Final targets remain open.
 
 ### GPU follow-up
 
-The [CUDA smoke check](docs/environment.md#gpu-training-on-the-owners-workstation) passed after G3, including one synthetic Opacus update. A [plain-only GPU comparison](docs/next-stage-plan.md#gpu-validation-results) found that lowering the learning rate from 0.01 to 0.003 reduced mean final validation loss from 2.4084 to 2.2359. Mean accuracy rose from 14.58% to 16.20%, driven by one of three seeds. A full GPU DP comparison remains unverified. See the [G4 proposal](docs/g4-design.md).
+On the [RTX 3050](docs/environment.md#gpu-training-on-the-owners-workstation), the plain control reached 16.20% mean validation accuracy after ten rounds at 0.003. Extending to [30 rounds](docs/next-stage-plan.md#duration-results) raised accuracy to 20.51% but increased validation loss. The [fixed GPU controls](docs/g4-design.md#gpu-validation-results) at provisional ε ceilings 2, 4 and 8 stayed near 10% at ten rounds. Accuracy is insufficient for practical use. Adaptive training awaits review.
 
 ## Working agreements
 

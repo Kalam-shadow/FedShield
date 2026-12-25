@@ -1,6 +1,48 @@
 # G4 adaptive-noise proposal
 
-**Design only, 2026-12-25.** G4 and AC-04 remain open. The [G3 decision](g3-review.md) covers completed fixed-noise trials. This proposal is a heuristic for a controlled experiment. It has no approved privacy budget or measured advantage.
+**Adaptive design under review, 2026-12-25.** G4 and AC-04 remain open. [D-020](decisions.md) selects provisional research targets. No adaptive advantage or final privacy guarantee is established.
+
+## Fixed GPU controls
+
+Predeclare one plain control and three fixed settings for each seed 42–44 on the RTX 3050. Use [this plan](../configs/g4-fixed.yaml) with the [ten-round choice](next-stage-plan.md#duration-results). Each trial starts fresh. Two clients each reuse 512 IID images, batch size 64, one epoch per round, learning rate 0.003, SGD momentum 0.9 and weight decay 0.0001. Compare final accuracy and loss on 5,000 validation images, paired changes versus plain and runtime. Skip test evaluation. Use new independent sampling and noise draws for each DP trial.
+
+Apply the [G3 assumptions and limitations](g3-review.md#accounting-boundary) to these fixed runs. Each ceiling concerns adding or removing one record within one participant in one trial. Use fixed public counts and weights, flat L2 clipping at 1, Poisson rate 1/8 and 80 steps per participant including empty draws. Use separate Opacus 1.6.0 RDP accountants and δ = 0.00001. No joint release budget, client-level guarantee or end-to-end protection. Updates remain plaintext and secure RNG is off.
+
+| ε ceiling | Fixed multiplier | Estimated ε | ε one grid step lower |
+| ---: | ---: | ---: | ---: |
+| 2 | 2.679 | 1.999538 | 2.000488 |
+| 4 | 1.614 | 3.997018 | 4.000792 |
+| 8 | 1.060 | 7.993355 | 8.006901 |
+
+Data-free calibration used binary search over integer thousandths from 1.000 to 6.000. Replay each candidate with a fresh accountant. The [tests](../tests/test_comparison.py) check the chosen multiplier and its immediate predecessor. The runner checks all ceilings before creating any output. Use the [GPU mounts](next-stage-plan.md#reproduce-the-plain-comparison) with a fresh folder and run the following in PowerShell.
+
+```powershell
+docker run @mounts python scripts/dp_comparison.py --g4-fixed --require-cuda
+docker run @mounts python scripts/dp_report.py
+```
+
+Preserve incomplete attempts. Append `--resume` to the first command with the same revision, mounts and runtime. Rerun all arms together for a future adaptive comparison.
+
+## GPU validation results
+
+At `63f006a` on 2026-12-25, all 12 trials completed with CUDA required. Values below are means ± sample standard deviations for three seeds. Accuracy changes are paired by seed. The table above gives the corresponding per-participant ε estimates at δ = 0.00001.
+
+| Setting | Accuracy | Loss | Change vs plain (pp) | Wall time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Plain | 16.20% ± 3.04% | 2.2359 ± 0.0562 | Reference | 15.3 ± 0.8 |
+| ε cap 2 | 10.00% ± 0.51% | 2.3505 ± 0.0104 | −6.20 ± 3.17 | 57.2 ± 26.7 |
+| ε cap 4 | 10.02% ± 0.73% | 2.3580 ± 0.0225 | −6.18 ± 3.46 | 48.4 ± 17.4 |
+| ε cap 8 | 10.23% ± 0.25% | 2.3533 ± 0.0267 | −5.97 ± 3.19 | 56.9 ± 31.6 |
+
+| Seed | Plain accuracy / loss | Cap 2 | Cap 4 | Cap 8 |
+| --- | --- | --- | --- | --- |
+| 42 | 15.70% / 2.2527 | 9.44% / 2.3527 | 9.36% / 2.3621 | 10.02% / 2.3443 |
+| 43 | 13.44% / 2.2818 | 10.44% / 2.3597 | 10.80% / 2.3781 | 10.50% / 2.3833 |
+| 44 | 19.46% / 2.1732 | 10.12% / 2.3391 | 9.90% / 2.3336 | 10.16% / 2.3323 |
+
+All DP arms remained near the 10% chance level. No reliable ordering emerges. Plain SGD differs in sampling and clipping as well as noise. Seed 44 DP trials took 68.5–93.3 seconds compared with 37.2–46.8 seconds for the other two seeds. CPU tests overlapped part of this study. Treat timings as approximate.
+
+Checks covered 120 round records and 180 DP client reports. The plain validation curves matched the earlier 0.003 runs exactly. CPU replay reproduced the JSON reports and SVGs for both the historical G3 study and this one. Multiplying one-step RDP by each prefix length and converting at the declared δ also reproduced all three curves with the same Opacus library. This checks numerical consistency only. No test split evaluation, adaptive trial, edge benchmark or gate decision.
 
 ## Question
 
@@ -27,7 +69,7 @@ epsilon_cap: null
 delta: null
 ```
 
-Require finite bounds with 0 < sigma_min < sigma_max. Use equal input weights to avoid fitting the rule to G3 outcomes. Resolve the bounds and [O-004 targets](decisions.md#open-decisions) together before trials.
+Require finite bounds with 0 < sigma_min < sigma_max. Use equal input weights to avoid fitting the rule to G3 outcomes. For a ten-round review, propose the fixed multiplier above as the floor and 1.25 times that value as the upper bound. The 25% range is an exploratory choice. Recalibrate if sampling or duration changes. The bounds still need review.
 
 ```text
 if first round or previous released model unavailable:
@@ -41,6 +83,16 @@ return clamp(sigma_min + score * (sigma_max - sigma_min), sigma_min, sigma_max)
 Log the policy version, round, participant, public signal values, fallback reason and selected multiplier locally. Stop on missing accounting state, invalid configuration or a failed budget check. A fallback can address missing telemetry only.
 
 ## Accounting review before implementation
+
+### Proposed argument for the ten-round design
+
+Condition on the same prior transcript in both neighboring datasets. A frozen public probe, public resource table and previously released DP model must determine the same multiplier given that transcript. For any such choice, the noisy clipped sum at a higher multiplier can be generated by taking the floor mechanism and adding independent Gaussian noise with variance equal to the difference of the two noise variances. This requires identical sampling, clipping, normalization and public step counts. It gives a uniform per-step RDP bound at each order, even when the selected multiplier depends on previous releases.
+
+Apply [Mironov, Proposition 1](https://arxiv.org/pdf/1702.07476) successively at a common order for all 80 steps and convert the **cumulative** curve at the declared δ. This reasoning requires a conditional bound for every permitted history. It would fail if a raw local signal chose the scale or changed the sampling rate. Review the partition and adjacency assumptions, visibility of the transcript, random generators, failure behavior and excluded side channels before approving this argument for an implementation.
+
+The adaptive setting can only add noise relative to the fixed floor. Matching the ceiling allows a utility comparison but cannot demonstrate that the two arms used equal privacy expenditure. Include a constant higher-noise control if the aim is to isolate the effect of timing. The pilot has no adaptive measurements.
+
+### Review checklist
 
 1. Propose the G3 record-level add/remove unit within a participant, public weights, fixed Poisson rate, clipping and step counts. Review the release history, including how earlier model outputs affect later choices. Any private signal would require a separately accounted mechanism and a new review.
 2. Predeclare a per-participant ε ceiling, δ, maximum rounds and steps, and the scope of all releases. Assess the worst permitted schedule at the lower noise bound for every step, including empty draws. Require a reviewed composition argument valid for adaptive choices before relying on this ceiling. Reject a plan that exceeds the target. Do not infer an adaptive guarantee from the observed path alone.

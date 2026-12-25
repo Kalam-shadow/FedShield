@@ -14,7 +14,7 @@ from .config import ExperimentConfig, FixedNoise, load_plan
 
 
 @lru_cache(maxsize=512)
-def _expected_epsilon(privacy: FixedNoise, rate: float, steps: int) -> float:
+def expected_epsilon(privacy: FixedNoise, rate: float, steps: int) -> float:
     """Replay the declared schedule with a fresh accountant, outside training."""
     accountant = RDPAccountant()
     for _ in range(steps):
@@ -47,7 +47,7 @@ def _check_client(client: dict, config: ExperimentConfig, number: int) -> None:
         "unit": "one training record within this client",
         "secure_mode": False, "opacus_version": opacus.__version__,
     })
-    expected = _expected_epsilon(privacy, 1 / batches, steps * number)
+    expected = expected_epsilon(privacy, 1 / batches, steps * number)
     if not math.isclose(report["epsilon"], expected, rel_tol=1e-9):
         raise ValueError("epsilon does not match the declared schedule")
 
