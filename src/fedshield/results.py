@@ -127,10 +127,9 @@ def _summarize(trials: list[dict], controls: dict[int, dict]) -> dict:
     }
 
 
-def compare(root: Path) -> dict:
+def _verified_trials(root: Path, plan: dict[str, ExperimentConfig]) -> list[dict]:
     """Require all planned pairs, even if interrupted runs left some metrics behind."""
     trials = []
-    plan = load_plan(root / "plan.yaml")
     environment = _read(root / "environment.json")
     identity = {"git_commit": environment.get("git_commit"), "device": environment.get("device")}
     for name, config in plan.items():
@@ -142,6 +141,26 @@ def compare(root: Path) -> dict:
             raise ValueError(f"{name}: {error}") from error
     if len({t["run_id"] for t in trials}) != len(trials):
         raise ValueError("duplicate run ID")
+    return trials
+
+
+def compare_stability(root: Path) -> dict:
+    """Compare final scores to the first rate and track within-run loss drift."""
+    trials = _verified_trials(root, load_plan(root / "plan.yaml", plain_stability=True))
+    reference = trials[0]["mode"]
+    controls = {t["seed"]: t for t in trials if t["mode"] == reference}
+    summary = []
+    for mode in dict.fromkeys(t["mode"] for t in trials):
+        group = [t for t in trials if t["mode"] == mode]
+        row = _summarize(group, controls)
+        row["loss_drift"] = _stats([t["rounds"][-1]["loss"] - t["rounds"][0]["loss"] for t in group])
+        summary.append(row)
+    return {"reference": reference, "trials": trials, "summary": summary}
+
+
+def compare(root: Path) -> dict:
+    plan = load_plan(root / "plan.yaml")
+    trials = _verified_trials(root, plan)
     controls = {t["seed"]: t for t in trials if t["mode"] == "plain"}
     modes = dict.fromkeys(t["mode"] for t in trials)
     return {

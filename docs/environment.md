@@ -36,11 +36,17 @@ Kali's Python is not the pinned application runtime. Docker Desktop integration 
 
 The owner requested GPU training for future runs. On 2026-12-24, `nvidia-smi` saw the RTX 3050 Laptop GPU with 6 GiB both on Windows and inside Docker with `--gpus all`. The pinned `fedshield:dev` image returned `False` for `torch.cuda.is_available()` because it contains CPU-only PyTorch. Keep this image for tests and explicit CPU reproduction.
 
-Before another training study, prepare a separate CUDA-enabled Python 3.11 image. Verify a CUDA tensor operation and a short Opacus step that fits GPU memory. Pass `--gpus all` to Docker and `--require-cuda` to `scripts/dp_comparison.py` to prevent CPU fallback. Record the GPU build and device. Start a fresh comparison for a new device. Keep CPU and GPU timings separate.
+The [CUDA build](../Dockerfile.cuda) uses the Python 3.11 CPU image as its base. It replaces the CPU torch and torchvision wheels with matching PyPI releases and installs the [hash-pinned Linux x86_64 CUDA dependencies](../requirements-cuda.lock). Build both images from the same checkout. The CUDA build needs several GB of downloads and disk space. It sets `CUBLAS_WORKSPACE_CONFIG=:4096:8` for deterministic matrix operations.
 
-The Linux install uses the official PyTorch CPU wheel (`torch==2.16.0+cpu`) via the PyTorch CPU package index. The default PyPI build pulls CUDA runtime packages even when no GPU is exposed to the container; keep CUDA out of this CPU validation environment. GPU/CUDA experiments can use a separate reviewed environment later. Install the local project with `python -m pip install --no-deps -e .` after installing the dependencies, so `fedshield` imports from a clean checkout.
+```powershell
+docker build -t fedshield:dev .
+docker build -f Dockerfile.cuda -t fedshield:cuda .
+docker run --rm --network none --gpus all fedshield:cuda
+```
 
-The WSL Kali distro is the active shell (Python 3.14.10 with pip 26.3); its Docker Desktop integration is enabled. The tested application runtime remains Python 3.11 CPU in a container. The reusable image reported CUDA unavailable, as expected for this CPU setup; GPU acceleration remains untested.
+The [smoke check](../scripts/cuda_smoke.py) requires CUDA, checks a matrix product, then runs one Opacus MobileNetV2 update on four synthetic images. It checks the step count, changed weights and finite CUDA parameters. The synthetic full draw differs from G3 sampling. This check alone cannot establish memory capacity for a full DP trial.
+
+Use `--gpus all` and `--require-cuda` for [plain stability](next-stage-plan.md#plain-stability-check) and matched runs. Start fresh on a different device. Keep CPU and GPU timings separate. Keep the CPU image for tests and explicit reproductions. Do not start a new DP study until the [budget targets](decisions.md#open-decisions) are predeclared.
 
 ## Matched comparison
 

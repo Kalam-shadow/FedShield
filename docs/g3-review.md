@@ -1,6 +1,17 @@
 # G3 review | Fixed-noise training and accounting
 
-**Pending owner review.** The pilot tested the training and accounting path. The follow-up measured the cost of fixed-noise training across three matched seeds. No privacy target or gate approval has been recorded.
+**G3 passed with documented limitations. AC-03 approved.** On 2026-12-25 Abdul Kalam, project owner, approved the academic research prototype under [D-018](decisions.md). The reviewed evidence is on `dev` at [6bff9f2](https://github.com/Kalam-shadow/FedShield/commit/6bff9f2) following PR #16. The run revisions below identify the original experiments.
+
+The decision covers fixed-noise DP-SGD, cumulative per-participant RDP accounting, the three-seed [matched comparison](#matched-comparison) and validation of all 90 round records and 120 DP client reports. The CPU checks passed 89 tests, nine subtests and the separate CKKS smoke check. The saved comparison reproduced the JSON and SVG reports on replay.
+
+### Approved assumptions and limits
+
+For the completed G3 experiments only, the owner accepted record-level add/remove adjacency within each participant, independent RDP accountants accumulating across all rounds of one trial, fixed public sampling parameters and aggregation weights, Poisson probability 0.125, L2 clipping norm 1.0 and δ = 0.00001. Noise multipliers 1.0 and 1.5 were experimental settings. See the [accounting boundary](#accounting-boundary).
+
+- There is no client-level or end-to-end privacy guarantee and no combined guarantee across repeated experiments.
+- Secure RNG mode was disabled. Model updates remain plaintext.
+- Predictive accuracy is insufficient for practical use. GPU training was unverified at approval. See [subsequent environment checks](environment.md#gpu-training-on-the-owners-workstation) separately.
+- The accounting assumptions in [O-004](decisions.md#open-decisions) are resolved for G3. The final privacy budget remains open. Select and predeclare ε and δ targets before future privacy experiments. Observed estimates do not set those targets.
 
 ## Matched comparison
 
@@ -71,6 +82,6 @@ The new directory contains a pilot subfolder with `comparison.json`, `comparison
 
 For one DP run, replace `python scripts/dp_pilot.py` with `python scripts/baseline_run.py --config configs/dp-pilot.yaml --progress` in the command above. Omit the privacy block or use `privacy: {enabled: false}` for plain training. To set the step count per round, choose epochs and batch size using `epochs * ceil(N / B)`. Dashboard presets remain plain.
 
-## Review requested
+## Follow-up
 
-Review the record-level scope, public sampling parameters, aggregation weights, delta policy and target budget for [AC-03](acceptance-criteria.md). The repeated comparison shows a utility cost with these settings. Check the stability of the plain control before selecting the next comparison. The gate decision and approver remain pending.
+Validate CUDA separately, check plain training stability on validation data and [design the G4 comparison](next-stage-plan.md). AC-04 remains open.

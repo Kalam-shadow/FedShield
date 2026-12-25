@@ -119,34 +119,47 @@ def load_config(path: str | Path) -> ExperimentConfig:
     return ExperimentConfig(**raw)
 
 
-def load_plan(path: Path) -> dict[str, ExperimentConfig]:
-    """Expand every seed into the plain control and each fixed noise level."""
+def _distinct_values(plan: dict, field: str, minimum: int) -> list:
+    values = plan[field]
+    if not isinstance(values, list) or len(values) < minimum or len(set(values)) != len(values):
+        raise ValueError(f"provide at least {minimum} distinct {field}")
+    return values
+
+
+def _trial_modes(plan: dict, plain_stability: bool) -> dict[str, dict]:
+    if plain_stability:
+        if "learning_rate" in plan["experiment"]:
+            raise ValueError("set learning_rates only")
+        rates = _distinct_values(plan, "learning_rates", 2)
+        return {f"lr-{rate}": {"learning_rate": rate} for rate in rates}
+
+    modes = {"plain": {}}
+    for level in _distinct_values(plan, "noise_multipliers", 1):
+        privacy = FixedNoise(plan["max_grad_norm"], level, plan["delta"])
+        modes[f"noise-{level}"] = {"privacy": privacy}
+    return modes
+
+
+def load_plan(path: Path, *, plain_stability: bool = False) -> dict[str, ExperimentConfig]:
+    """Rotate matched trials within a seed. Keep DP and plain-only plans distinct."""
     plan = yaml.safe_load(path.read_text(encoding="utf-8"))
-    fields = {"experiment", "seeds", "noise_multipliers", "delta", "max_grad_norm"}
+    settings_fields = {"learning_rates"} if plain_stability else {"noise_multipliers", "delta", "max_grad_norm"}
+    fields = {"experiment", "seeds"} | settings_fields
     if not isinstance(plan, dict) or plan.keys() != fields:
         raise ValueError("invalid comparison plan fields")
-    seeds = plan["seeds"]
-    levels = plan["noise_multipliers"]
-    if not isinstance(seeds, list) or len(seeds) < 2 or len(set(seeds)) != len(seeds):
-        raise ValueError("provide at least two distinct seeds")
-    if not isinstance(levels, list) or not levels or len(set(levels)) != len(levels):
-        raise ValueError("provide distinct noise multipliers")
+    seeds = _distinct_values(plan, "seeds", 2)
     settings = plan["experiment"]
     if not isinstance(settings, dict) or {"seed", "privacy"}.intersection(settings):
         raise ValueError("experiment must contain only shared training settings")
 
-    modes = {"plain": None}
-    for level in levels:
-        privacy = FixedNoise(plan["max_grad_norm"], level, plan["delta"])
-        modes[f"noise-{level}"] = privacy
-
+    modes = _trial_modes(plan, plain_stability)
     trials = {}
     names = list(modes)
     for index, seed in enumerate(seeds):
         # Rotate the order so the same setting does not always run first.
         start = index % len(names)
         for name in names[start:] + names[:start]:
-            config = ExperimentConfig(seed=seed, privacy=modes[name], **settings)
+            config = ExperimentConfig(seed=seed, **modes[name], **settings)
             config.require_simulation()
             trials[f"seed-{seed}/{name}"] = config
     return trials

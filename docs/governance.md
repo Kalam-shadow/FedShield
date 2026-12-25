@@ -4,7 +4,7 @@ Abdul Kalam owns merge decisions and approves project gates in the solo-work pha
 
 ## Feature branch workflow
 
-The owner requested an intermediate `dev` branch for the simulation and privacy work. For the matched G3 comparison, the source is `origin/dev` and the PR target is `dev`. Keep `master` unchanged. The steps below describe the default workflow outside that exception.
+The owner requested an intermediate `dev` branch for the simulation and privacy work. For the matched G3 comparison and [approved follow-up](decisions.md) covering GPU validation, baseline stability and G4 design, the source is `origin/dev` and the PR target is `dev`. Keep `master` unchanged. The steps below describe the default workflow outside that exception.
 
 1. Check `git status -sb`. Fetch from `origin` and start new work with `git switch -c feature/<topic> origin/master`. Keep related changes together and preserve existing local work.
 2. Review the diff, stage specific files, and run the relevant checks from the README. Include experiment settings and evidence when results change. Keep raw data, checkpoints, credentials and secret material out of Git.
