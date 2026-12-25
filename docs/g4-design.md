@@ -137,6 +137,20 @@ The adaptive setting can only add noise relative to the fixed floor. Matching th
   falsification criterion. No automatic inference that high confidence means
   correct learning. Validate the fixed DP control first. No gate change.
 
+### Candidate fixed calibration for review
+
+Data-free Opacus 1.6.0 RDP replay on CPU for two fixed cohorts of 2,048 each,
+batch 64, one epoch for ten rounds, Poisson q = 1/32, 320 steps per participant,
+flat clipping 1 and δ = 0.00001. Binary search integer thousandths 1–6,000
+with [expected_epsilon](../src/fedshield/results.py). No training authorization
+or guarantee follows from these estimates. Retain the historical table above.
+
+| ε ceiling | Candidate multiplier | Estimated ε | ε one grid step lower |
+| ---: | ---: | ---: | ---: |
+| 2 | 1.485 | 1.999093 | 2.001159 |
+| 4 | 1.011 | 3.993967 | 4.002323 |
+| 8 | 0.751 | 7.982095 | 8.008498 |
+
 ### Remaining evidence
 
 - Unit-test first round, both endpoints, midpoint, invalid capacities, missing and nonfinite signals, stale data, reproducibility and the disabled flag. Test changing schedules over rounds, separate participant histories, over-budget rejection before training, and rejection of altered logs.

@@ -104,3 +104,30 @@ size study settings and the same success rule on this new group separately.
 Use fresh GPU mounts and `python scripts/replicate_size.py --require-cuda`.
 This checks sensitivity to partition and initialization on the same validation
 split. It is not independent test evidence.
+
+### Replication results
+
+At `f9565f4` both metrics improved in every pair. The larger cohort gained
+9.13 ± 0.92 pp and reduced loss by 0.2554 ± 0.0446. Its mean loss drift was
+−0.3591. It met the replication rule.
+
+| Examples/client | 45 | 46 | 47 | Accuracy (%) | Loss |
+| --- | --- | --- | --- | --- | --- |
+| 512 | 17.04 / 2.2088 | 16.80 / 2.2062 | 16.20 / 2.2493 | 16.68 ± 0.43 | 2.2214 ± 0.0242 |
+| 2,048 | 25.50 / 1.9506 | 25.54 / 1.9968 | 26.38 / 1.9508 | 25.81 ± 0.50 | 1.9660 ± 0.0266 |
+
+Recommend the larger cohort as a **plain reference for review**. Accuracy
+remains low. A separate, predeclared fixed DP comparison at the retained
+ceilings would test whether the gain survives clipping, Poisson sampling and
+noise. Review [calibration](g4-design.md#candidate-fixed-calibration-for-review)
+and cumulative release scope first. G4 remains open.
+
+### Recheck the summary
+
+Mount the four original output subfolders read-only under
+`/workspace/experiments/raw/` using their original names, `comparison` from
+the fixed GPU study, `controls`, `size` and `replication`. Run
+`python scripts/learning_report.py` in the CPU image. It checks the repeated
+control against the saved validation records and reports paired statistics.
+The size runner's built-in report uses its first learning rate as the reference
+within the larger cohort. This cross-study summary uses fed-repeat instead.
