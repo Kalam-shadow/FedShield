@@ -36,9 +36,17 @@ def test_g4_fixed_caps_and_adjacent_grid_points():
     verify_fixed_budgets(trials, G4_CAPS)
     for config in trials.values():
         if config.privacy:
+            assert config.privacy.delta == pytest.approx(1e-5)
             sigma = config.privacy.noise_multiplier
             below = replace(config.privacy, noise_multiplier=round(sigma - 0.001, 3))
             assert expected_epsilon(below, 0.125, 80) > G4_CAPS[sigma]
+
+
+def test_stricter_delta_still_requires_recalibration():
+    trial = load_plan(FIXED)["seed-42/noise-2.679"]
+    stricter = replace(trial, privacy=replace(trial.privacy, delta=1e-6))
+    with pytest.raises(ValueError, match="epsilon cap"):
+        verify_fixed_budgets({"strict": stricter}, {2.679: 2})
 
 
 @pytest.mark.parametrize("change", ["rounds", "delta", "multiplier"])

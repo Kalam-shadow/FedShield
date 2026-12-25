@@ -48,7 +48,7 @@ The [smoke check](../scripts/cuda_smoke.py) requires CUDA, checks a matrix produ
 
 Use `--gpus all` and `--require-cuda` for [plain stability](next-stage-plan.md#plain-stability-check) and matched runs. Start fresh on a different device. Keep CPU and GPU timings separate. Keep the CPU image for tests and explicit reproductions. Do not start a new DP study until the [budget targets](decisions.md#open-decisions) are predeclared.
 
-On 2026-12-25 at `cf3a6db`, Windows and Docker detected the NVIDIA GeForce RTX 3050 Laptop GPU (6 GiB, driver 621.47). The Python 3.11 CUDA image reported PyTorch 2.16.0+cu132, CUDA 13.2 and Opacus 1.6.0. The matrix product and synthetic optimizer check passed with 176,098,304 peak allocated bytes reported by PyTorch. Secure RNG mode was off. These checks took place after G3 approval. A full matched GPU DP run remains unverified.
+On 2026-12-25 at `cf3a6db`, Windows and Docker detected the NVIDIA GeForce RTX 3050 Laptop GPU (6 GiB, driver 621.47). The Python 3.11 CUDA image reported PyTorch 2.16.0+cu132, CUDA 13.2 and Opacus 1.6.0. The matrix product and synthetic optimizer check passed with 176,098,304 peak allocated bytes reported by PyTorch. Secure RNG mode was off. The [fixed GPU trials](g4-design.md#gpu-validation-results) subsequently completed at `63f006a`. The synthetic memory figure applies only to the smoke check.
 
 ## Matched comparison
 

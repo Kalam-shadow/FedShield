@@ -47,8 +47,8 @@ def verify_fixed_budgets(trials: dict[str, ExperimentConfig], caps: dict[float, 
         privacy = config.privacy
         if privacy is None:
             continue
-        if config.samples_per_client is None or privacy.delta != 1e-5:
-            raise ValueError("G4 requires fixed client sizes and delta 0.00001")
+        if config.samples_per_client is None or privacy.delta > 1e-5:
+            raise ValueError("G4 requires fixed client sizes and delta at most 0.00001")
         batches = math.ceil(config.samples_per_client / config.batch_size)
         steps = config.rounds * config.epochs * batches
         epsilon = expected_epsilon(privacy, 1 / batches, steps)

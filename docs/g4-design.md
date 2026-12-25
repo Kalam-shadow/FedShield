@@ -23,6 +23,27 @@ docker run @mounts python scripts/dp_report.py
 
 Preserve incomplete attempts. Append `--resume` to the first command with the same revision, mounts and runtime. Rerun all arms together for a future adaptive comparison.
 
+## GPU validation results
+
+At `63f006a` on 2026-12-25, all 12 trials completed with CUDA required. Values below are means ± sample standard deviations for three seeds. Accuracy changes are paired by seed. The table above gives the corresponding per-participant ε estimates at δ = 0.00001.
+
+| Setting | Accuracy | Loss | Change vs plain (pp) | Wall time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Plain | 16.20% ± 3.04% | 2.2359 ± 0.0562 | Reference | 15.3 ± 0.8 |
+| ε cap 2 | 10.00% ± 0.51% | 2.3505 ± 0.0104 | −6.20 ± 3.17 | 57.2 ± 26.7 |
+| ε cap 4 | 10.02% ± 0.73% | 2.3580 ± 0.0225 | −6.18 ± 3.46 | 48.4 ± 17.4 |
+| ε cap 8 | 10.23% ± 0.25% | 2.3533 ± 0.0267 | −5.97 ± 3.19 | 56.9 ± 31.6 |
+
+| Seed | Plain accuracy / loss | Cap 2 | Cap 4 | Cap 8 |
+| --- | --- | --- | --- | --- |
+| 42 | 15.70% / 2.2527 | 9.44% / 2.3527 | 9.36% / 2.3621 | 10.02% / 2.3443 |
+| 43 | 13.44% / 2.2818 | 10.44% / 2.3597 | 10.80% / 2.3781 | 10.50% / 2.3833 |
+| 44 | 19.46% / 2.1732 | 10.12% / 2.3391 | 9.90% / 2.3336 | 10.16% / 2.3323 |
+
+All DP arms remained near the 10% chance level. No reliable ordering emerges. Plain SGD differs in sampling and clipping as well as noise. Seed 44 DP trials took 68.5–93.3 seconds compared with 37.2–46.8 seconds for the other two seeds. CPU tests overlapped part of this study. Treat timings as approximate.
+
+Checks covered 120 round records and 180 DP client reports. The plain validation curves matched the earlier 0.003 runs exactly. CPU replay reproduced the JSON reports and SVGs for both the historical G3 study and this one. Multiplying one-step RDP by each prefix length and converting at the declared δ also reproduced all three curves with the same Opacus library. This checks numerical consistency only. No test split evaluation, adaptive trial, edge benchmark or gate decision.
+
 ## Question
 
 Can assigning more noise when a model looks confident and a simulated client has more resource headroom reduce utility loss at a common privacy ceiling? Lower confidence or less headroom shifts the setting toward the lower bound. This tests a choice of where to add noise. Changing a multiplier does not reduce the number of gradient computations.

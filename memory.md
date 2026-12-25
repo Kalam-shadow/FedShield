@@ -2,7 +2,10 @@
 
 ## Current handoff
 
-- 2026-12-25 — [PR #18](https://github.com/Kalam-shadow/FedShield/pull/18) merged at `d64af7f` on `dev`. The owner chose [provisional G4 targets and an architecture direction](docs/decisions.md) (D-020 and D-021). RTX 3050 only. Check [plain convergence](docs/next-stage-plan.md#plain-training-duration) before choosing the DP horizon. Keep disclosure work outside Git.
+- 2026-12-25 — [PR #18](https://github.com/Kalam-shadow/FedShield/pull/18) merged at `d64af7f` on `dev`. The owner chose [provisional G4 targets and an architecture direction](docs/decisions.md) (D-020 and D-021). RTX 3050 only. Keep disclosure work outside Git.
+- [Duration check](docs/next-stage-plan.md#duration-results) at `5f1fcd1` retained ten rounds at 0.003. [Fixed GPU controls](docs/g4-design.md#gpu-validation-results) at `63f006a` completed 12 trials. The three DP settings stayed near chance. Python 3.11 CPU Docker passed 97 tests, nine subtests and CKKS addition. G4 remains open. Investigate sample diversity and review the probe, bounds and accounting before adaptive implementation.
+
+### Earlier G3 evidence
 
 - 2026-12-25 — Abdul Kalam, project owner, approved [G3 and AC-03 with documented limitations](docs/g3-review.md) for the academic prototype on `dev` at `6bff9f2` ([PR #16](https://github.com/Kalam-shadow/FedShield/pull/16)). [D-018](docs/decisions.md) resolves the G3 accounting assumptions. O-004 remains open for final budget selection. Predeclare ε and δ targets before new privacy experiments. The recorded estimates cover one participant's records within a single trial. No client-level, combined or end-to-end guarantee. Secure RNG was off, updates remain plaintext, accuracy is insufficient for practical use and GPU training was unverified at approval.
 - The owner merged [PR #17](https://github.com/Kalam-shadow/FedShield/pull/17) into `dev` at `501589e` while CUDA validation was running. The GPU evidence follows in a separate PR into `dev`. Keep `master` unchanged. The [tracker](References/FedShield_Approved_Project_Plan_v1_1.html) advances to Week 7. [G4 design](docs/g4-design.md) is a proposal. Review signals, accounting and targets before implementation and comparison. G4 remains open.
