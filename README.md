@@ -70,6 +70,10 @@ The [G3 follow-up](docs/g3-review.md#matched-comparison) used 512 training image
 
 Both DP settings stayed near chance accuracy. Current accuracy is insufficient for practical use. Each estimate covers one training record within one participant over one trial. There is no client-level, end-to-end or combined cross-experiment guarantee. Updates remain plaintext and Opacus secure mode was off. The owner accepted the G3 accounting assumptions. [Privacy targets](docs/decisions.md#open-decisions) remain open and must be predeclared before new DP experiments.
 
+### GPU follow-up
+
+The [CUDA smoke check](docs/environment.md#gpu-training-on-the-owners-workstation) passed after G3, including one synthetic Opacus update. A [plain-only GPU comparison](docs/next-stage-plan.md#gpu-validation-results) found that lowering the learning rate from 0.01 to 0.003 reduced mean final validation loss from 2.4084 to 2.2359. Mean accuracy rose from 14.58% to 16.20%, driven by one of three seeds. A full GPU DP comparison remains unverified. See the [G4 proposal](docs/g4-design.md).
+
 ## Working agreements
 
 Use a feature branch and pull request for changes. The G3 follow-up and G4 design target `dev` under the owner’s branch exception. Start with [AGENTS.md](AGENTS.md), [project memory](memory.md) and the [branch workflow](docs/governance.md).

@@ -2,10 +2,11 @@
 
 Abdul Kalam approved [G3 and AC-03 with limitations](g3-review.md) on 2026-12-25. The [project tracker](../References/FedShield_Approved_Project_Plan_v1_1.html) now points to G4, Weeks 7–8. G4 remains open.
 
-1. Validate the [CUDA image](environment.md#gpu-training-on-the-owners-workstation) with synthetic inputs. Keep the [G2 reference](g2-review.md) and CPU [matched results](g3-review.md#matched-comparison) intact.
-2. Run the [plain stability check](#plain-stability-check) on the GPU. Use validation only. Recreate all controls together when settings or hardware change.
-3. Review the [adaptive-noise design](g4-design.md) and resolve the budget portion of [O-004](decisions.md#open-decisions). Commit the selected targets before any further privacy experiments.
-4. Compare fixed and adaptive settings under reviewed accounting assumptions. Record edge resource measurements and optional export feasibility before G4 review. Later, check CKKS aggregation against a plaintext reference with the secret key outside the aggregator.
+The [CUDA smoke check](environment.md#gpu-training-on-the-owners-workstation) and [plain stability study](#gpu-validation-results) are complete. The [G2 reference](g2-review.md) and CPU [matched results](g3-review.md#matched-comparison) remain unchanged.
+
+1. Review the [adaptive-noise design](g4-design.md) and resolve the budget portion of [O-004](decisions.md#open-decisions). Commit the selected targets before any further privacy experiments.
+2. Compare fixed and adaptive settings under reviewed accounting assumptions. Recreate all controls together when settings or hardware change. Record edge resource measurements and optional export feasibility before G4 review.
+3. Later, check CKKS aggregation against a plaintext reference with the secret key outside the aggregator.
 
 ## Plain stability check
 
@@ -14,6 +15,26 @@ The G3 control gained accuracy while mean validation loss rose from 2.3651 to 2.
 The [plan](../configs/plain-stability.yaml) pairs 0.01 (reference), 0.003 and 0.001 at seeds 42–44. Rotate the order by seed. Use the same MobileNetV2 initialization and IID subsets per seed, two clients with 512 CIFAR-10 images each, ten FedAvg rounds, one epoch per round, batch size 64, SGD momentum 0.9 and weight decay 0.0001. Use all 5,000 validation images after each round. Skip test evaluation.
 
 Before seeing the results, define a candidate as an improvement if it has lower mean round-10 loss than the GPU reference, no increase in mean loss from round 1 to 10 and at least the reference mean round-10 accuracy. Among qualifying candidates prefer higher accuracy, then lower loss. If neither qualifies, retain the reference for comparison and report the trade-off. Show per-seed scores, mean and sample standard deviation. Three seeds support exploration only. Leave the G2 and G3 configurations unchanged.
+
+### GPU validation results
+
+The plan and selection rule were committed at `6298e68`. All nine plain trials ran at `cf3a6db` on 2026-12-25 in [CUDA Docker](environment.md#gpu-training-on-the-owners-workstation). The report and a separate calculation from the 90 round files agreed. No test evaluation or DP trials were performed. The table shows mean ± sample standard deviation across seeds. Loss drift is round 10 minus round 1.
+
+| Learning rate | Round 10 accuracy | Round 10 loss | Loss drift |
+| ---: | ---: | ---: | ---: |
+| 0.01 | 14.58% ± 2.02% | 2.4084 ± 0.0932 | +0.0659 ± 0.0943 |
+| 0.003 | 16.20% ± 3.04% | 2.2359 ± 0.0562 | −0.1007 ± 0.0613 |
+| 0.001 | 14.79% ± 0.81% | 2.2595 ± 0.0106 | −0.0778 ± 0.0183 |
+
+| Seed | 0.01 accuracy / loss | 0.003 accuracy / loss | 0.001 accuracy / loss |
+| ---: | ---: | ---: | ---: |
+| 42 | 15.90% / 2.3066 | 15.70% / 2.2527 | 15.60% / 2.2542 |
+| 43 | 15.58% / 2.4289 | 13.44% / 2.2818 | 13.98% / 2.2526 |
+| 44 | 12.26% / 2.4895 | 19.46% / 2.1732 | 14.80% / 2.2716 |
+
+Both lower rates met the rule and reduced loss from round 1 for every seed. **0.003 is the exploratory choice** by mean accuracy. Its paired gain was 1.62 ± 4.93 percentage points, driven by seed 44. Accuracy declined for seeds 42 and 43. The 0.001 setting had the smallest accuracy spread. These results do not establish a consistent accuracy gain or predict DP utility. Keep the historical defaults intact.
+
+### Reproduce the plain comparison
 
 After [GPU setup](environment.md#gpu-training-on-the-owners-workstation), run from a clean checkout with CIFAR-10 present in PowerShell.
 
