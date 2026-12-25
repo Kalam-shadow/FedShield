@@ -1,0 +1,30 @@
+x-fixture: &fixture
+  image: fedshield:dev
+  pull_policy: never
+  read_only: true
+  tmpfs:
+    - /tmp
+  environment:
+    FLWR_TELEMETRY_ENABLED: "0"
+    HOME: /tmp
+  volumes:
+    - ./src:/workspace/src:ro
+    - ./scripts:/workspace/scripts:ro
+  networks: [fixture]
+
+services:
+  coordinator:
+    <<: *fixture
+    command: ["python", "scripts/coordinator.py", "--compose"]
+  client-0:
+    <<: *fixture
+    depends_on: [coordinator]
+    command: ["python", "scripts/client.py", "client-0", "--compose"]
+  client-1:
+    <<: *fixture
+    depends_on: [coordinator]
+    command: ["python", "scripts/client.py", "client-1", "--compose"]
+
+networks:
+  fixture:
+    internal: true

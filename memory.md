@@ -7,6 +7,10 @@
 - 2026-12-25 — [PR #18](https://github.com/Kalam-shadow/FedShield/pull/18) merged at `d64af7f` on `dev`. The owner chose [provisional G4 targets and an architecture direction](docs/decisions.md) (D-020 and D-021). RTX 3050 only. Keep disclosure work outside Git.
 - [Duration check](docs/next-stage-plan.md#duration-results) at `5f1fcd1` retained ten rounds at 0.003. [Fixed GPU controls](docs/g4-design.md#gpu-validation-results) at `63f006a` completed 12 trials. The three DP settings stayed near chance. Python 3.11 CPU Docker passed 97 tests, nine subtests and CKKS addition. G4 remains open. Investigate sample diversity and review the probe, bounds and accounting before adaptive implementation.
 
+### Architecture follow-up
+
+- 2026-12-25 — [PR #19](https://github.com/Kalam-shadow/FedShield/pull/19) merged into dev at `e7239f5`. [Architecture progress](docs/architecture-progress.md) records four merged milestones. On feature/flower-processes, the [one-host fixture](docs/processes.md) passed two synthetic rounds over loopback and Compose. CPU Docker passed 104 tests, nine subtests and CKKS addition. Pending owner review into dev. Evaluate the supported Flower Grid API before real training or LAN work.
+
 ### Earlier G3 evidence
 
 - 2026-12-25 — Abdul Kalam, project owner, approved [G3 and AC-03 with documented limitations](docs/g3-review.md) for the academic prototype on `dev` at `6bff9f2` ([PR #16](https://github.com/Kalam-shadow/FedShield/pull/16)). [D-018](docs/decisions.md) resolves the G3 accounting assumptions. O-004 remains open for final budget selection. Predeclare ε and δ targets before new privacy experiments. The recorded estimates cover one participant's records within a single trial. No client-level, combined or end-to-end guarantee. Secure RNG was off, updates remain plaintext, accuracy is insufficient for practical use and GPU training was unverified at approval.
