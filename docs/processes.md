@@ -1,5 +1,7 @@
 # Independent process check
 
+The compatibility check below remains available. See the separate [managed Grid study](grid.md) for the supported runtime and model comparison.
+
 This one-host experiment exercises the existing Runtime, run_round and FlowerFedAvg
 path over gRPC. Only deterministic public vectors are supported. Start at [0, −1].
 Clients add 1 and 3 with weights 1 and 3. Each round adds 2.5, yielding [2.5, 1.5]
