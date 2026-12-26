@@ -2,6 +2,8 @@
 
 ## Current handoff
 
+- 2026-12-26 — The frozen-feature GPU probe completed at commit `af03922` with learning rate 0.5. Seeds 45–47 and the plain, ε=2, ε=4 and ε=8 arms recorded mean validation accuracy 77.27%, 70.99%, 73.25% and 74.81%. The run is local at `experiments/raw/probe-20261226-205006`. This is exploratory only: it does not verify ImageNet terms or overlap, does not compose privacy across trials, and does not change G4 gate status or AC-04.
+
 - 2026-12-26 — The owner authorized non-gate exploratory DP linear-probe work under proposed D-022. The work is on feature/dp-linear-probe; it uses frozen torchvision MobileNetV2 `IMAGENET1K_V2` weights, V2 preprocessing, a 10-class linear head, learning rate 0.5 and the existing provisional 320-step ε schedule. ImageNet terms and ImageNet/CIFAR overlap remain unresolved. No result has been run or approved for G4 gate evidence.
 
 - 2026-12-26 — PR #23 merged into dev at `c546069`. On feature/g4-cohort-controls, [12 fixed GPU trials](docs/cohort-controls.md) at `588f47b` reproduced all 30 plain validation records from seeds 45–47. At 2,048 images per client and ten rounds, plain accuracy was 25.81% versus 10.07%, 10.33% and 10.05% at caps 2, 4 and 8. The audit verified 180 private reports. CPU Docker passed 134 tests, nine subtests, separate CKKS addition and historical G3/G4 replay. [Academic progress](docs/acceptance-criteria.md) is 3/9. G4 remains open. Review utility controls, [probe provenance and conditional accounting](docs/g4-design.md) before adaptive work. No combined budget or deployment.

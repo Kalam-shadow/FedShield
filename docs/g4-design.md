@@ -65,6 +65,26 @@ docker run --rm --network none --gpus all `
 
 Obtain the checkpoint from the torchvision V2 URL recorded in its weights enum. Review its academic-use terms and the unresolved overlap question before interpreting results beyond this non-gate pilot. Record every learning rate tried; selecting among rates based on validation results is validation tuning.
 
+### First GPU result · 2026-12-26
+
+At commit `af03922`, the RTX 3050 completed all 12 trials in the fresh run
+`experiments/raw/probe-20261226-205006`. The one predeclared learning rate was
+0.5. Final validation accuracies were:
+
+| Seed | Plain | ε = 2 | ε = 4 | ε = 8 |
+| ---: | ---: | ---: | ---: | ---: |
+| 45 | 77.44% | 70.84% | 73.16% | 74.58% |
+| 46 | 77.08% | 70.50% | 73.10% | 75.40% |
+| 47 | 77.28% | 71.62% | 73.48% | 74.44% |
+| Mean | 77.27% | 70.99% | 73.25% | 74.81% |
+
+This is the first utility evidence for the frozen-feature design. It is not G4
+gate evidence, does not verify the public-data provenance or overlap assumptions,
+and does not establish a combined privacy budget across seeds or runs. The probe
+used the validation split only. The local run summary and full round records are
+preserved outside Git. No test split was evaluated and no learning-rate tuning
+was performed.
+
 ## Question
 
 Can assigning more noise when a model looks confident and a simulated client has more resource headroom reduce utility loss at a common privacy ceiling? Lower confidence or less headroom shifts the setting toward the lower bound. This tests a choice of where to add noise. Changing a multiplier does not reduce the number of gradient computations.
