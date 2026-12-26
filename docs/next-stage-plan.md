@@ -6,8 +6,8 @@ The [CUDA smoke check](environment.md#gpu-training-on-the-owners-workstation) an
 
 The [plain controls](learning-controls.md) found that larger fixed cohorts and
 more local work improved learning, while fresh data alone at fixed compute
-reduced accuracy. Review the larger schedule and its [candidate calibration](g4-design.md#candidate-fixed-calibration-for-review)
-before any new private study. Keep historical targets and configurations intact.
+reduced accuracy. The [fixed cohort study](cohort-controls.md) checks the
+larger schedule at the same three ceilings. Keep historical configurations intact.
 
 1. Review the [adaptive-noise design](g4-design.md), including the probe source, bounds and conditional accounting argument. The [provisional ceilings](decisions.md) cover individual trials. Final targets remain open under O-004.
 2. Compare fixed and adaptive settings under reviewed accounting assumptions. Recreate all controls together when settings or hardware change. Record edge resource measurements and optional export feasibility before G4 review.

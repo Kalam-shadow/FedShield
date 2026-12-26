@@ -2,6 +2,8 @@
 
 ## Current handoff
 
+- 2026-12-26 — PR #23 merged into dev at `c546069`. On feature/g4-cohort-controls, [12 fixed GPU trials](docs/cohort-controls.md) at `588f47b` reproduced all 30 plain validation records from seeds 45–47. At 2,048 images per client and ten rounds, plain accuracy was 25.81% versus 10.07%, 10.33% and 10.05% at caps 2, 4 and 8. The audit verified 180 private reports. CPU Docker passed 134 tests, nine subtests, separate CKKS addition and historical G3/G4 replay. [Academic progress](docs/acceptance-criteria.md) is 3/9. G4 remains open. Review utility controls, [probe provenance and conditional accounting](docs/g4-design.md) before adaptive work. No combined budget or deployment.
+
 - 2026-12-26 — PRs [#21](https://github.com/Kalam-shadow/FedShield/pull/21) and [#22](https://github.com/Kalam-shadow/FedShield/pull/22) merged into dev at `2764a4e` and `bc07378`. The [modular migration](docs/modular-architecture.md) on feature/modular-architecture separates core, extensions, entrypoints and studies. CPU Docker passed 129 tests and nine subtests. G3/G4 report replay, small demo weights and gallery matched the pre-migration baseline. CKKS, synthetic CUDA, dashboard and both fixture launch paths passed. [PR #23](https://github.com/Kalam-shadow/FedShield/pull/23) awaits owner review into dev.
 - [Academic acceptance](docs/acceptance-criteria.md) stays at 3/9. G4 remains open. [Architecture](docs/architecture-progress.md) is 5/10 from the merged process work. The private tracker remains outside Git. Next evaluate a managed Flower fixture before distributed training. Keep research decisions and new experiments separate from this migration.
 
