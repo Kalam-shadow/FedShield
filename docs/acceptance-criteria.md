@@ -1,5 +1,20 @@
 # Acceptance criteria
 
+## Academic progress · 2026-12-26
+
+**3/9 accepted.** AC-01 through AC-03 retain their recorded approvals.
+G4 and AC-04 remain open. The approved plan still requires an adaptive
+comparison and export feasibility note.
+
+| Evidence level | Scope |
+| --- | --- |
+| Proposed | [Public confidence signal and resource schedule](g4-design.md). Source, bounds, accounting and release scope await review. |
+| Implemented | [Fixed cohort plan](../configs/g4-cohort.yaml), budget preflight, CUDA peak tracking and [replay audit](../scripts/experiments/cohort_report.py). |
+| Executed | [Calibration, validation study and limitations](cohort-controls.md). Synthetic schedule checks only for adaptive accounting. |
+| Deployment | One-workstation simulation. No adaptive or edge deployment. |
+
+## Criteria
+
 These criteria translate the approved plan and user-confirmed minimum outcome into evidence. Quantitative thresholds not yet approved are marked **TBD**; define them before the corresponding experiment, not after seeing results.
 
 | ID | Criterion | Evidence | Gate |

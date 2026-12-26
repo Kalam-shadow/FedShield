@@ -78,7 +78,7 @@ Both DP settings stayed near chance accuracy. Each estimate covers one training 
 
 On the [RTX 3050](docs/environment.md#gpu-training-on-the-owners-workstation), the plain control reached 16.20% mean validation accuracy after ten rounds at 0.003. Extending to [30 rounds](docs/next-stage-plan.md#duration-results) raised accuracy to 20.51% but increased validation loss. The [fixed GPU controls](docs/g4-design.md#gpu-validation-results) at provisional ε ceilings 2, 4 and 8 stayed near 10% at ten rounds. Accuracy is insufficient for practical use. Adaptive training awaits review.
 
-[Plain GPU controls](docs/learning-controls.md) compared centralized, single-client and federated training. Increasing the fixed cohort from 512 to 2,048 images per client also quadrupled local steps. Replication across seeds 45–47 improved validation accuracy from 16.68% to 25.81% and reduced loss. The corresponding [fixed DP calibration](docs/g4-design.md#candidate-fixed-calibration-for-review) is for review. No private trials used this schedule.
+[Plain GPU controls](docs/learning-controls.md) compared centralized, single-client and federated training. Increasing the fixed cohort from 512 to 2,048 images per client also quadrupled local steps. Replication across seeds 45–47 improved validation accuracy from 16.68% to 25.81% and reduced loss. The [matched fixed controls](docs/cohort-controls.md) reproduced the plain validation curves. Private accuracy averaged 10.05%–10.33% across the three ceilings. G4 remains open.
 
 ## Working agreements
 

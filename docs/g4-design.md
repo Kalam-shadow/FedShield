@@ -1,6 +1,6 @@
 # G4 adaptive-noise proposal
 
-**Adaptive design under review, 2026-12-25.** G4 and AC-04 remain open. [D-020](decisions.md) selects provisional research targets. No adaptive advantage or final privacy guarantee is established.
+**Adaptive design under review, 2026-12-26.** G4 and AC-04 remain open. [D-020](decisions.md) selects provisional research targets. No adaptive advantage or final privacy guarantee is established. See the [2,048-example controls](cohort-controls.md) for the current schedule.
 
 ## Fixed GPU controls
 
@@ -150,6 +150,57 @@ or guarantee follows from these estimates. Retain the historical table above.
 | 2 | 1.485 | 1.999093 | 2.001159 |
 | 4 | 1.011 | 3.993967 | 4.002323 |
 | 8 | 0.751 | 7.982095 | 8.008498 |
+
+### Accounting review for 320 steps · 2026-12-26
+
+The [cohort test](../tests/test_cohort.py) replayed the floor at orders 9.3,
+5 and 3 for caps 2, 4 and 8 respectively. These orders were selected from
+the data-free full horizon. Keep one order per cap across all histories.
+For a candidate round reserve its 32 steps plus 32 steps at the floor for
+every remaining round, in RDP units. Add previous expenditure at that same
+order and convert once at δ = 10⁻⁵. Never sum converted per-round ε values.
+The CPU test checked every round prefix of all-floor and two alternating
+floor / 1.25× floor sequences at each cap. The single-order warning is
+expected. These 90 arithmetic checks use the same Opacus analysis code.
+
+[Mironov, Proposition 1](https://arxiv.org/pdf/1702.07476#page=4) supports
+composition given a uniform conditional bound. [Feldman and Zrnic, Theorem
+3.1](https://arxiv.org/pdf/2008.11193#page=7) requires the cumulative bound
+to hold almost surely. The numerical checks cannot establish those premises.
+In particular, clipping, normalization, fixed public participation and sampling
+must survive conditioning. Treat intermediate noisy sums as the accounting
+transcript even if only final updates are transmitted. Changing the scale
+after seeing a private loss, realized draw size or local memory reading
+invalidates the proposed public-input argument. The recorded tensor peaks
+can depend on random draw sizes. Keep them out of policy and review their
+release separately from model outputs. No adaptive runner, durable accounting
+or composition across runs is enabled.
+
+### Confidence probe provenance · 2026-12-26
+
+| Source reviewed | Disposition | Missing evidence |
+| --- | --- | --- |
+| [CINIC-10 dataset record](https://datashare.ed.ac.uk/items/cfb7f9fb-13e9-4129-b1de-bf667966137a) | Reject the combined population. It incorporates the 60,000 CIFAR-10 images. | Even an ImageNet-only subset needs origin, terms and duplicate checks. |
+| [CIFAR-10.1 v6](https://github.com/modestyachts/CIFAR-10.1) | Hold. This is an external test set from Tiny Images. Its repository licence excludes the image and label data. | Check use rights, near duplicates and whether repurposing it compromises future evaluation. |
+| Independently collected, permissioned images | Proposed alternative only | Owner-approved collection, reproducible sampling, coverage and rights. |
+
+No images were acquired or scored. Before selection, register the source
+revision, acquisition date, licence evidence, immutable sample IDs, byte
+digests, exact transforms, exclusion sets and near-duplicate decision rule.
+Have a custodian review overlap with all splits without tuning on test
+labels. A private-data-dependent screen can change the probe and thus the
+policy on neighboring datasets. Establish independence by construction or
+review that selection and its disclosures separately. A hash alone proves
+neither provenance nor independence.
+
+Freeze inference in evaluation mode, bind the probe digest to the preceding
+released model and round, and verify deterministic replay. Mean maximum
+softmax needs no labels. Check calibration separately on approved labelled
+data with fixed bins and reliability counts. Reject a timing benefit if
+paired validation loss fails to improve at non-decreasing accuracy versus
+both a constant higher-noise control and a prespecified signal-independent
+schedule. Review this criterion and the proposed bounds before any adaptive
+experiment. The export feasibility note and physical edge evidence remain open.
 
 ### Remaining evidence
 
