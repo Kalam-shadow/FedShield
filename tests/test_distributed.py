@@ -44,19 +44,22 @@ def test_reject_missing_duplicate_or_failed_peer():
     manager = manager_for(*CLIENTS)
     manager.wait_for.return_value = False
     request = RoundRequest(1, initial_parameters())
+    runtime = FlowerRuntime(manager)
     with pytest.raises(TimeoutError):
-        FlowerRuntime(manager).collect(request)
+        runtime.collect(request)
     manager.wait_for.return_value = True
     manager.all()["0"].fit.side_effect = TimeoutError()
     with pytest.raises(RuntimeError, match="incomplete"):
-        FlowerRuntime(manager).collect(request)
+        runtime.collect(request)
     duplicate = FlowerRuntime(manager_for(CLIENTS[0], CLIENTS[0]))
+    aggregator = FlowerFedAvg()
     with pytest.raises(ValueError, match="exactly one"):
-        run_round(request, duplicate, FlowerFedAvg())
+        run_round(request, duplicate, aggregator)
 
 
 def test_reject_replayed_request():
     client = FlowerClient(Fixture(CLIENTS[0]))
-    client.fit(initial_parameters(), {"round": 1})
+    parameters = initial_parameters()
+    client.fit(parameters, {"round": 1})
     with pytest.raises(ValueError, match="sequence"):
-        client.fit(initial_parameters(), {"round": 1})
+        client.fit(parameters, {"round": 1})
