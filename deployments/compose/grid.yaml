@@ -1,0 +1,35 @@
+x-runtime: &runtime
+  image: fedshield:dev
+  pull_policy: never
+  environment:
+    HOME: /tmp
+    FLWR_TELEMETRY_ENABLED: "0"
+    OMP_NUM_THREADS: "1"
+  read_only: true
+  tmpfs: [/tmp]
+  volumes:
+    - ../../src:/workspace/src:ro
+  networks: [grid]
+
+services:
+  link:
+    <<: *runtime
+    command: [flower-superlink, --insecure, --host, "0.0.0.0", --disable-runtime-dependency-installation]
+  first:
+    <<: *runtime
+    depends_on: [link]
+    command: [flower-supernode, --insecure, --superlink, "link:8000", --node-config, "index=0"]
+  second:
+    <<: *runtime
+    depends_on: [link]
+    command: [flower-supernode, --insecure, --superlink, "link:8000", --node-config, "index=1"]
+  submit:
+    <<: *runtime
+    volumes:
+      - ../grid:/app:ro
+    entrypoint: [python, /app/submit.py]
+    profiles: [submit]
+
+networks:
+  grid:
+    internal: true

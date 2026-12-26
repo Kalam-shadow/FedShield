@@ -1,0 +1,15 @@
+[project]
+name = "fedshield-grid"
+version = "0.1.0"
+description = "Isolated FedShield transport check"
+dependencies = ["flwr==1.47.0"]
+
+[tool.flwr.app]
+publisher = "fedshield"
+
+[tool.flwr.app.components]
+serverapp = "grid_app:server"
+clientapp = "grid_app:client"
+
+[tool.flwr.app.config]
+training = false

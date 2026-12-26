@@ -1,0 +1,15 @@
+# Apply only after preparing fresh local snapshots and a CUDA reference.
+services:
+  link:
+    volumes:
+      - ${GRID_STUDY:?Set GRID_STUDY}/server:/study
+  first:
+    image: fedshield:cuda
+    gpus: all
+    volumes:
+      - ${GRID_STUDY:?Set GRID_STUDY}/client-0.npz:/snapshot.npz:ro
+  second:
+    image: fedshield:cuda
+    gpus: all
+    volumes:
+      - ${GRID_STUDY:?Set GRID_STUDY}/client-1.npz:/snapshot.npz:ro
