@@ -141,6 +141,7 @@ rules. These environments are unverified.
 | c050c84 · core | 112 | 9 | Passed |
 | 2b16d69 · extensions and composition | 116 | 9 | Passed |
 | 993e142 · commands and deployment | 126 | 9 | Passed |
+| PR #23 · replication type fix and command regressions | 129 | 9 | Passed |
 
 The checks used a read-only checkout and network-disabled Docker except for the
 internal Compose network. Each stage ran the complete suite including the contract
@@ -162,6 +163,18 @@ checks available at that revision. Commands and acceptance checks follow.
 - After the move, `python scripts/learning_report.py` replayed the four read-only
   study mounts and `scripts/review-demo.ps1 -Rounds 1` passed with default CPU
   threading (9.48% validation). The dashboard uses the original wrapper paths.
+
+The PR's initial SonarCloud analysis flagged three related type issues when
+inferring the result of dataclass replacement. Replication now constructs an
+ExperimentConfig from the original values with only seed and cohort size
+overridden. A regression test compares all six calls with the previous settings.
+SonarCloud reported zero new lines to cover. A separate coverage.py 7.10.7
+image measured pytest execution of changed statements using the added lines
+from `git diff --no-renames -U0 origin/dev -- src scripts`. Results were
+878/959 (91.55%) under src and 188/411 (45.74%) under scripts. This measurement
+excludes the separate process, CUDA, replay and dashboard smoke commands.
+The tracked-file CPU image also passed tests, CKKS and loopback without any
+checkout mount at the commands and deployment stage.
 
 No full G2 retraining, managed networked Grid trial, native Windows trainer,
 multi-host test, real device or cloud execution. See [architecture progress](architecture-progress.md).

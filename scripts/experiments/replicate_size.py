@@ -1,7 +1,6 @@
 """Replicate the selected plain size contrast on additional seeds."""
 
 import argparse
-from dataclasses import replace
 from pathlib import Path
 from time import perf_counter
 
@@ -27,7 +26,7 @@ def main():
     commit = git_commit()
     for seed in (45, 46, 47):
         for size in ((512, 2048) if seed % 2 else (2048, 512)):
-            config: ExperimentConfig = replace(reference, seed=seed, samples_per_client=size)
+            config = ExperimentConfig(**(vars(reference) | {"seed": seed, "samples_per_client": size}))
             directory = output / f"seed-{seed}" / str(size)
             started = perf_counter()
             result = run_simulation(config, commit, directory, evaluate_test=False)
