@@ -11,7 +11,7 @@ import pytest
 import torch
 import yaml
 
-from fedshield import simulation
+from fedshield.entrypoints import simulation
 from fedshield.comparison import G4_CAPS, run_comparison, verify_fixed_budgets
 from fedshield.config import load_plan
 from fedshield.plot import comparison_svg
@@ -96,7 +96,7 @@ def test_stability_report_pairs_rotated_trials(tmp_path, monkeypatch):
         return result
 
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
-    monkeypatch.setattr("fedshield.comparison.run_simulation", simulate)
+    monkeypatch.setattr("fedshield.experiments.comparison.run_simulation", simulate)
     output = tmp_path / "study"
     run_comparison(STABILITY, output, "example", plain_stability=True)
     report = compare_stability(output)
@@ -165,8 +165,8 @@ def complete_run(tmp_path_factory):
     output = folder / "output"
     with pytest.MonkeyPatch.context() as patch:
         # A non-dataset test sentinel makes accidental test evaluation fail.
-        patch.setattr("fedshield.providers.load_cifar10", lambda root: (train, validation, None))
-        patch.setattr("fedshield.providers.create_mobilenetv2",
+        patch.setattr("fedshield.extensions.datasets.cifar10.load_cifar10", lambda root: (train, validation, None))
+        patch.setattr("fedshield.extensions.models.mobilenet.create_mobilenetv2",
                       lambda: torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(3072, 10)))
         patch.setattr(simulation, "evaluate", fake_evaluate)
         run_comparison(path, output, "test")
@@ -203,7 +203,7 @@ def test_resume_verifies_each_trial_and_restarts_partial(complete_run, tmp_path,
     partial = final.with_name("plain.partial-old")
     final.rename(partial)
     simulate = Mock(side_effect=InterruptedError)
-    monkeypatch.setattr("fedshield.comparison.run_simulation", simulate)
+    monkeypatch.setattr("fedshield.experiments.comparison.run_simulation", simulate)
     with pytest.raises(InterruptedError):
         run_comparison(plan, output, "test", resume=True)
     simulate.assert_called_once()

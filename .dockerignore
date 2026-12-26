@@ -10,6 +10,9 @@ __pycache__
 !.env.example
 data
 datasets
+!src/fedshield/extensions/datasets
+src/fedshield/extensions/datasets/*
+!src/fedshield/extensions/datasets/*.py
 checkpoints
 logs
 experiments/raw

@@ -9,7 +9,7 @@ from opacus import PrivacyEngine
 from opacus.accountants import RDPAccountant
 from torch.utils.data import DataLoader, TensorDataset
 
-from fedshield import simulation
+from fedshield.entrypoints import simulation
 from fedshield.config import FixedNoise, load_config
 from fedshield.model import create_mobilenetv2, load_checkpoint
 from fedshield.privacy import FixedNoiseTrainer, FixedSchedule, _private_step
@@ -27,7 +27,7 @@ def test_fixed_schedule_blocks_drift_or_extra_rounds(rate, done, steps):
 def test_mismatched_history_cannot_start_another_draw(monkeypatch):
     trainer = FixedNoiseTrainer(FixedNoise(1, 1, 1e-5), FixedSchedule(0.5, 2, 2))
     trainer.steps = 2
-    monkeypatch.setattr("fedshield.privacy._private_step", lambda *args: pytest.fail("extra step"))
+    monkeypatch.setattr("fedshield.extensions.privacy.opacus._private_step", lambda *args: pytest.fail("extra step"))
     with pytest.raises(RuntimeError, match="accountant history"):
         trainer(model=torch.nn.Linear(2, 2), indices=np.arange(4), epochs=1,
                 dataset=TensorDataset(torch.ones(4, 2), torch.zeros(4, dtype=torch.long)),
@@ -84,7 +84,7 @@ def test_two_round_mobile_accounting_and_plain_checkpoint(tmp_path, monkeypatch)
     config = replace(load_config("configs/dp-pilot.yaml"), samples_per_client=9, batch_size=5)
     data = np.random.default_rng(5).integers(0, 256, size=(18, 3072), dtype=np.uint8)
     dataset = (data, np.arange(18) % 10)
-    monkeypatch.setattr("fedshield.providers.load_cifar10", lambda root: (dataset, dataset, dataset))
+    monkeypatch.setattr("fedshield.extensions.datasets.cifar10.load_cifar10", lambda root: (dataset, dataset, dataset))
     summary = simulation.run_simulation(config, "example", tmp_path)
     reference = RDPAccountant()
     for number in (1, 2):

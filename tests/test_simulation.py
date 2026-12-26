@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import torch
 
-from fedshield import simulation
+from fedshield.entrypoints import simulation
 from fedshield.config import load_config
 from fedshield.providers import CIFAR10, DataSplits, DatasetProvider, ModelProvider
 from scripts import baseline_run
@@ -18,8 +18,8 @@ def test_configured_simulation_runs_with_overrides_and_local_partitions(tmp_path
     labels = np.arange(12) % 10
     pixels = np.repeat(labels[:, None], 3072, axis=1).astype(np.uint8)
     data = (pixels, labels)
-    monkeypatch.setattr("fedshield.providers.load_cifar10", lambda root: (data, data, data))
-    monkeypatch.setattr("fedshield.providers.create_mobilenetv2",
+    monkeypatch.setattr("fedshield.extensions.datasets.cifar10.load_cifar10", lambda root: (data, data, data))
+    monkeypatch.setattr("fedshield.extensions.models.mobilenet.create_mobilenetv2",
                         lambda: torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(3072, 10)))
     monkeypatch.setattr(sys, "argv", [
         "baseline_run.py", "--config", "configs/simulation.yaml", "--output-dir", str(tmp_path),
@@ -47,7 +47,7 @@ def test_training_data_is_partitioned_before_clients_are_created(monkeypatch):
     config = replace(load_config("configs/simulation.yaml"), samples_per_client=4)
     labels = np.arange(12)
     data = (np.zeros((12, 3072), dtype=np.uint8), labels)
-    monkeypatch.setattr("fedshield.providers.load_cifar10", lambda root: (data, data, None))
+    monkeypatch.setattr("fedshield.extensions.datasets.cifar10.load_cifar10", lambda root: (data, data, None))
     runtime, _ = simulation.build_runtime(config, CIFAR10.load(False), torch.device("cpu"),
                                           ModelProvider("identity", torch.nn.Identity))
     parts = [client.dataset.labels for client in runtime.clients]

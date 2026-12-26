@@ -22,6 +22,9 @@ keys/
 # Data, model artifacts, logs, and local results
 data/
 datasets/
+!src/fedshield/extensions/datasets/
+src/fedshield/extensions/datasets/*
+!src/fedshield/extensions/datasets/*.py
 checkpoints/
 logs/
 *.log

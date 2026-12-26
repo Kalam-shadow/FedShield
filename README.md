@@ -88,6 +88,9 @@ Keep the prototype off the public internet. Use a trusted LAN for the future two
 
 ## Repository map
 
+See the [module map and dependency rules](docs/modular-architecture.md) for
+the current implementation, compatibility paths and regression checks.
+
 - `src/fedshield/`: application code
 - `tests/`: automated tests
 - `configs/`: experiment configuration
@@ -100,9 +103,9 @@ Keep the prototype off the public internet. Use a trusted LAN for the future two
 
 | What happens | What to point out during the demo | Where it happens |
 | --- | --- | --- |
-| Divide the images | Two simulated clients each get their own training indices. Each round revisits the same local images. | [Data and partitioning](src/fedshield/data.py) |
-| Train locally | Both clients start with the same MobileNetV2 weights. Each trains for one epoch and reports its example count, loss and duration. | [Model](src/fedshield/model.py) and [local training](src/fedshield/training.py) |
-| Combine the models | Flower weights each model by its client's example count. The result starts the next round. | [Round coordinator](src/fedshield/core.py) and [Flower strategy](src/fedshield/flower.py) |
-| Evaluate the result | The terminal prints validation accuracy after each round. The dashboard charts the completed run. | [Experiment loop](src/fedshield/simulation.py) and [dashboard](scripts/dashboard.py) |
+| Divide the images | Two simulated clients each get their own training indices. Each round revisits the same local images. | [Data and partitioning](src/fedshield/extensions/datasets/partition.py) |
+| Train locally | Both clients start with the same MobileNetV2 weights. Each trains for one epoch and reports its example count, loss and duration. | [Model](src/fedshield/extensions/models/mobilenet.py) and [local training](src/fedshield/extensions/training/pytorch.py) |
+| Combine the models | Flower weights each model by its client's example count. The result starts the next round. | [Round coordinator](src/fedshield/core/coordinator.py) and [Flower strategy](src/fedshield/extensions/aggregation/fedavg.py) |
+| Evaluate the result | The terminal prints validation accuracy after each round. The dashboard charts the completed run. | [Experiment loop](src/fedshield/entrypoints/simulation.py) and [dashboard](scripts/dashboard.py) |
 | Compare privacy settings | Match each seed to its plain control and check every DP client's accounting before plotting the results. | [Runner](scripts/dp_comparison.py) and [report](scripts/dp_report.py) |
 | Check encrypted arithmetic separately | After training, the terminal checks an encrypted vector sum against its expected answer. Training uses plain FedAvg. | [CKKS check](scripts/smoke_test.py) |

@@ -26,6 +26,12 @@ laptop-to-laptop execution are unverified.
 
 ## Docker Compose
 
+The root Compose file includes [the deployment](../deployments/compose/flower.yaml).
+Compose starts the installed `fedshield.entrypoints.coordinator` and
+`fedshield.entrypoints.client` modules. Native scripts import those same main
+functions. Use a Compose version supporting `include` or specify the deployment
+file directly.
+
 Prepare the Python 3.11 [CPU image](environment.md) locally. Run in PowerShell.
 
 ```powershell
@@ -44,7 +50,7 @@ cohort times out. A failed fit, stale round or duplicate ID aborts aggregation.
 ## Flower evaluation and decision
 
 The pinned Flower 1.47.0 compatibility server can collect fit replies behind
-[the runtime](../src/fedshield/distributed.py) without changing the simulator.
+[the runtime](../src/fedshield/extensions/runtimes/flower.py) without changing the simulator.
 The coordinator still owns cohort validation and weighting. The 1 MiB message
 limit is for fixtures only. This path omits local losses and rejects privacy
 reports. It cannot carry the current full MobileNetV2 model.
@@ -59,6 +65,13 @@ Validate reply correlation, timeout, tensor schema and bytes before aggregation.
 Repeat the fixture, then compare a plain GPU model with local training on private
 client-owned snapshots. A supported deployment needs authentication, TLS and
 firewall review under O-005.
+
+On 2026-12-26 the pinned CPU image imported Grid, ServerApp and ClientApp.
+An in-memory ArrayRecord / ConfigRecord round trip retained a float32 vector
+and the round number. Constructing a train Message outside a managed run
+raised `TaskIdentity.run_id is not set`. Use a [managed deployment run](https://flower.ai/docs/framework/how-to-run-flower-with-deployment-engine.html)
+for the next compatibility trial. This inspection did not exercise networked Grid
+or change the two-round fixture.
 
 Keep future data access client-side. A local Agent can authorize an installed
 provider and immutable snapshot ID from CSV, REST or windowed MQTT data. The
