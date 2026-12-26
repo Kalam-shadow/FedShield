@@ -86,6 +86,10 @@ Use a feature branch and pull request for changes. The G3 follow-up and G4 desig
 
 Keep the prototype off the public internet. Use a trusted LAN for the future two-laptop demo. Keep datasets, checkpoints, logs, raw examples, plaintext updates and secret keys out of Git. See [decisions](docs/decisions.md) and [environment](docs/environment.md).
 
+## Optional distributed check
+
+The [managed Flower study](docs/grid.md) compares a two-node Grid runtime with simulation on one workstation. It keeps the existing process commands and dashboard available. See the [Agent proposal](docs/adr-001-local-agent.md) for future client controls.
+
 ## Repository map
 
 See the [module map and dependency rules](docs/modular-architecture.md) for

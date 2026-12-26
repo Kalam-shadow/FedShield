@@ -12,6 +12,8 @@
 
 ### Architecture follow-up
 
+- 2026-12-26 — [Managed Grid evidence](docs/grid.md) on feature/grid-runtime after #23 merged at `c546069`. At `b9352c7`, two managed SuperNodes matched simulation on both public fixture rounds and both plain MobileNetV2 CUDA rounds with separate local snapshots. Duplicate identities and a live disconnection aborted the round. Compatibility processes passed. CPU Docker passed 163 tests, nine subtests and CKKS addition. [Architecture progress](docs/architecture-progress.md) stays at 5/10 merged. Review the opt-in extension, [Agent ADR](docs/adr-001-local-agent.md) and O-005 before any network expansion. No persistent deployment.
+
 - 2026-12-25 — [PR #19](https://github.com/Kalam-shadow/FedShield/pull/19) merged into dev at `e7239f5`. [Architecture progress](docs/architecture-progress.md) records four merged milestones. On feature/flower-processes, the [one-host fixture](docs/processes.md) passed two synthetic rounds over loopback and Compose. CPU Docker passed 104 tests, nine subtests and CKKS addition. Pending owner review into dev. Evaluate the supported Flower Grid API before real training or LAN work.
 
 ### Earlier G3 evidence

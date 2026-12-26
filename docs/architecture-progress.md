@@ -21,11 +21,20 @@ this as a roadmap commitment. A demo does not approve a deployment.
 | 3 | Aggregation strategy behind an interface | Merged, tested in #15 | Maintain weighted Flower parity |
 | 4 | Dataset and model providers | Merged, [#19](https://github.com/Kalam-shadow/FedShield/pull/19) at e7239f5, synthetic swap tested | Keep matched studies pinned |
 | 5 | Independent coordinator and client entrypoints | Merged in #22, tested with public arithmetic on loopback and Compose | Preserve process and simulation parity |
-| 6 | Distributed Flower runtime and one-host Compose execution | Partial, two-round compatibility trial passed | Supported Grid API, local data ownership, real model and failure checks |
-| 7 | Client Agent and local policy | Proposed | Validate declarative jobs, capabilities and resource limits locally |
+| 6 | Distributed Flower runtime and one-host Compose execution | [Managed Grid extension](grid.md) implemented on the feature branch. Simulation and compatibility retained. | Review parity and failure evidence before merge |
+| 7 | Client Agent and local policy | [Proposed ADR](adr-001-local-agent.md) | Validate declarative jobs, capabilities and resource limits locally |
 | 8 | REST and CSV connectors | Proposed | Version schema, validate types and split ownership on the client |
 | 9 | MQTT gateway and IoT integration | Proposed | Bound buffers, deduplicate event IDs, freeze windows and test disconnected devices |
-| 10 | EC2 and Kubernetes deployment | Proposed | Local Minikube first, review credentials, transport, costs and cleanup before cloud use |
+| 10 | EC2 and Kubernetes deployment | Proposed | Deferred pending model parity, operational need and security review |
 
 No hosted services, public ports, agent, physical devices or multi-host validation.
 See the [process guide](processes.md) for limitations and the next decision.
+
+## Branch evidence · 26 December 2026
+
+[Grid](grid.md) passed the synthetic and two-round plain GPU model checks on
+one workstation at `b9352c7`. The original process and simulation paths remain.
+The managed check used separate read-only snapshots, two SuperNodes and
+one shared GPU. Duplicate identity and live disconnection tests failed
+closed. Services were torn down. No continuing deployment. Milestone 6
+awaits owner review and merge. The Agent ADR is proposed only.
