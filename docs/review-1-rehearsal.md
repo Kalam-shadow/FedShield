@@ -70,7 +70,7 @@ Start `.\scripts\review-demo.ps1 -Rounds 10` as the audience settles. Choose up 
 - Slides 13–14 — distinguish the later fixed-noise pilot from the original Review I scope. Adaptive noise and encrypted aggregation are planned. Show the CKKS check separately.
 - Slide 15 — label the MNIST chart as published results. Your own dataset is CIFAR-10.
 - Slide 16 — describe the FedShield column as proposed capabilities. Limit novelty claims to what you found in the papers you reviewed.
-- Keep source code in reserve. If asked, show the experiment in `src/fedshield/simulation.py`, the round in `src/fedshield/core.py` and the Flower adapter in `src/fedshield/flower.py`. Keep private files closed.
+- Keep source code in reserve. If asked, show the experiment in `src/fedshield/entrypoints/simulation.py`, the round in `src/fedshield/core/coordinator.py` and the Flower adapter in `src/fedshield/extensions/aggregation/fedavg.py`. Keep private files closed.
 
 ## Practice questions
 
