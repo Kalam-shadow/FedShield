@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 
-from .core import ModelUpdate, RoundRequest, run_round
+from .core import ModelUpdate, RoundRequest, Trainer, run_round
 from .flower import FlowerFedAvg
 from .model import model_parameters, set_model_parameters
 from .predictions import predict
@@ -26,7 +26,7 @@ class NumPyFederatedClient:
         epochs: int,
         batch_size: int,
         learning_rate: float,
-        trainer=train_local,
+        trainer: Trainer = train_local,
     ) -> None:
         self.trainer = trainer
         self.client_id = client_id

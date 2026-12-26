@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 from math import isfinite
 from time import monotonic
-from typing import Protocol
 
 import numpy as np
 from flwr.client import NumPyClient
@@ -13,7 +12,7 @@ from flwr.server.client_manager import ClientManager
 from flwr.server.history import History
 from flwr.server.server import fit_clients
 
-from .core import ModelUpdate, RoundRequest, run_round
+from .core import ModelUpdate, Participant, RoundRequest, run_round
 from .flower import FlowerFedAvg
 
 CLIENTS = ("client-0", "client-1")
@@ -21,10 +20,6 @@ PORT = 8080
 TIMEOUT = 45
 MAX_BYTES = 1024 * 1024
 ROUNDS = 2
-
-
-class Participant(Protocol):
-    def fit(self, request: RoundRequest) -> ModelUpdate: ...
 
 
 @dataclass
