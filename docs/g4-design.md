@@ -44,6 +44,27 @@ All DP arms remained near the 10% chance level. No reliable ordering emerges. Pl
 
 Checks covered 120 round records and 180 DP client reports. The plain validation curves matched the earlier 0.003 runs exactly. CPU replay reproduced the JSON reports and SVGs for both the historical G3 study and this one. Multiplying one-step RDP by each prefix length and converting at the declared δ also reproduced all three curves with the same Opacus library. This checks numerical consistency only. No test split evaluation, adaptive trial, edge benchmark or gate decision.
 
+## Exploratory frozen-feature arm
+
+Under [D-022](decisions.md), the owner authorized a separate, non-gate linear-probe arm. Use the torchvision `MobileNet_V2_Weights.IMAGENET1K_V2` checkpoint and its standard preprocessing (resize to 232, center crop to 224, then ImageNet normalization). Freeze the backbone in evaluation mode and train only a 10-class linear head at learning rate 0.5. Compare a plain control with fixed DP multipliers 1.485, 1.011 and 0.751 for seeds 45–47. Each of two clients uses 2,048 IID records, 10 rounds, one epoch per round and batch size 64. Evaluate validation only.
+
+The runner checks the full 320-step schedule against the provisional per-client ε caps before creating output and requires CUDA when invoked with `--require-cuda`. Its summary records the full checkpoint SHA-256 and preprocessing identifier. These checks do not establish the weight source's usage rights, independence from any CIFAR-10 split, or an aggregate budget across seeds or runs. Those questions remain open. Keep checkpoint and raw results local. Do not use this arm as G4 gate evidence or as a substitute for the adaptive comparison in AC-04.
+
+With the CUDA image and local CIFAR-10 available, make a fresh output directory and run from the repository root:
+
+```powershell
+$run = New-Item -ItemType Directory -Path ("experiments/raw/probe-" + (Get-Date -Format yyyyMMdd-HHmmss))
+$commit = git rev-parse HEAD
+docker run --rm --network none --gpus all `
+  --mount "type=bind,source=$PWD,target=/workspace,readonly" `
+  --mount "type=bind,source=$($run.FullName),target=/workspace/experiments/raw" `
+  fedshield:cuda python scripts/experiments/linear_probe.py `
+  --weights data/mobilenet_v2_imagenet.pth --output experiments/raw/probe `
+  --commit $commit --require-cuda
+```
+
+Obtain the checkpoint from the torchvision V2 URL recorded in its weights enum. Review its academic-use terms and the unresolved overlap question before interpreting results beyond this non-gate pilot. Record every learning rate tried; selecting among rates based on validation results is validation tuning.
+
 ## Question
 
 Can assigning more noise when a model looks confident and a simulated client has more resource headroom reduce utility loss at a common privacy ceiling? Lower confidence or less headroom shifts the setting toward the lower bound. This tests a choice of where to add noise. Changing a multiplier does not reduce the number of gradient computations.
